@@ -11,7 +11,27 @@ export interface EmailMessage {
   html: string;
 }
 
+export interface MailTransport {
+  send(settings: SmtpSettings, message: EmailMessage): Promise<void>;
+}
+
 export const testOutbox: Array<{ to: string; subject: string; text: string; html: string; sentAt: Date }> = [];
+
+export function assertNoCrlf(value: string, field: string): string {
+  if (/[\r\n\0]/.test(value)) {
+    throw new Failure(400, "invalid_email_header", `Invalid control characters in ${field}.`);
+  }
+  return value;
+}
+
+export function normalizeAndDotStuff(body: string): string {
+  const crlf = body.replace(/\r?\n/g, "\r\n");
+  return crlf.replace(/(^|\r\n)\./g, "$1..");
+}
+
+export function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character] ?? character);
+}
 
 class SmtpSession {
   private buffer = "";
@@ -32,9 +52,18 @@ class SmtpSession {
     });
     sock.on("error", (err: Error) => {
       if (this.rejectStep) {
-        this.rejectStep(err);
+        const reject = this.rejectStep;
         this.rejectStep = undefined;
         this.resolveStep = undefined;
+        reject(err);
+      }
+    });
+    sock.on("close", () => {
+      if (this.rejectStep) {
+        const reject = this.rejectStep;
+        this.rejectStep = undefined;
+        this.resolveStep = undefined;
+        reject(new Failure(502, "smtp_disconnected", "SMTP connection closed unexpectedly."));
       }
     });
   }
@@ -42,6 +71,7 @@ class SmtpSession {
   detach(): void {
     this.socket.removeAllListeners("data");
     this.socket.removeAllListeners("error");
+    this.socket.removeAllListeners("close");
     this.buffer = "";
   }
 
@@ -80,7 +110,7 @@ class SmtpSession {
       const timer = setTimeout(() => {
         this.resolveStep = undefined;
         this.rejectStep = undefined;
-        reject(new Failure(504, "SMTP_TIMEOUT", "SMTP server communication timed out."));
+        reject(new Failure(504, "smtp_timeout", "SMTP server communication timed out."));
       }, timeoutMs);
 
       this.resolveStep = (resultCode: string) => {
@@ -101,43 +131,54 @@ class SmtpSession {
 
     if (code !== expectedCode) {
       const details = this.lastReply ? `: ${this.lastReply}` : "";
-      throw new Failure(502, "SMTP_ERROR", `SMTP server returned unexpected code: ${code} (expected ${expectedCode})${details}.`);
+      throw new Failure(502, "smtp_error", `SMTP server returned unexpected code: ${code} (expected ${expectedCode})${details}.`);
     }
 
     return code;
   }
 
   destroy(): void {
+    this.detach();
     this.socket.destroy();
   }
 }
 
-export async function sendMail(settings: SmtpSettings, message: EmailMessage): Promise<void> {
-  if (process.env.NODE_ENV === "test" || process.execArgv.includes("--test")) {
-    testOutbox.push({ ...message, sentAt: new Date() });
-    return;
-  }
+function withConnectTimeout<T>(connect: (done: (err?: Error) => void) => T, timeoutMs = 15000): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      reject(new Failure(504, "smtp_timeout", "SMTP connection timed out."));
+    }, timeoutMs);
+    const target = connect((err?: Error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (err) reject(err);
+      else resolve(target);
+    });
+  });
+}
 
-  if (!settings.host || !settings.port) {
-    throw new Failure(503, "SMTP_UNCONFIGURED", "SMTP host and port must be configured.");
-  }
-
-  const isGmail = settings.host.toLowerCase().includes("gmail");
-  if (isGmail && (!settings.user || !settings.pass)) {
-    throw new Failure(503, "SMTP_AUTH_REQUIRED", "Gmail SMTP requires SMTP_USER and SMTP_PASS to be configured.");
-  }
+export function buildMimePayload(settings: SmtpSettings, message: EmailMessage): { envelopeFrom: string; recipient: string; rawData: string } {
+  const fromName = assertNoCrlf(settings.fromName, "fromName");
+  const fromEmail = assertNoCrlf(settings.fromEmail, "fromEmail");
+  const recipient = assertNoCrlf(message.to.trim(), "recipient");
+  const subject = assertNoCrlf(message.subject, "subject");
+  const rawEnvelope = settings.host.toLowerCase().includes("gmail") && settings.user.includes("@") ? settings.user : fromEmail;
+  const envelopeFrom = assertNoCrlf(rawEnvelope.trim(), "envelopeFrom");
 
   const boundary = "----=_Part_" + randomUUID();
   const dateStr = new Date().toUTCString();
-  const envelopeFrom = isGmail && settings.user.includes("@") ? settings.user : settings.fromEmail;
   const rawData = [
-    `From: ${settings.fromName} <${settings.fromEmail}>`,
-    `To: <${message.to}>`,
-    `Reply-To: <${settings.fromEmail}>`,
-    ...(envelopeFrom !== settings.fromEmail ? [`Sender: <${envelopeFrom}>`] : []),
-    `Subject: ${message.subject}`,
+    `From: ${fromName} <${fromEmail}>`,
+    `To: <${recipient}>`,
+    `Reply-To: <${fromEmail}>`,
+    ...(envelopeFrom !== fromEmail ? [`Sender: <${envelopeFrom}>`] : []),
+    `Subject: ${subject}`,
     `Date: ${dateStr}`,
-    `Message-ID: <${randomUUID()}@${settings.host}>`,
+    `Message-ID: <${randomUUID()}@${assertNoCrlf(settings.host, "host")}>`,
     "MIME-Version: 1.0",
     `Content-Type: multipart/alternative; boundary="${boundary}"`,
     "",
@@ -145,57 +186,84 @@ export async function sendMail(settings: SmtpSettings, message: EmailMessage): P
     "Content-Type: text/plain; charset=UTF-8",
     "Content-Transfer-Encoding: 7bit",
     "",
-    message.text,
+    normalizeAndDotStuff(message.text),
     "",
     `--${boundary}`,
     "Content-Type: text/html; charset=UTF-8",
     "Content-Transfer-Encoding: 7bit",
     "",
-    message.html,
+    normalizeAndDotStuff(message.html),
     "",
     `--${boundary}--`,
     ".",
   ].join("\r\n");
 
+  return { envelopeFrom, recipient, rawData };
+}
+
+export async function sendMail(settings: SmtpSettings, message: EmailMessage, transport?: MailTransport): Promise<void> {
+  if (transport) {
+    await transport.send(settings, message);
+    return;
+  }
+
+  if (process.env.NODE_ENV === "test" || process.execArgv.includes("--test")) {
+    buildMimePayload(settings, message);
+    testOutbox.push({ ...message, sentAt: new Date() });
+    return;
+  }
+
+  if (!settings.host || !settings.port) {
+    throw new Failure(503, "smtp_unconfigured", "SMTP host and port must be configured.");
+  }
+
+  const isGmail = settings.host.toLowerCase().includes("gmail");
+  if (isGmail && (!settings.user || !settings.pass)) {
+    throw new Failure(503, "smtp_auth_required", "Gmail SMTP requires SMTP_USER and SMTP_PASS to be configured.");
+  }
+
+  const { envelopeFrom, recipient, rawData } = buildMimePayload(settings, message);
   const isDirectTls = settings.port === 465;
 
   let session: SmtpSession | undefined;
   try {
     if (isDirectTls) {
-      const tlsSocket = tls.connect({
-        host: settings.host,
-        port: settings.port,
-        minVersion: "TLSv1.2",
-        servername: settings.host,
-      });
-      await new Promise<void>((res, rej) => {
-        tlsSocket.once("secureConnect", () => res());
-        tlsSocket.once("error", rej);
+      const tlsSocket = await withConnectTimeout<tls.TLSSocket>((done) => {
+        const sock = tls.connect({
+          host: settings.host,
+          port: settings.port,
+          minVersion: "TLSv1.2",
+          servername: settings.host,
+        });
+        sock.once("secureConnect", () => done());
+        sock.once("error", done);
+        return sock;
       });
       session = new SmtpSession(tlsSocket);
       await session.command(null, "220");
     } else {
-      const netSocket = net.connect({ host: settings.host, port: settings.port });
-      await new Promise<void>((res, rej) => {
-        netSocket.once("connect", () => res());
-        netSocket.once("error", rej);
+      const netSocket = await withConnectTimeout<net.Socket>((done) => {
+        const sock = net.connect({ host: settings.host, port: settings.port });
+        sock.once("connect", () => done());
+        sock.once("error", done);
+        return sock;
       });
       session = new SmtpSession(netSocket);
       await session.command(null, "220");
       await session.command("EHLO tantu.local", "250");
       await session.command("STARTTLS", "220");
-
       session.detach();
 
-      const upgraded = tls.connect({
-        socket: netSocket,
-        host: settings.host,
-        minVersion: "TLSv1.2",
-        servername: settings.host,
-      });
-      await new Promise<void>((res, rej) => {
-        upgraded.once("secureConnect", () => res());
-        upgraded.once("error", rej);
+      const upgraded = await withConnectTimeout<tls.TLSSocket>((done) => {
+        const sock = tls.connect({
+          socket: netSocket,
+          host: settings.host,
+          minVersion: "TLSv1.2",
+          servername: settings.host,
+        });
+        sock.once("secureConnect", () => done());
+        sock.once("error", done);
+        return sock;
       });
       session.upgrade(upgraded);
     }
@@ -210,13 +278,14 @@ export async function sendMail(settings: SmtpSettings, message: EmailMessage): P
     }
 
     await session.command(`MAIL FROM:<${envelopeFrom}>`, "250");
-    await session.command(`RCPT TO:<${message.to}>`, "250");
+    await session.command(`RCPT TO:<${recipient}>`, "250");
     await session.command("DATA", "354");
     await session.command(rawData, "250");
     await session.command("QUIT", "221");
   } catch (error) {
-    if (session) session.destroy();
     if (error instanceof Failure) throw error;
-    throw new Failure(502, "EMAIL_DELIVERY_FAILED", error instanceof Error ? error.message : "Failed to deliver email.");
+    throw new Failure(502, "email_delivery_failed", error instanceof Error ? error.message : "Failed to deliver email.");
+  } finally {
+    session?.destroy();
   }
 }
