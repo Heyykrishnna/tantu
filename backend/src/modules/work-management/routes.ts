@@ -28,7 +28,7 @@ export function recordRoutes(app: FastifyInstance, identity: Identity, records: 
       return db.transaction(scope, async (client) => {
         const result = await client.query<CanonicalRecord>(`SELECT ${recordColumns} FROM tantu.records WHERE id=$1 AND kind=$2`, [request.params.recordId, kind]);
         const row = result.rows[0];
-        if (!row) throw new Failure(404, "NOT_FOUND", "Record is unavailable.");
+        if (!row) throw new Failure(404, "not_found", "Record is unavailable.");
         return row;
       });
     });
@@ -43,7 +43,7 @@ export function recordRoutes(app: FastifyInstance, identity: Identity, records: 
     app.get<{ Params: { workspaceId: string; recordId: string } }>(base + "/:recordId/history", { schema: { params: recordParams } }, async (request) => {
       const scope = await identity.scope(request, request.params.workspaceId);
       return db.transaction(scope, async (client) => {
-        if (!(await client.query("SELECT id FROM tantu.records WHERE id=$1 AND kind=$2", [request.params.recordId, kind])).rowCount) throw new Failure(404, "NOT_FOUND", "Record is unavailable.");
+        if (!(await client.query("SELECT id FROM tantu.records WHERE id=$1 AND kind=$2", [request.params.recordId, kind])).rowCount) throw new Failure(404, "not_found", "Record is unavailable.");
         return { items: (await client.query("SELECT version,created_at AS \"createdAt\" FROM tantu.revisions WHERE record_id=$1 ORDER BY version DESC LIMIT 50", [request.params.recordId])).rows };
       });
     });

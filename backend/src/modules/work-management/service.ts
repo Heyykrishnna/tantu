@@ -25,22 +25,22 @@ export class Records {
     const fingerprint = digest(canonical({ kind, input: input ?? null, recordId: recordId ?? null, expectedVersion: expectedVersion ?? null }));
       await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [scope.workspaceId + scope.userId + operationId]);
       const member = await client.query("SELECT 1 FROM tantu.memberships WHERE workspace_id=$1 AND user_id=$2 AND active FOR SHARE", [scope.workspaceId, scope.userId]);
-      if (!member.rowCount) throw new Failure(404, "NOT_FOUND", "Workspace is unavailable.");
+      if (!member.rowCount) throw new Failure(404, "not_found", "Workspace is unavailable.");
       const previous = await client.query<{ digest: string; record_id: string; result: CanonicalRecord | { deleted: true; id: string } }>("SELECT digest,record_id,result FROM tantu.operations WHERE workspace_id=$1 AND user_id=$2 AND operation_id=$3", [scope.workspaceId, scope.userId, operationId]);
       const replay = previous.rows[0];
       if (replay) {
-        if (replay.digest !== fingerprint) throw new Failure(409, "OPERATION_CONFLICT", "This operation key was already used for different content.");
-        if (!("deleted" in replay.result) && !(await client.query("SELECT id FROM tantu.records WHERE id=$1", [replay.record_id])).rowCount) throw new Failure(404, "NOT_FOUND", "Record is unavailable.");
+        if (replay.digest !== fingerprint) throw new Failure(409, "operation_conflict", "This operation key was already used for different content.");
+        if (!("deleted" in replay.result) && !(await client.query("SELECT id FROM tantu.records WHERE id=$1", [replay.record_id])).rowCount) throw new Failure(404, "not_found", "Record is unavailable.");
         return replay.result;
       }
       let result: CanonicalRecord | { deleted: true; id: string };
       let version: number;
       if (!recordId) {
         if (!input) throw new Error("Record input is required.");
-        if (!(await client.query("UPDATE tantu.workspaces SET record_count=record_count+1 WHERE id=$1 AND record_count<10000 RETURNING id", [scope.workspaceId])).rowCount) throw new Failure(409, "QUOTA_EXCEEDED", "Workspace record limit reached.");
+        if (!(await client.query("UPDATE tantu.workspaces SET record_count=record_count+1 WHERE id=$1 AND record_count<10000 RETURNING id", [scope.workspaceId])).rowCount) throw new Failure(409, "quota_exceeded", "Workspace record limit reached.");
         if (input.parentId) {
           const parent = await client.query("SELECT id FROM tantu.records WHERE id=$1 AND kind='page' AND tantu.can_access(id,true)", [input.parentId]);
-          if (!parent.rowCount) throw new Failure(404, "NOT_FOUND", "Parent page is unavailable.");
+          if (!parent.rowCount) throw new Failure(404, "not_found", "Parent page is unavailable.");
         }
         const created = await client.query<CanonicalRecord>(`INSERT INTO tantu.records(workspace_id,owner_id,kind,title,visibility,parent_id,body,status,priority,deadline,estimate_minutes) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING ${recordColumns}`, [scope.workspaceId, scope.userId, kind, input.title.trim(), input.visibility ?? "private", input.parentId ?? null, JSON.stringify(input.body ?? { type: "doc", content: [] }), input.status ?? "open", input.priority ?? "normal", input.deadline ?? null, input.estimateMinutes ?? null]);
         const row = created.rows[0];
@@ -50,12 +50,12 @@ export class Records {
       } else {
         const existing = await client.query<CanonicalRecord>(`SELECT ${recordColumns} FROM tantu.records WHERE id=$1 AND kind=$2 AND tantu.can_access(id,true) FOR UPDATE`, [recordId, kind]);
         const current = existing.rows[0];
-        if (!current) throw new Failure(404, "NOT_FOUND", "Record is unavailable.");
-        if (current.version !== expectedVersion) throw new Failure(409, "VERSION_CONFLICT", "This record changed. Reload before applying your edit.");
-        if (kind === "task" && !reviewedWork && (!input || input.status === "done" && current.status !== "done") && (await client.query("SELECT id FROM tantu.work_blocks WHERE task_id=$1 AND NOT cancelled AND ends_at>now() LIMIT 1",[recordId])).rowCount) throw new Failure(409,"WORK_REVIEW_REQUIRED","Review future work-block impacts before completing or deleting this task.");
-        if (kind === "page" && input?.body && !collaborativeBody && (await client.query("SELECT record_id FROM tantu.page_collaboration WHERE record_id=$1", [recordId])).rowCount) throw new Failure(409, "COLLABORATION_ACTIVE", "Use the collaborative page editor to change this page body.");
-        if (input && input.parentId !== undefined && input.parentId !== current.parentId) throw new Failure(400, "PARENT_IMMUTABLE", "Create a page under its intended parent; moving subtrees requires a separate reviewed operation.");
-        if (input?.visibility !== undefined && input.visibility !== current.visibility && current.ownerId !== scope.userId) throw new Failure(403, "FORBIDDEN", "Only the record owner can change visibility.");
+        if (!current) throw new Failure(404, "not_found", "Record is unavailable.");
+        if (current.version !== expectedVersion) throw new Failure(409, "version_conflict", "This record changed. Reload before applying your edit.");
+        if (kind === "task" && !reviewedWork && (!input || input.status === "done" && current.status !== "done") && (await client.query("SELECT id FROM tantu.work_blocks WHERE task_id=$1 AND NOT cancelled AND ends_at>now() LIMIT 1",[recordId])).rowCount) throw new Failure(409,"work_review_required","Review future work-block impacts before completing or deleting this task.");
+        if (kind === "page" && input?.body && !collaborativeBody && (await client.query("SELECT record_id FROM tantu.page_collaboration WHERE record_id=$1", [recordId])).rowCount) throw new Failure(409, "collaboration_active", "Use the collaborative page editor to change this page body.");
+        if (input && input.parentId !== undefined && input.parentId !== current.parentId) throw new Failure(400, "parent_immutable", "Create a page under its intended parent; moving subtrees requires a separate reviewed operation.");
+        if (input?.visibility !== undefined && input.visibility !== current.visibility && current.ownerId !== scope.userId) throw new Failure(403, "forbidden", "Only the record owner can change visibility.");
         version = current.version + 1;
         if (!input) {
           await client.query("UPDATE tantu.records SET deleted_at=now(),version=version+1,updated_at=now() WHERE id=$1", [recordId]);
