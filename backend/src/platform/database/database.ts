@@ -1,6 +1,7 @@
 import { Pool } from "pg";
 import type { PoolClient, PoolConfig } from "pg";
-import { databaseConfiguration } from "./connection.js";
+import { databaseConfig } from "./connection.js";
+import type { ObservabilityRegistry } from "../observability.js";
 
 export interface Scope {
   readonly userId: string;
@@ -9,10 +10,28 @@ export interface Scope {
 
 export class Database {
   readonly pool: Pool;
+  private observability?: ObservabilityRegistry;
 
-  constructor(configuration: PoolConfig) {
-    this.pool = new Pool({ max: 12, idleTimeoutMillis: 30_000, connectionTimeoutMillis: 5000, statement_timeout: 10_000, ...databaseConfiguration(configuration) });
-    this.pool.on("error", () => process.stderr.write("Database connection failed.\n"));
+  constructor(configuration: PoolConfig, observability?: ObservabilityRegistry) {
+    if (observability) {
+      this.observability = observability;
+    }
+    this.pool = new Pool({ max: 12, idleTimeoutMillis: 30_000, connectionTimeoutMillis: 5000, statement_timeout: 10_000, ...databaseConfig(configuration) });
+    this.pool.on("error", (error: Error & { code?: string }) => {
+      process.stderr.write(JSON.stringify({ event: "database_pool_error", code: error.code ?? "unknown" }) + "\n");
+    });
+  }
+
+  attachObservability(observability: ObservabilityRegistry): void {
+    this.observability = observability;
+  }
+
+  poolStats(): { totalCount: number; idleCount: number; waitingCount: number } {
+    return {
+      totalCount: this.pool.totalCount,
+      idleCount: this.pool.idleCount,
+      waitingCount: this.pool.waitingCount,
+    };
   }
 
   async verifyRole(): Promise<void> {
@@ -21,19 +40,26 @@ export class Database {
     await this.pool.query("SELECT 1 FROM tantu.records LIMIT 0");
   }
 
-  async transaction<T>(scope: Scope | undefined, operation: (client: PoolClient) => Promise<T>): Promise<T> {
+  async transaction<T>(scope: Scope | undefined, fn: (client: PoolClient) => Promise<T>): Promise<T> {
+    const startedAt = performance.now();
     const client = await this.pool.connect();
+    let broken = false;
     try {
       await client.query("BEGIN");
       if (scope) await client.query("SELECT set_config('tantu.actor',$1,true),set_config('tantu.tenant',$2,true)", [scope.userId, scope.workspaceId]);
-      const result = await operation(client);
+      const result = await fn(client);
       await client.query("COMMIT");
       return result;
     } catch (error) {
-      await client.query("ROLLBACK");
+      try {
+        await client.query("ROLLBACK");
+      } catch {
+        broken = true;
+      }
       throw error;
     } finally {
-      client.release();
+      this.observability?.recordDbQuery(performance.now() - startedAt);
+      client.release(broken);
     }
   }
 
