@@ -19,25 +19,25 @@ export class Files {
   constructor(readonly database: Database, readonly queue: Queue, readonly settings: RuntimeSettings) { this.store = new FileStore(settings.storagePath); }
 
   async upload(scope: Scope, recordId: string, input: Upload): Promise<FileMetadata> {
-    if (input.content.length > 6_990_508) throw new Failure(413, "FILE_TOO_LARGE", "Choose a file no larger than 5 MiB.");
+    if (input.content.length > 6_990_508) throw new Failure(413, "file_too_large", "Choose a file no larger than 5 MiB.");
     const bytes = Buffer.from(input.content, "base64");
-    if (bytes.toString("base64") !== input.content) throw new Failure(400, "INVALID_FILE", "File content must be valid base64.");
-    if (!bytes.length || bytes.length > maximumFileBytes) throw new Failure(413, "FILE_TOO_LARGE", "Choose a nonempty file no larger than 5 MiB.");
-    if (input.mediaType === "application/pdf" && !bytes.subarray(0, 5).equals(Buffer.from("%PDF-"))) throw new Failure(400, "INVALID_FILE", "The file does not have a PDF signature.");
+    if (bytes.toString("base64") !== input.content) throw new Failure(400, "invalid_file", "File content must be valid base64.");
+    if (!bytes.length || bytes.length > maximumFileBytes) throw new Failure(413, "file_too_large", "Choose a nonempty file no larger than 5 MiB.");
+    if (input.mediaType === "application/pdf" && !bytes.subarray(0, 5).equals(Buffer.from("%PDF-"))) throw new Failure(400, "invalid_file", "The file does not have a PDF signature.");
     const fileDigest = digest(bytes);
     let written: string | undefined;
     try {
       return await this.database.transaction(scope, async (client) => {
         await client.query("SELECT id FROM tantu.workspaces WHERE id=$1 FOR UPDATE", [scope.workspaceId]);
-        if (!(await client.query("SELECT id FROM tantu.records WHERE id=$1 AND tantu.can_access(id,true)", [recordId])).rowCount) throw new Failure(404, "NOT_FOUND", "Record is unavailable.");
+        if (!(await client.query("SELECT id FROM tantu.records WHERE id=$1 AND tantu.can_access(id,true)", [recordId])).rowCount) throw new Failure(404, "not_found", "Record is unavailable.");
         const existing = await client.query<FileMetadata>(`SELECT ${fileColumns} FROM tantu.files WHERE workspace_id=$1 AND owner_id=$2 AND operation_id=$3`, [scope.workspaceId, scope.userId, input.operationId]);
         const prior = existing.rows[0];
         if (prior) {
-          if (prior.digest !== fileDigest || prior.name !== input.name || prior.mediaType !== input.mediaType || prior.recordId !== recordId) throw new Failure(409, "OPERATION_CONFLICT", "This operation key was already used for different content.");
+          if (prior.digest !== fileDigest || prior.name !== input.name || prior.mediaType !== input.mediaType || prior.recordId !== recordId) throw new Failure(409, "operation_conflict", "This operation key was already used for different content.");
           return prior;
         }
         const quota = await client.query("UPDATE tantu.workspaces SET file_bytes=file_bytes+$2,file_count=file_count+1 WHERE id=$1 AND file_bytes+$2<=104857600 AND file_count<1000 RETURNING id", [scope.workspaceId, bytes.length]);
-        if (!quota.rowCount) throw new Failure(409, "QUOTA_EXCEEDED", "Workspace file limit reached.");
+        if (!quota.rowCount) throw new Failure(409, "quota_exceeded", "Workspace file limit reached.");
         const id = randomUUID();
         await this.store.write(id, bytes);
         written = id;

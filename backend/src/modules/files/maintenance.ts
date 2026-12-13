@@ -8,8 +8,12 @@ export async function reconcileFiles(pool: Pool, store: FileStore, apply = false
   const role = await pool.query<{ privileged: boolean }>("SELECT rolsuper OR rolbypassrls AS privileged FROM pg_roles WHERE rolname=current_user");
   if (!role.rows[0]?.privileged) throw new Error("Maintenance requires an isolated operator role with cross-tenant row-security authority.");
   await store.initialize();
-  const candidates = await pool.query<{ id: string; workspace_id: string; bytes: number }>(hiddenFiles + " LIMIT 100");
-  if (apply) {
+  let deletionCandidates = 0;
+  for (;;) {
+    const candidates = await pool.query<{ id: string; workspace_id: string; bytes: number }>(hiddenFiles + " ORDER BY f.id LIMIT 100");
+    if (!candidates.rows.length) break;
+    deletionCandidates += candidates.rows.length;
+    if (!apply) break;
     for (const file of candidates.rows) {
       const client = await pool.connect();
       try {
@@ -21,11 +25,17 @@ export async function reconcileFiles(pool: Pool, store: FileStore, apply = false
           await client.query("INSERT INTO tantu.deletions(file_id,workspace_id) VALUES($1,$2) ON CONFLICT DO NOTHING", [file.id, file.workspace_id]);
           await store.remove(file.id);
           const removed = await client.query("UPDATE tantu.deletions SET removed_at=now() WHERE file_id=$1 AND removed_at IS NULL RETURNING file_id", [file.id]);
-          if (removed.rowCount) await client.query("UPDATE tantu.workspaces SET file_bytes=file_bytes-$2,file_count=file_count-1 WHERE id=$1", [file.workspace_id, file.bytes]);
+          if (removed.rowCount) {
+            await client.query("UPDATE tantu.workspaces SET file_bytes=GREATEST(0,file_bytes-$2),file_count=GREATEST(0,file_count-1) WHERE id=$1", [file.workspace_id, file.bytes]);
+          }
         }
         await client.query("COMMIT");
-      } catch (error) { await client.query("ROLLBACK"); throw error; }
-      finally { client.release(); }
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      } finally {
+        client.release();
+      }
     }
   }
   let orphanCandidates = 0;
@@ -40,5 +50,5 @@ export async function reconcileFiles(pool: Pool, store: FileStore, apply = false
     orphanCandidates++;
     if (apply) await store.remove(name);
   }
-  return { deletionCandidates: candidates.rowCount ?? 0, orphanCandidates, applied: apply };
+  return { deletionCandidates, orphanCandidates, applied: apply };
 }
