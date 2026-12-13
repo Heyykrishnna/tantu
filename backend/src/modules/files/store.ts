@@ -5,7 +5,7 @@ import { join } from "node:path";
 export const maximumFileBytes = 5 * 1024 * 1024;
 
 export class FileStore {
-  constructor(readonly directory: string) { }
+  constructor(readonly directory: string) {}
   path(id: string): string {
     if (!/^[a-f0-9-]{36}$/.test(id)) throw new Error("Invalid storage identity.");
     return join(this.directory, id);
@@ -22,13 +22,15 @@ export class FileStore {
     try { await file.writeFile(bytes); await file.sync(); }
     finally { await file.close(); }
     const directory = await open(this.directory, "r");
-    try { await directory.sync(); } finally { await directory.close(); }
+    try { await directory.sync(); } catch (error) {
+      if (!(error instanceof Error) || !("code" in error) || !["EINVAL", "EBADF"].includes(String(error.code))) throw error;
+    } finally { await directory.close(); }
   }
   async read(id: string): Promise<Buffer> {
     const file = await open(this.path(id), constants.O_RDONLY | constants.O_NOFOLLOW);
     try {
       const stat = await file.stat();
-      if (!stat.isFile() || stat.size > maximumFileBytes) throw new Error("Stored file is invalid.");
+      if (!stat.isFile() || stat.size < 1 || stat.size > maximumFileBytes) throw new Error("Stored file is invalid.");
       return await file.readFile();
     } finally { await file.close(); }
   }
