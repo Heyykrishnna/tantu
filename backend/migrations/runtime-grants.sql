@@ -47,3 +47,6 @@ GRANT SELECT ON tantu.workspace_members TO tantu_runtime;
 GRANT SELECT,INSERT,UPDATE,DELETE ON tantu.email_verifications TO tantu_runtime;
 GRANT EXECUTE ON FUNCTION tantu.can_read_context_source(text,uuid) TO tantu_runtime;
 GRANT EXECUTE ON FUNCTION tantu.clear_member_access(uuid) TO tantu_runtime;
+GRANT SELECT,INSERT,UPDATE,DELETE ON tantu.archive_entries TO tantu_runtime;
+GRANT EXECUTE ON FUNCTION tantu.workspace_counts(uuid) TO tantu_runtime;
+GRANT DELETE ON tantu.collection_items,tantu.mail_drafts,tantu.send_reviews,tantu.mail_rules,tantu.milestones,tantu.provider_effect_reviews TO tantu_runtime;
