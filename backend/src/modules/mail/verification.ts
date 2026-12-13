@@ -1,26 +1,26 @@
-import { randomBytes } from "node:crypto";
+import { randomInt } from "node:crypto";
 import { Failure } from "../../platform/failure.js";
+import { escapeHtml } from "./smtp.js";
 
 const codeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-export function generateVerificationCode(length = 6): string {
-  const bytes = randomBytes(length);
+export function newCode(length = 6): string {
   let result = "";
   for (let i = 0; i < length; i++) {
-    result += codeAlphabet[bytes[i]! % codeAlphabet.length];
+    result += codeAlphabet[randomInt(0, codeAlphabet.length)];
   }
   return result;
 }
 
-export function normalizeVerificationCode(input: string): string {
+export function parseCode(input: string): string {
   const cleaned = input.toUpperCase().trim().replace(/[^A-Z0-9]/g, "");
   if (cleaned.length !== 6) {
-    throw new Failure(400, "INVALID_CODE", "Verification code must be exactly 6 alphanumeric characters.");
+    throw new Failure(400, "invalid_code", "Verification code must be exactly 6 alphanumeric characters.");
   }
   return cleaned;
 }
 
-export function buildVerificationEmail(name: string, code: string): { subject: string; text: string; html: string } {
+export function verificationEmail(name: string, code: string): { subject: string; text: string; html: string } {
   const subject = `Your verification code: ${code} - tantu`;
   const text = `Hi ${name},\n\nYour 6-character verification code is: ${code}\n\nThis code will expire in 15 minutes. If you did not request this code, you can safely ignore this email.\n\nBest regards,\nThe tantu team`;
   const html = `<!DOCTYPE html>
@@ -59,13 +59,3 @@ export function buildVerificationEmail(name: string, code: string): { subject: s
 </html>`;
   return { subject, text, html };
 }
-
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
-
