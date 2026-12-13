@@ -28,7 +28,7 @@ export function identityRoutes(app: FastifyInstance, identity: Identity): void {
   });
   app.post<{ Body: { email: string; name: string; password: string } }>("/api/v1/auth/signup/start", { schema: { body: object({ email, name: text(100), password }) } }, async (request) => {
     identity.requireOrigin(request);
-    return identity.requestSignupVerification(request.body.email.toLowerCase(), request.body.name, request.body.password, request.ip);
+    return identity.requestSignupCode(request.body.email.toLowerCase(), request.body.name, request.body.password, request.ip);
   });
   app.post<{ Body: { email: string; code: string } }>("/api/v1/auth/signup/verify", { schema: { body: object({ email, code: text(10) }) } }, async (request, reply) => {
     identity.requireOrigin(request);
@@ -42,12 +42,12 @@ export function identityRoutes(app: FastifyInstance, identity: Identity): void {
   });
   app.post<{ Body: { email: string } }>("/api/v1/auth/signup/resend", { schema: { body: object({ email }) } }, async (request) => {
     identity.requireOrigin(request);
-    return identity.resendSignupVerification(request.body.email.toLowerCase(), request.ip);
+    return identity.resendSignupCode(request.body.email.toLowerCase(), request.ip);
   });
   app.get("/api/v1/auth/session", async (request) => {
     const session = await identity.session(request);
     const csrf = cookies(request).get("tantu_csrf") ?? "";
-    if (digest(csrf) !== session.csrfHash) throw new Failure(401, "SESSION_EXPIRED", "Sign in to continue.");
+    if (digest(csrf) !== session.csrfHash) throw new Failure(401, "session_expired", "Sign in to continue.");
     return { user: { id: session.userId, email: session.email, name: session.name }, csrf };
   });
   app.get("/api/v1/auth/me", async (request) => {
@@ -95,7 +95,7 @@ export function identityRoutes(app: FastifyInstance, identity: Identity): void {
     const workspace = await db.transaction(undefined, async (client) => {
       await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [session.userId]);
       const counts = await client.query<{ count: number }>("SELECT count(*)::int AS count FROM tantu.memberships WHERE user_id=$1 AND active", [session.userId]);
-      if ((counts.rows[0]?.count ?? 100) >= 100) throw new Failure(409, "QUOTA_EXCEEDED", "Workspace limit reached.");
+      if ((counts.rows[0]?.count ?? 100) >= 100) throw new Failure(409, "quota_exceeded", "Workspace limit reached.");
       const result = await client.query<{ id: string; name: string }>("INSERT INTO tantu.workspaces(name) VALUES($1) RETURNING id,name,icon", [request.body.name]);
       const row = result.rows[0];
       if (!row) throw new Error("Workspace creation failed.");
@@ -110,7 +110,7 @@ export function identityRoutes(app: FastifyInstance, identity: Identity): void {
       await identity.requireManager(client, scope);
       const result = await client.query<{ id: string; name: string }>("UPDATE tantu.workspaces SET name=coalesce($1,name),icon=coalesce($3,icon) WHERE id=$2 RETURNING id,name,icon", [request.body.name?.trim(), scope.workspaceId, request.body.icon]);
       const row = result.rows[0];
-      if (!row) throw new Failure(404, "NOT_FOUND", "Workspace not found.");
+      if (!row) throw new Failure(404, "not_found", "Workspace not found.");
       return row;
     });
   });
@@ -128,16 +128,16 @@ export function identityRoutes(app: FastifyInstance, identity: Identity): void {
       await client.query("SELECT id FROM tantu.workspaces WHERE id=$1 FOR UPDATE", [scope.workspaceId]);
       await identity.requireManager(client, scope);
       const member = await client.query<{ role: string }>("SELECT role FROM tantu.memberships WHERE workspace_id=$1 AND user_id=$2 AND active", [scope.workspaceId, request.params.userId]);
-      if (!member.rows[0]) throw new Failure(404, "NOT_FOUND", "Member not found.");
+      if (!member.rows[0]) throw new Failure(404, "not_found", "Member not found.");
       if (["owner", "admin"].includes(request.body.role) || ["owner", "admin"].includes(member.rows[0].role)) await identity.requireManager(client, scope, true);
       if (request.body.role === "owner") {
-        if (member.rows[0].role === "guest") throw new Failure(409, "ROLE_TRANSITION_REQUIRED", "Promote this guest to member before transferring ownership.");
+        if (member.rows[0].role === "guest") throw new Failure(409, "role_transition_required", "Promote this guest to member before transferring ownership.");
         if (request.params.userId === scope.userId) return { updated: true, role: "owner" };
         await client.query("UPDATE tantu.memberships SET role='admin' WHERE workspace_id=$1 AND user_id=$2", [scope.workspaceId, scope.userId]);
         await client.query("UPDATE tantu.memberships SET role='owner' WHERE workspace_id=$1 AND user_id=$2", [scope.workspaceId, request.params.userId]);
         return { updated: true, role: "owner", transferred: true };
       }
-      if (member.rows[0].role === "owner") throw new Failure(409, "OWNER_PROTECTED", "Owner role cannot be changed directly. Transfer ownership instead.");
+      if (member.rows[0].role === "owner") throw new Failure(409, "owner_protected", "Owner role cannot be changed directly. Transfer ownership instead.");
       await client.query("UPDATE tantu.memberships SET role=$1 WHERE workspace_id=$2 AND user_id=$3", [request.body.role, scope.workspaceId, request.params.userId]);
       return { updated: true, role: request.body.role };
     });
@@ -148,7 +148,7 @@ export function identityRoutes(app: FastifyInstance, identity: Identity): void {
       await client.query("SELECT id FROM tantu.workspaces WHERE id=$1 FOR UPDATE", [scope.workspaceId]);
       if (request.params.userId !== scope.userId) await identity.requireManager(client, scope);
       const member = await client.query<{ role: string }>("SELECT role FROM tantu.memberships WHERE workspace_id=$1 AND user_id=$2 AND active", [scope.workspaceId, request.params.userId]);
-      if (member.rows[0]?.role === "owner") throw new Failure(409, "OWNER_PROTECTED", "An owner cannot be removed through this endpoint.");
+      if (member.rows[0]?.role === "owner") throw new Failure(409, "owner_protected", "An owner cannot be removed through this endpoint.");
       if (member.rows[0]?.role === "admin" && request.params.userId !== scope.userId) await identity.requireManager(client, scope, true);
       await client.query("SELECT tantu.clear_member_access($1)", [request.params.userId]);
       await client.query("UPDATE tantu.memberships SET active=false WHERE workspace_id=$1 AND user_id=$2", [scope.workspaceId, request.params.userId]);
