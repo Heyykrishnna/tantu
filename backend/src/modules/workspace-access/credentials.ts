@@ -5,7 +5,7 @@ const options = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 let activeDerivations = 0;
 
 async function derive(password: string, salt: string): Promise<Buffer> {
-  if (activeDerivations >= 4) throw new Failure(429, "AUTH_BUSY", "Sign-in is busy. Try again shortly.");
+  if (activeDerivations >= 4) throw new Failure(429, "auth_busy", "Sign-in is busy. Try again shortly.");
   activeDerivations++;
   try {
     return await new Promise((resolve, reject) => {
@@ -18,7 +18,7 @@ export function digest(value: string | Buffer): string { return createHash("sha2
 export function secret(): string { return randomBytes(32).toString("base64url"); }
 
 export function validatePassword(password: string): void {
-  if (password.length < 12 || Buffer.byteLength(password) > 256) throw new Failure(400, "PASSWORD_POLICY", "Use a password of at least 12 characters and at most 256 bytes.");
+  if (password.length < 12 || Buffer.byteLength(password) > 256) throw new Failure(400, "password_policy", "Use a password of at least 12 characters and at most 256 bytes.");
 }
 
 export async function hashPassword(password: string): Promise<string> {
