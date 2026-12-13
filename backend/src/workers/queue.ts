@@ -15,7 +15,9 @@ export async function initializeJobs(pool: Pool): Promise<void> {
   try {
     await boss.start();
     await boss.createQueue("dead-letters");
-    for (const name of [eventQueue, scanQueue, providerQueue, effectQueue]) await boss.createQueue(name, { retryLimit: 4, retryDelay: 5, retryBackoff: true, expireInSeconds: 60, deadLetter: "dead-letters", retentionSeconds: 604800 });
+    for (const name of [eventQueue, scanQueue, providerQueue, effectQueue]) {
+      await boss.createQueue(name, { retryLimit: 4, retryDelay: 5, retryBackoff: true, expireInSeconds: 120, deadLetter: "dead-letters", retentionSeconds: 604800 });
+    }
   } finally { await boss.stop(); }
 }
 
@@ -39,7 +41,7 @@ export class Queue {
       if (!claim.rowCount) return false;
       const active = await client.query("SELECT id FROM tantu_jobs.job WHERE name=$1 AND id=$2 AND retry_count=$3 AND state='active' FOR UPDATE", [queue, id, attempt]);
       if (!active.rowCount) return false;
-      await this.boss.fail(queue, id, { code: "PROCESSING_FAILED" }, { db: sqlAdapter(client) });
+      await this.boss.fail(queue, id, { code: "processing_failed" }, { db: sqlAdapter(client) });
       return true;
     });
   }
@@ -48,8 +50,18 @@ export class Queue {
     const [job] = await this.boss.fetch<unknown>(queue, { includeMetadata: true, batchSize: 1 });
     if (!job) return false;
     const token = randomUUID();
-    const claim = await this.database.pool.query("INSERT INTO tantu.job_claims(id,attempt,token) VALUES($1,$2,$3) ON CONFLICT(id) DO UPDATE SET attempt=excluded.attempt,token=excluded.token,completed=false WHERE tantu.job_claims.attempt<excluded.attempt RETURNING id", [job.id, job.retryCount, token]);
-    if (claim.rowCount !== 1) return true;
+    const claim = await this.database.pool.query(
+      "INSERT INTO tantu.job_claims(id,attempt,token) VALUES($1,$2,$3) ON CONFLICT(id) DO UPDATE SET attempt=excluded.attempt,token=excluded.token,completed=false WHERE tantu.job_claims.attempt<excluded.attempt RETURNING id",
+      [job.id, job.retryCount, token],
+    );
+    if (claim.rowCount !== 1) {
+      try {
+        await this.boss.fail(queue, job.id, { code: "duplicate_claim" });
+      } catch {
+        process.stderr.write(JSON.stringify({ event: "queue_duplicate_claim_fail_skipped", queue, jobId: job.id }) + "\n");
+      }
+      return true;
+    }
     try {
       await this.database.transaction(undefined, async (client) => {
         const locked = await client.query("SELECT id FROM tantu.job_claims WHERE id=$1 AND attempt=$2 AND token=$3 AND NOT completed FOR UPDATE", [job.id, job.retryCount, token]);
@@ -61,7 +73,11 @@ export class Queue {
         await this.boss.complete(queue, job.id, null, { db: sqlAdapter(client) });
       });
     } catch {
-      await this.failAttempt(queue, job.id, job.retryCount, token);
+      try {
+        await this.failAttempt(queue, job.id, job.retryCount, token);
+      } catch {
+        process.stderr.write(JSON.stringify({ event: "queue_fail_attempt_error", queue, jobId: job.id }) + "\n");
+      }
     }
     return true;
   }
