@@ -9,6 +9,15 @@ function object(value: unknown): Record<string, unknown> {
   return { ...value };
 }
 const paths: Record<string, Record<string, unknown>> = {};
+const anonymousPaths = new Set([
+  "/api/v1/auth/login",
+  "/api/v1/auth/register",
+  "/api/v1/auth/signup/start",
+  "/api/v1/auth/signup/verify",
+  "/api/v1/auth/signup/resend",
+  "/api/v1/invitations/preview",
+  "/api/v1/invitations/accept"
+]);
 function capture(options: RouteOptions) {
   if (!options.url.startsWith("/api/v1")) return;
   const methods = Array.isArray(options.method) ? options.method : [options.method];
@@ -22,13 +31,13 @@ function capture(options: RouteOptions) {
       const required = Array.isArray(parsed.required) ? parsed.required : [];
       for (const [name, value] of Object.entries(object(parsed.properties))) parameters.push({ name, in: location, required: location === "path" || required.includes(name), schema: value });
     }
-    const anonymous = options.url === "/api/v1/auth/login" || options.url === "/api/v1/invitations/accept";
+    const anonymous = anonymousPaths.has(options.url);
     if (method !== "GET" && !anonymous) parameters.push({ name: "x-csrf-token", in: "header", required: true, schema: { type: "string" } });
     const responses: Record<string, unknown> = {};
     for (const [status, value] of Object.entries(object(schema.response))) responses[status] = { description: "Successful response", content: { "application/json": { schema: value } } };
     if (!Object.keys(responses).length) responses[method === "POST" && /\/(workspaces|invitations|files)$/.test(options.url) ? "201" : "200"] = { description: "Successful response; see runtime implementation and acceptance tests for the response shape." };
     if (options.url.endsWith("/callback")) { delete responses["200"]; responses["302"] = { description: "Redirect to the same-origin connected accounts view after validated provider consent.", headers: { Location: { schema: { type: "string", format: "uri" } } } }; }
-    responses.default = { description: "Sanitized failure", content: { "application/json": { schema: { type: "object", additionalProperties: false, required: ["code", "message", "requestId"], properties: { code: { type: "string" }, message: { type: "string" }, requestId: { type: "string", format: "uuid" } } } } } };
+    responses.default = { description: "Sanitized failure", content: { "application/json": { schema: { type: "object", additionalProperties: false, required: ["code", "message", "requestId"], properties: { code: { type: "string", pattern: "^[a-z][a-z0-9_]*$" }, message: { type: "string" }, retryable: { type: "boolean" }, requestId: { type: "string", format: "uuid" } } } } } };
     paths[path] ??= {};
     paths[path][method.toLowerCase()] = { "x-tantu-status": "implemented-local", security: anonymous ? [] : [{ sessionCookie: [] }], parameters, ...(schema.body ? { requestBody: { required: true, content: { "application/json": { schema: schema.body } } } } : {}), responses };
   }
