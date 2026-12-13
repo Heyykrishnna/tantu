@@ -31,7 +31,7 @@ Knowledge Freshness Reviews (`tantu.knowledge_freshness_reviews`) prevent docume
 
 The Scenario Simulator (`tantu.scenario_plans`) models hypothetical schedule revisions without altering live production records:
 - **Delta Simulation**: Records proposed shifts in deadlines and task estimates against baseline projects.
-- **Impact Summary Engine (`calculateScenarioImpact`)**: Computes total deadline shift in days, workload delta in hours, and counts impacted delivery commitments.
+- **Impact Summary Engine (`scenarioImpact`)**: Computes total deadline shift in days, workload delta in hours, and counts impacted delivery commitments.
 - **Feasibility Calibration**: Classifies proposals into `feasible` (safe capacity), `tight` (minor compression or moderate workload increase), and `infeasible` (heavy schedule compression < -5 days or workload expansion > 20 hours).
 
 ## Attention budgets and interruption controls (F-06)
