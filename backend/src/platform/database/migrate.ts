@@ -4,6 +4,7 @@ import type { Pool } from "pg";
 
 export async function migrate(pool: Pool, directory = new URL("../../../migrations/", import.meta.url)): Promise<void> {
   const client = await pool.connect();
+  let broken = false;
   try {
     await client.query("SELECT pg_advisory_lock(48721601)");
     await client.query("CREATE TABLE IF NOT EXISTS public.tantu_migrations(name text PRIMARY KEY,digest text NOT NULL,applied_at timestamptz NOT NULL DEFAULT now())");
@@ -22,12 +23,21 @@ export async function migrate(pool: Pool, directory = new URL("../../../migratio
         await client.query("INSERT INTO public.tantu_migrations(name,digest) VALUES($1,$2)", [name, digest]);
         await client.query("COMMIT");
       } catch (error) {
-        await client.query("ROLLBACK");
+        try {
+          await client.query("ROLLBACK");
+        } catch {
+          broken = true;
+        }
         throw error;
       }
     }
   } finally {
-    await client.query("SELECT pg_advisory_unlock(48721601)");
-    client.release();
+    try {
+      if (!broken) await client.query("SELECT pg_advisory_unlock(48721601)");
+    } catch {
+      broken = true;
+    } finally {
+      client.release(broken);
+    }
   }
 }
