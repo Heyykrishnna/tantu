@@ -2,7 +2,7 @@ import type { PoolConfig } from "pg";
 
 type ConnectionConfiguration = PoolConfig & { enableChannelBinding?: boolean };
 
-export function databaseConfiguration(configuration: PoolConfig, direct = false): ConnectionConfiguration {
+export function databaseConfig(configuration: PoolConfig, direct = false): ConnectionConfiguration {
   if (!configuration.connectionString) return { ...configuration };
   let url: URL;
   try { url = new URL(configuration.connectionString); }
