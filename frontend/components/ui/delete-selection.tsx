@@ -59,7 +59,7 @@ interface FileItem {
   thumbnail?: string;
 }
 
-const INITIAL_FILES: FileItem[] = [
+const initialFiles: FileItem[] = [
   {
     id: "1",
     name: "pookie virat 01.jpg",
@@ -112,8 +112,8 @@ const INITIAL_FILES: FileItem[] = [
   },
 ];
 
-export function DeleteSelectionShowcase() {
-  const [files, setFiles] = useState<FileItem[]>(INITIAL_FILES);
+export function DeleteDemo() {
+  const [files, setFiles] = useState<FileItem[]>(initialFiles);
   const [selectedIds, setSelectedIds] = useState<string[]>(["2", "3"]);
   const [outcome, setOutcome] = useState<"succeeds" | "fails">("succeeds");
   const [lastDeleted, setLastDeleted] = useState<{
@@ -178,8 +178,8 @@ export function DeleteSelectionShowcase() {
         }
         return merged.sort(
           (a, b) =>
-            INITIAL_FILES.findIndex((f) => f.id === a.id) -
-            INITIAL_FILES.findIndex((f) => f.id === b.id),
+            initialFiles.findIndex((f) => f.id === a.id) -
+            initialFiles.findIndex((f) => f.id === b.id),
         );
       });
       setSelectedIds(lastDeleted.ids);
@@ -446,4 +446,4 @@ export function DeleteSelectionShowcase() {
   );
 }
 
-export default DeleteSelectionShowcase;
+export default DeleteDemo;
