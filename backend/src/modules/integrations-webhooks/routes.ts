@@ -6,34 +6,47 @@ import {
   createApiKey,
   createWebhook,
   deleteWebhook,
-  getIntegrationProviders,
-  listApiKeys,
-  listWebhookDeliveries,
-  listWebhooks,
-  recordWebhookDelivery,
+  integrationProviders,
+  listApiKeysPage,
+  deliveriesPage,
+  listWebhooksPage,
   revokeApiKey,
   rotateWebhookSecret,
+  sendWebhookTest,
   updateWebhook
 } from "./service.js";
 
 const apiKeyParams = object({ workspaceId: uuid, keyId: uuid });
 const webhookParams = object({ workspaceId: uuid, webhookId: uuid });
 
-export function integrationsWebhooksRoutes(app: FastifyInstance, identity: Identity): void {
+export function integrationRoutes(app: FastifyInstance, identity: Identity): void {
   const db = identity.database;
   const root = "/api/v1/workspaces/:workspaceId";
 
   app.get<{
     Params: { workspaceId: string };
+    Querystring: { limit?: string; cursor?: string };
   }>(
     root + "/api-keys",
-    { schema: { params: workspaceParams } },
+    {
+      schema: {
+        params: workspaceParams,
+        querystring: object(
+          {
+            limit: { type: "string", pattern: "^[0-9]+$" },
+            cursor: { type: "string" }
+          },
+          []
+        )
+      }
+    },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId);
+      const limit = request.query.limit ? Number.parseInt(request.query.limit, 10) : undefined;
       return db.transaction(scope, async (client) => {
         await identity.requireManager(client, scope);
-        const apiKeys = await listApiKeys(client, scope.workspaceId);
-        return { apiKeys };
+        const page = await listApiKeysPage(client, scope.workspaceId, limit, request.query.cursor);
+        return { apiKeys: page.items, nextCursor: page.nextCursor };
       });
     }
   );
@@ -53,7 +66,7 @@ export function integrationsWebhooksRoutes(app: FastifyInstance, identity: Ident
         body: object(
           {
             name: text(100),
-            scopes: { type: "array", items: { type: "string" } },
+            scopes: { type: "array", minItems: 1, maxItems: 50, items: { type: "string", minLength: 1, maxLength: 60 } },
             expiresInDays: { type: "integer", minimum: 1, maximum: 365 }
           },
           ["name", "scopes"]
@@ -61,17 +74,16 @@ export function integrationsWebhooksRoutes(app: FastifyInstance, identity: Ident
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
         await identity.requireManager(client, scope);
-        const result = await createApiKey(
+        return createApiKey(
           client,
           scope.workspaceId,
           request.body.name,
           request.body.scopes,
           request.body.expiresInDays
         );
-        return result;
       });
     }
   );
@@ -82,12 +94,12 @@ export function integrationsWebhooksRoutes(app: FastifyInstance, identity: Ident
     root + "/api-keys/:keyId",
     { schema: { params: apiKeyParams } },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
         await identity.requireManager(client, scope);
         const revoked = await revokeApiKey(client, scope.workspaceId, request.params.keyId);
         if (!revoked) {
-          throw new Failure(404, "NOT_FOUND", "API key not found or already revoked");
+          throw new Failure(404, "not_found", "API key not found or already revoked");
         }
         return { success: true };
       });
@@ -96,15 +108,28 @@ export function integrationsWebhooksRoutes(app: FastifyInstance, identity: Ident
 
   app.get<{
     Params: { workspaceId: string };
+    Querystring: { limit?: string; cursor?: string };
   }>(
     root + "/webhooks",
-    { schema: { params: workspaceParams } },
+    {
+      schema: {
+        params: workspaceParams,
+        querystring: object(
+          {
+            limit: { type: "string", pattern: "^[0-9]+$" },
+            cursor: { type: "string" }
+          },
+          []
+        )
+      }
+    },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId);
+      const limit = request.query.limit ? Number.parseInt(request.query.limit, 10) : undefined;
       return db.transaction(scope, async (client) => {
         await identity.requireManager(client, scope);
-        const webhooks = await listWebhooks(client, scope.workspaceId);
-        return { webhooks };
+        const page = await listWebhooksPage(client, scope.workspaceId, limit, request.query.cursor);
+        return { webhooks: page.items, nextCursor: page.nextCursor };
       });
     }
   );
@@ -123,23 +148,22 @@ export function integrationsWebhooksRoutes(app: FastifyInstance, identity: Ident
         body: object(
           {
             targetUrl: { type: "string", minLength: 8, maxLength: 500 },
-            subscribedEvents: { type: "array", items: { type: "string" } }
+            subscribedEvents: { type: "array", minItems: 1, maxItems: 50, items: { type: "string", minLength: 1, maxLength: 80 } }
           },
           ["targetUrl", "subscribedEvents"]
         )
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
         await identity.requireManager(client, scope);
-        const result = await createWebhook(
+        return createWebhook(
           client,
           scope.workspaceId,
           request.body.targetUrl,
           request.body.subscribedEvents
         );
-        return result;
       });
     }
   );
@@ -158,14 +182,14 @@ export function integrationsWebhooksRoutes(app: FastifyInstance, identity: Ident
         body: object(
           {
             isActive: { type: "boolean" },
-            subscribedEvents: { type: "array", items: { type: "string" } }
+            subscribedEvents: { type: "array", maxItems: 50, items: { type: "string", minLength: 1, maxLength: 80 } }
           },
           ["isActive"]
         )
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
         await identity.requireManager(client, scope);
         const webhook = await updateWebhook(
@@ -186,11 +210,10 @@ export function integrationsWebhooksRoutes(app: FastifyInstance, identity: Ident
     root + "/webhooks/:webhookId/rotate-secret",
     { schema: { params: webhookParams } },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
         await identity.requireManager(client, scope);
-        const result = await rotateWebhookSecret(client, scope.workspaceId, request.params.webhookId);
-        return result;
+        return rotateWebhookSecret(client, scope.workspaceId, request.params.webhookId);
       });
     }
   );
@@ -201,12 +224,12 @@ export function integrationsWebhooksRoutes(app: FastifyInstance, identity: Ident
     root + "/webhooks/:webhookId",
     { schema: { params: webhookParams } },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
         await identity.requireManager(client, scope);
         const deleted = await deleteWebhook(client, scope.workspaceId, request.params.webhookId);
         if (!deleted) {
-          throw new Failure(404, "NOT_FOUND", "Webhook not found");
+          throw new Failure(404, "not_found", "Webhook not found");
         }
         return { success: true };
       });
@@ -223,47 +246,60 @@ export function integrationsWebhooksRoutes(app: FastifyInstance, identity: Ident
     {
       schema: {
         params: webhookParams,
-        body: object({
-          eventType: { type: "string" }
-        }, [])
+        body: object(
+          {
+            eventType: { type: "string", minLength: 1, maxLength: 80 }
+          },
+          []
+        )
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
         await identity.requireManager(client, scope);
         const eventType = request.body?.eventType || "ping";
-        const testPayload = {
-          event: eventType,
-          workspaceId: scope.workspaceId,
-          timestamp: new Date().toISOString(),
-          test: true
-        };
-        const delivery = await recordWebhookDelivery(
+        const { delivery, simulated } = await sendWebhookTest(
           client,
-          request.params.webhookId,
           scope.workspaceId,
-          eventType,
-          testPayload,
-          200,
-          null
+          request.params.webhookId,
+          eventType
         );
-        return { delivery, simulated: true };
+        return { delivery, simulated };
       });
     }
   );
 
   app.get<{
     Params: { workspaceId: string; webhookId: string };
+    Querystring: { limit?: string; cursor?: string };
   }>(
     root + "/webhooks/:webhookId/deliveries",
-    { schema: { params: webhookParams } },
+    {
+      schema: {
+        params: webhookParams,
+        querystring: object(
+          {
+            limit: { type: "string", pattern: "^[0-9]+$" },
+            cursor: { type: "string" }
+          },
+          []
+        )
+      }
+    },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId);
+      const limit = request.query.limit ? Number.parseInt(request.query.limit, 10) : undefined;
       return db.transaction(scope, async (client) => {
         await identity.requireManager(client, scope);
-        const deliveries = await listWebhookDeliveries(client, scope.workspaceId, request.params.webhookId);
-        return { deliveries };
+        const page = await deliveriesPage(
+          client,
+          scope.workspaceId,
+          request.params.webhookId,
+          limit,
+          request.query.cursor
+        );
+        return { deliveries: page.items, nextCursor: page.nextCursor };
       });
     }
   );
@@ -274,9 +310,8 @@ export function integrationsWebhooksRoutes(app: FastifyInstance, identity: Ident
     root + "/integrations/providers",
     { schema: { params: workspaceParams } },
     async (request) => {
-      await identity.scope(request, request.params.workspaceId, request.method !== "GET");
-      const providers = getIntegrationProviders();
-      return { providers };
+      await identity.scope(request, request.params.workspaceId);
+      return { providers: integrationProviders() };
     }
   );
 }
