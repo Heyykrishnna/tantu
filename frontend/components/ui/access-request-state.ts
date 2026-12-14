@@ -30,7 +30,7 @@ export type AccessRequestEvent =
   | { type: "reject"; id: string; message: string }
   | { type: "remove"; id: string };
 
-export function createAccessRequestState(
+export function createAccessState(
   requests: readonly AccessRequester[],
 ): AccessRequestState {
   return {

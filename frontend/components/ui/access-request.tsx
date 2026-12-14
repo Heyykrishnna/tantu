@@ -17,12 +17,12 @@ import { cn } from "@/lib/utils";
 import { AccessRequestRow } from "./access-request-row";
 import {
   accessRequestReducer,
-  createAccessRequestState,
+  createAccessState,
   type AccessDecision,
   type AccessRequester,
   type AccessRequestEntry,
 } from "./access-request-state";
-import { useAccessRequestMotion } from "./use-access-request-motion";
+import { useAccessMotion } from "./use-access-request-motion";
 
 export type { AccessDecision, AccessRequester } from "./access-request-state";
 
@@ -123,7 +123,7 @@ export function AccessRequest({
   const [state, dispatch] = useReducer(
     accessRequestReducer,
     requests,
-    createAccessRequestState,
+    createAccessState,
   );
   const [ownExpanded, setOwnExpanded] = useState(defaultExpanded);
   const [dismissing, setDismissing] = useState(false);
@@ -159,7 +159,7 @@ export function AccessRequest({
     ? Math.min(480, Math.max(280, width))
     : 360;
 
-  useAccessRequestMotion({
+  useAccessMotion({
     rootRef,
     panelRef,
     contentRef,
