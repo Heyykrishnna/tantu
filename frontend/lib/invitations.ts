@@ -16,7 +16,7 @@ export function invitationToken(input: string): string | null {
 }
 
 export function locationInvitation(location: { search: string; hash: string }): string | null { return invitationToken("/" + location.search + location.hash); }
-export function invitationDestination(workspaceId: string): string { return `/settings?w=${encodeURIComponent(workspaceId)}&section=members`; }
+export function invitationPath(workspaceId: string): string { return `/settings?w=${encodeURIComponent(workspaceId)}&section=members`; }
 export function pendingInvitation(value: unknown): PendingInvitation {
   const data = record(value);
   return { id: string(data.id), email: string(data.email), role: choice(data.role, ["admin", "member", "guest"]), recordId: data.recordId === null ? null : string(data.recordId), permission: choice(data.permission, ["read", "edit"]), expiresAt: string(data.expiresAt) };
