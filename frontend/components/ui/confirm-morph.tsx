@@ -62,21 +62,21 @@ export interface ConfirmMorphProps {
   ref?: Ref<HTMLDivElement>;
 }
 
-const GROW: Transition = {
+const grow: Transition = {
   type: "spring",
   stiffness: 420,
   damping: 32,
   mass: 0.8,
 };
 
-const SHRINK: Transition = {
+const shrink: Transition = {
   type: "spring",
   stiffness: 460,
   damping: 34,
   mass: 0.8,
 };
 
-const SLIDE: Transition = {
+const slide: Transition = {
   type: "spring",
   stiffness: 420,
   damping: 32,
@@ -104,7 +104,7 @@ const faceVariants: Variants = {
     opacity: 1,
     x: 0,
     transition: {
-      x: SLIDE,
+      x: slide,
       opacity: { duration: 0.16, ease: [0.16, 1, 0.3, 1] },
     },
   },
@@ -365,7 +365,7 @@ export function ConfirmMorph({
       }
       if (width.get() === "auto") width.jump(from);
       const token = ++flight.current;
-      animate(width, w, w > from ? GROW : SHRINK).then(() => {
+      animate(width, w, w > from ? grow : shrink).then(() => {
         if (token === flight.current) width.set(w);
       });
     },
@@ -465,13 +465,13 @@ export function ConfirmMorph({
           <>
             <span
               id={promptId}
-              className="text-xs font-medium text-zinc-100 pr-1 select-none"
+              className="text-xs font-medium text-zinc-900 dark:text-zinc-100 pr-1 select-none"
             >
               {shownPrompt}
             </span>
             <CandyButton variant="ghost" size="unstyled"
               type="button"
-              className="rounded-full px-2.5 py-1 text-xs font-medium text-zinc-300 hover:text-white bg-zinc-800 hover:bg-zinc-700 transition-colors cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 active:scale-95"
+              className="rounded-full px-2.5 py-1 text-xs font-medium text-zinc-700 hover:text-zinc-950 bg-zinc-200 hover:bg-zinc-300 dark:text-zinc-300 dark:hover:text-white dark:bg-zinc-800 dark:hover:bg-zinc-700 transition-colors cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 active:scale-95"
               data-autofocus
               onClick={cancel}
             >
@@ -483,7 +483,7 @@ export function ConfirmMorph({
                 "rounded-full px-2.5 py-1 text-xs font-medium transition-all cursor-pointer outline-none active:scale-95 shadow-xs",
                 tone === "danger"
                   ? "bg-rose-600 text-white hover:bg-rose-500 focus-visible:ring-1 focus-visible:ring-rose-400"
-                  : "bg-foreground text-background hover:bg-foreground/90 focus-visible:ring-1 focus-visible:ring-foreground/30",
+                  : "bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white focus-visible:ring-1 focus-visible:ring-zinc-400",
               )}
               disabled={disabled}
               onClick={() => void perform("confirm")}
@@ -494,9 +494,9 @@ export function ConfirmMorph({
         );
       case "pending":
         return (
-          <span className="flex items-center gap-2 text-xs font-medium text-zinc-300 select-none">
+          <span className="flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 select-none">
             <LoaderCircle
-              className="size-3.5 shrink-0 animate-spin text-zinc-400"
+              className="size-3.5 shrink-0 animate-spin text-zinc-500 dark:text-zinc-400"
               strokeWidth={2}
               aria-hidden="true"
             />
@@ -506,14 +506,14 @@ export function ConfirmMorph({
       case "done":
         return (
           <>
-            <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-400 select-none">
+            <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 select-none">
               <Check reduced={reduced} />
               <span>{doneLabel}</span>
             </span>
             {onUndo && (
               <CandyButton variant="ghost" size="unstyled"
                 type="button"
-                className="rounded-full px-2.5 py-1 text-xs font-medium text-zinc-300 hover:text-white bg-zinc-800 hover:bg-zinc-700 transition-colors cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 active:scale-95 ml-1"
+                className="rounded-full px-2.5 py-1 text-xs font-medium text-zinc-700 hover:text-zinc-950 bg-zinc-200 hover:bg-zinc-300 dark:text-zinc-300 dark:hover:text-white dark:bg-zinc-800 dark:hover:bg-zinc-700 transition-colors cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 active:scale-95 ml-1"
                 data-autofocus
                 onClick={() => void perform("undo")}
               >
@@ -525,9 +525,9 @@ export function ConfirmMorph({
       case "error":
         return (
           <>
-            <span className="flex items-center gap-1.5 text-xs font-medium text-rose-400 select-none">
+            <span className="flex items-center gap-1.5 text-xs font-medium text-rose-700 dark:text-rose-400 select-none">
               <CircleAlert
-                className="size-3.5 shrink-0 text-rose-400"
+                className="size-3.5 shrink-0 text-rose-600 dark:text-rose-400"
                 strokeWidth={2}
                 aria-hidden="true"
               />
@@ -535,7 +535,7 @@ export function ConfirmMorph({
             </span>
             <CandyButton variant="ghost" size="unstyled"
               type="button"
-              className="rounded-full px-2.5 py-1 text-xs font-medium text-rose-300 hover:text-white bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 transition-colors cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-rose-400 active:scale-95 ml-1"
+              className="rounded-full px-2.5 py-1 text-xs font-medium text-rose-700 hover:text-rose-950 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 dark:text-rose-300 dark:hover:text-white dark:bg-rose-500/20 dark:hover:bg-rose-500/30 transition-colors cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-rose-400 active:scale-95 ml-1"
               data-autofocus
               onClick={() => void perform(working)}
             >
@@ -550,8 +550,8 @@ export function ConfirmMorph({
             className={cn(
               "inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer transition-colors outline-none rounded-full select-none",
               tone === "danger"
-                ? "text-rose-400 hover:text-rose-300"
-                : "text-zinc-200 hover:text-white",
+                ? "text-rose-700 hover:text-rose-800 dark:text-rose-400 dark:hover:text-rose-300"
+                : "text-zinc-800 hover:text-zinc-950 dark:text-zinc-200 dark:hover:text-white",
               disabled && "opacity-50 pointer-events-none cursor-not-allowed",
             )}
             data-autofocus
@@ -611,12 +611,12 @@ export function ConfirmMorph({
           "box-content relative inline-flex h-8 items-center justify-center overflow-hidden rounded-full border transition-colors duration-150 backdrop-blur-md",
           tone === "danger" &&
             state === "idle" &&
-            "border-rose-500/25 bg-rose-500/10 hover:border-rose-500/40 hover:bg-rose-500/15",
+            "border-rose-500/30 bg-rose-500/10 hover:border-rose-500/50 hover:bg-rose-500/15",
           tone === "neutral" &&
             state === "idle" &&
-            "border-zinc-700/60 bg-zinc-800/80 hover:border-zinc-600 hover:bg-zinc-800",
-          state === "confirming" && "border-zinc-700/80 bg-zinc-900 shadow-md",
-          state === "pending" && "border-zinc-700/80 bg-zinc-900/90 shadow-md",
+            "border-zinc-300 bg-zinc-100 hover:border-zinc-400 hover:bg-zinc-200/70 dark:border-zinc-700/60 dark:bg-zinc-800/80 dark:hover:border-zinc-600 dark:hover:bg-zinc-800",
+          state === "confirming" && "border-zinc-300 bg-white shadow-md dark:border-zinc-700/80 dark:bg-zinc-900",
+          state === "pending" && "border-zinc-300 bg-white/95 shadow-md dark:border-zinc-700/80 dark:bg-zinc-900/90",
           state === "done" && "border-emerald-500/30 bg-emerald-500/10",
           state === "error" && "border-rose-500/30 bg-rose-500/10",
         )}
