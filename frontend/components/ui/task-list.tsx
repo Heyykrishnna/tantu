@@ -7,29 +7,29 @@ import { cn } from "@/lib/utils";
 
 const MotionCandyButton = motion.create(CandyButton);
 
-const EASE_OUT = [0.22, 1, 0.36, 1] as const;
-const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
+const easeOut = [0.22, 1, 0.36, 1] as const;
+const easeInOut = [0.65, 0, 0.35, 1] as const;
 
-const POP_SCALE = [1, 1.12, 1];
-const FLICK = [0, 6, -2, 0];
-const FLICK_TIMES = [0, 0.35, 0.7, 1];
+const popScale = [1, 1.12, 1];
+const flick = [0, 6, -2, 0];
+const flickTimes = [0, 0.35, 0.7, 1];
 
-const FILL: Transition = { duration: 0.22, ease: EASE_OUT };
-const POP: Transition = { duration: 0.32, ease: EASE_OUT, times: [0, 0.4, 1] };
-const TICK: Transition = { duration: 0.24, ease: EASE_OUT, delay: 0.04 };
-const STRIKE: Transition = { duration: 0.36, ease: EASE_IN_OUT };
-const NUDGE: Transition = {
+const fillMotion: Transition = { duration: 0.22, ease: easeOut };
+const popMotion: Transition = { duration: 0.32, ease: easeOut, times: [0, 0.4, 1] };
+const tickMotion: Transition = { duration: 0.24, ease: easeOut, delay: 0.04 };
+const strikeMotion: Transition = { duration: 0.36, ease: easeInOut };
+const nudgeMotion: Transition = {
   duration: 0.28,
-  ease: EASE_OUT,
-  times: FLICK_TIMES,
+  ease: easeOut,
+  times: flickTimes,
 };
-const REORDER: Transition = { type: "spring", stiffness: 340, damping: 28 };
-const INSTANT: Transition = { duration: 0 };
+const reorderMotion: Transition = { type: "spring", stiffness: 340, damping: 28 };
+const instant: Transition = { duration: 0 };
 
-const RING_R = 10.5;
-const RING_DASH = "1 4.5";
+const ringRadius = 10.5;
+const ringDash = "1 4.5";
 
-const STRIKE_STYLE: CSSProperties = {
+const strikeStyle: CSSProperties = {
   backgroundImage: "linear-gradient(currentColor, currentColor)",
   backgroundRepeat: "no-repeat",
   backgroundPosition: "0 52%",
@@ -37,7 +37,7 @@ const STRIKE_STYLE: CSSProperties = {
   WebkitBoxDecorationBreak: "clone",
 };
 
-const SIZES = {
+const sizePresets = {
   sm: {
     row: "gap-2.5 rounded-xl px-3 py-2",
     check: "h-4.5 w-4.5",
@@ -64,9 +64,9 @@ const SIZES = {
   },
 } as const;
 
-export type TaskSize = keyof typeof SIZES;
+export type TaskSize = keyof typeof sizePresets;
 
-const STAGE = {
+const stageMotion = {
   idle: "idle",
   tick: "tick",
   strike: "strike",
@@ -75,21 +75,21 @@ const STAGE = {
   unstrike: "unstrike",
   untick: "untick",
 } as const;
-type Stage = (typeof STAGE)[keyof typeof STAGE];
+type Stage = (typeof stageMotion)[keyof typeof stageMotion];
 
-const FILLED: Stage[] = ["tick", "strike", "nudge", "settled", "unstrike"];
-const STRUCK: Stage[] = ["strike", "nudge", "settled"];
+const filledMotion: Stage[] = ["tick", "strike", "nudge", "settled", "unstrike"];
+const struckMotion: Stage[] = ["strike", "nudge", "settled"];
 
-const CARD =
+const cardMotion =
   "bg-white/80 border border-zinc-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.06)] hover:border-zinc-300 hover:bg-zinc-50 active:scale-[0.985] text-zinc-900 backdrop-blur-md dark:bg-zinc-900/70 dark:border-white/8 dark:shadow-[0_2px_8px_rgba(0,0,0,0.25)] dark:hover:border-white/15 dark:hover:bg-zinc-900/90 dark:text-zinc-100";
-const FOCUS =
+const focusMotion =
   "outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-white/40 dark:focus-visible:ring-offset-black";
 
-const PARTICLE_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315] as const;
+const particleAngles = [0, 45, 90, 135, 180, 225, 270, 315] as const;
 
 function useTiming() {
   const reduced = useReducedMotion() ?? false;
-  return (transition: Transition) => (reduced ? INSTANT : transition);
+  return (transition: Transition) => (reduced ? instant : transition);
 }
 
 function TaskParticles({
@@ -105,7 +105,7 @@ function TaskParticles({
 
   return (
     <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-      {PARTICLE_ANGLES.map((angle, i) => {
+      {particleAngles.map((angle, i) => {
         const rad = (angle * Math.PI) / 180;
         const targetX = Math.cos(rad) * distance;
         const targetY = Math.sin(rad) * distance;
@@ -135,10 +135,10 @@ function TaskParticles({
               active
                 ? timing({
                     duration: 0.48,
-                    ease: EASE_OUT,
+                    ease: easeOut,
                     times: [0, 0.4, 1],
                   })
-                : INSTANT
+                : instant
             }
           />
         );
@@ -159,7 +159,7 @@ function TaskCheck({
   accent: string;
 }) {
   const timing = useTiming();
-  const dist = SIZES[size].particleDist;
+  const dist = sizePresets[size].particleDist;
 
   return (
     <div className="relative shrink-0 flex items-center justify-center">
@@ -175,7 +175,7 @@ function TaskCheck({
             : { scale: 0.8, opacity: 0 }
         }
         transition={
-          filled ? timing({ duration: 0.4, ease: EASE_OUT }) : INSTANT
+          filled ? timing({ duration: 0.4, ease: easeOut }) : instant
         }
       />
 
@@ -184,24 +184,24 @@ function TaskCheck({
         aria-hidden
         className={cn(
           "shrink-0 text-zinc-400 dark:text-zinc-500 transition-colors relative z-10",
-          SIZES[size].check,
+          sizePresets[size].check,
         )}
         initial={false}
-        animate={{ scale: filled ? POP_SCALE : 1 }}
-        transition={filled ? timing(POP) : INSTANT}
+        animate={{ scale: filled ? popScale : 1 }}
+        transition={filled ? timing(popMotion) : instant}
       >
         <motion.circle
           cx="12"
           cy="12"
-          r={RING_R}
+          r={ringRadius}
           fill="none"
           stroke="currentColor"
           strokeWidth="1.8"
           strokeLinecap="round"
-          strokeDasharray={RING_DASH}
+          strokeDasharray={ringDash}
           initial={false}
           animate={{ opacity: filled ? 0 : 1 }}
-          transition={timing(FILL)}
+          transition={timing(fillMotion)}
         />
         <motion.circle
           cx="12"
@@ -211,7 +211,7 @@ function TaskCheck({
           style={{ transformBox: "view-box", transformOrigin: "12px 12px" }}
           initial={false}
           animate={{ scale: filled ? 1 : 0 }}
-          transition={timing(FILL)}
+          transition={timing(fillMotion)}
         />
         <motion.path
           d="M7.2 12.2 10.5 15.5 16.8 8.7"
@@ -222,7 +222,7 @@ function TaskCheck({
           strokeLinejoin="round"
           initial={false}
           animate={{ pathLength: filled ? 1 : 0, opacity: filled ? 1 : 0 }}
-          transition={timing(TICK)}
+          transition={timing(tickMotion)}
           onAnimationComplete={onDrawn}
         />
       </motion.svg>
@@ -242,12 +242,12 @@ function TaskLabel({
   onStruck: () => void;
 }) {
   const timing = useTiming();
-  const { text, line } = SIZES[size];
+  const { text, line } = sizePresets[size];
 
   return (
     <span className="min-w-0 flex-1">
       <motion.span
-        style={STRIKE_STYLE}
+        style={strikeStyle}
         className={cn(
           "font-medium tracking-[-0.01em] transition-all duration-300 block select-none",
           text,
@@ -260,7 +260,7 @@ function TaskLabel({
           backgroundSize: `${struck ? 100 : 0}% ${line}`,
           filter: struck ? "blur(0.15px)" : "blur(0px)",
         }}
-        transition={timing(STRIKE)}
+        transition={timing(strikeMotion)}
         onAnimationComplete={onStruck}
       >
         {label}
@@ -307,30 +307,30 @@ export function TaskItem({
   const [own, setOwn] = useState(defaultChecked);
   const done = checked ?? own;
 
-  const [stage, setStage] = useState<Stage>(done ? STAGE.settled : STAGE.idle);
+  const [stage, setStage] = useState<Stage>(done ? stageMotion.settled : stageMotion.idle);
   const [was, setWas] = useState(done);
 
   if (was !== done) {
     setWas(done);
-    setStage(done ? STAGE.tick : STAGE.unstrike);
+    setStage(done ? stageMotion.tick : stageMotion.unstrike);
   }
 
   const onDrawn = () => {
-    if (stage === STAGE.tick) setStage(STAGE.strike);
-    if (stage === STAGE.untick) {
-      setStage(STAGE.idle);
+    if (stage === stageMotion.tick) setStage(stageMotion.strike);
+    if (stage === stageMotion.untick) {
+      setStage(stageMotion.idle);
       onReverted?.();
     }
   };
 
   const onStruck = () => {
-    if (stage === STAGE.strike) setStage(STAGE.nudge);
-    if (stage === STAGE.unstrike) setStage(STAGE.untick);
+    if (stage === stageMotion.strike) setStage(stageMotion.nudge);
+    if (stage === stageMotion.unstrike) setStage(stageMotion.untick);
   };
 
   const onFlicked = () => {
-    if (stage !== STAGE.nudge) return;
-    setStage(STAGE.settled);
+    if (stage !== stageMotion.nudge) return;
+    setStage(stageMotion.settled);
     onSettled?.();
   };
 
@@ -347,14 +347,14 @@ export function TaskItem({
         if (checked === undefined) setOwn(!done);
         onCheckedChange?.(!done);
       }}
-      animate={{ x: stage === STAGE.nudge ? FLICK : 0 }}
-      transition={stage === STAGE.nudge ? timing(NUDGE) : INSTANT}
+      animate={{ x: stage === stageMotion.nudge ? flick : 0 }}
+      transition={stage === stageMotion.nudge ? timing(nudgeMotion) : instant}
       onAnimationComplete={onFlicked}
       className={cn(
         "flex w-full cursor-pointer items-center text-left transition-[border-color,background-color,filter,box-shadow] duration-200",
-        SIZES[size].row,
-        CARD,
-        FOCUS,
+        sizePresets[size].row,
+        cardMotion,
+        focusMotion,
         done &&
           "bg-zinc-100/60 border-zinc-200/40 dark:bg-zinc-950/40 dark:border-white/4",
         className,
@@ -362,14 +362,14 @@ export function TaskItem({
       {...props}
     >
       <TaskCheck
-        filled={FILLED.includes(stage)}
+        filled={filledMotion.includes(stage)}
         size={size}
         onDrawn={onDrawn}
         accent={accent}
       />
       <TaskLabel
         label={label}
-        struck={STRUCK.includes(stage)}
+        struck={struckMotion.includes(stage)}
         size={size}
         onStruck={onStruck}
       />
@@ -386,7 +386,7 @@ export type TaskListProps = ComponentProps<"ul"> & {
   onTasksChange?: (tasks: Task[]) => void;
 };
 
-const DEFAULT_SAMPLE_TASKS: Task[] = [
+const sampleTasks: Task[] = [
   { id: "1", label: "Refactor animation spring curves", done: false },
   { id: "2", label: "Implement micro-particle spark bursts", done: true },
   { id: "3", label: "Sub-pixel calibrated hairline strokes", done: false },
@@ -396,7 +396,7 @@ const DEFAULT_SAMPLE_TASKS: Task[] = [
 
 export function TaskList({
   tasks,
-  defaultTasks = DEFAULT_SAMPLE_TASKS,
+  defaultTasks = sampleTasks,
   size = "md",
   accent = "#FF5F2E",
   reorderCompleted = true,
@@ -441,7 +441,7 @@ export function TaskList({
       data-slot="task-list"
       className={cn(
         "flex w-full max-w-md flex-col select-none",
-        SIZES[size].list,
+        sizePresets[size].list,
         className,
       )}
       {...props}
@@ -450,7 +450,7 @@ export function TaskList({
         <motion.li
           key={task.id}
           layout
-          transition={timing(REORDER)}
+          transition={timing(reorderMotion)}
           className="w-full list-none"
         >
           <TaskItem

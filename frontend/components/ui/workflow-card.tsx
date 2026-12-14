@@ -7,14 +7,14 @@ import { spring, useReducedMotion } from "motion/react";
 import { ArrowRight, Check, CircleDashed, CircleDot, Eye } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export const WORKFLOW_STATUSES = {
+export const workflowStatuses = {
   todo: { label: "To do", color: "#71717a", Icon: CircleDashed },
   progress: { label: "In progress", color: "#b57a29", Icon: CircleDot },
   review: { label: "In review", color: "#557bc4", Icon: Eye },
   done: { label: "Done", color: "#32966a", Icon: Check },
 } as const;
 
-export type WorkflowStatus = keyof typeof WORKFLOW_STATUSES;
+export type WorkflowStatus = keyof typeof workflowStatuses;
 
 export interface WorkflowAssignee {
   id: string;
@@ -67,13 +67,13 @@ export interface WorkflowCardProps {
   onOpen?: () => void;
 }
 
-export const WORKFLOW_ASSIGNEES: WorkflowAssignee[] = [
+export const workflowAssignees: WorkflowAssignee[] = [
   { id: "mara", name: "Mara", color: "#91c788" },
   { id: "jonas", name: "Jonas", color: "#94a3b8" },
   { id: "priya", name: "Priya", color: "#8ca6dc" },
 ];
 
-export const WORKFLOW_SECTIONS: WorkflowSection[] = [
+export const workflowSections: WorkflowSection[] = [
   {
     id: "setup",
     label: "Getting started",
@@ -250,9 +250,9 @@ export function WorkflowCard({
   description,
   dueDate = "Oct 24",
   sections,
-  defaultSections = WORKFLOW_SECTIONS,
+  defaultSections = workflowSections,
   onSectionsChange,
-  assignees = WORKFLOW_ASSIGNEES,
+  assignees = workflowAssignees,
   status,
   defaultStatus = "progress",
   onStatusChange,
@@ -310,7 +310,7 @@ export function WorkflowCard({
     ? tasks.filter((task) => task.assigneeId === filteredPerson.id)
     : tasks;
   const visibleComplete = visibleTasks.filter((task) => task.done).length;
-  const statusSpec = WORKFLOW_STATUSES[currentStatus];
+  const statusSpec = workflowStatuses[currentStatus];
   const time = bounded(duration, 0.3, 1.2, 0.75);
   const tension = bounded(stiffness, 60, 240, 105);
   const friction = bounded(damping, 14, 36, 24);
@@ -855,7 +855,7 @@ export function WorkflowCard({
             >
               <legend className="sr-only">Workflow status</legend>
               {(
-                Object.entries(WORKFLOW_STATUSES) as [
+                Object.entries(workflowStatuses) as [
                   WorkflowStatus,
                   typeof statusSpec,
                 ][]

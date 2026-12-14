@@ -7,14 +7,14 @@ import { FolderClosed, Link2, MessagesSquare } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 
-export const TASK_CARD_PRIORITIES = {
+export const taskPriorities = {
   moderate: { label: "Moderate priority", color: "#ff7415" },
   urgent: { label: "Urgent", color: "#fa454b" },
   low: { label: "Low priority", color: "#36ad71" },
   onboarding: { label: "On boarding", color: "#47b3f5" },
 } as const;
 
-export type TaskCardPriority = keyof typeof TASK_CARD_PRIORITIES;
+export type TaskCardPriority = keyof typeof taskPriorities;
 
 export interface TaskCardAssignee {
   name: string;
@@ -141,7 +141,7 @@ export function TaskCard({
         timeZone: "UTC",
       }).format(date)
     : undefined;
-  const base = TASK_CARD_PRIORITIES[priority] ?? TASK_CARD_PRIORITIES.moderate;
+  const base = taskPriorities[priority] ?? taskPriorities.moderate;
   const visibleAssignees = assignees.slice(0, limit);
   const overflow = assignees.length - visibleAssignees.length;
 
