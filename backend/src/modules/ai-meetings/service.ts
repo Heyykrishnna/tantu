@@ -1,5 +1,11 @@
 import type { PoolClient } from "pg";
 import { Failure } from "../../platform/failure.js";
+import {
+  readLimit,
+  decodeCursor,
+  pageRows,
+  type CursorPage
+} from "../../platform/pagination.js";
 
 export interface AiWorkspaceSettingsRecord {
   workspaceId: string;
@@ -112,10 +118,49 @@ export async function generateMeetingBrief(
     title: string;
     meetingDate?: string;
     attendees?: Array<{ name: string; email: string }>;
-  }
+    expectedVersion?: number;
+  },
+  actorId?: string
 ): Promise<MeetingBriefRecord> {
-  if (!input.title || input.title.trim().length === 0 || input.title.length > 200) {
-    throw new Failure(400, "INVALID_INPUT", "Meeting title must be between 1 and 200 characters.");
+  const cleanTitle = input.title.trim();
+  if (!cleanTitle || cleanTitle.length > 200) {
+    throw new Failure(400, "invalid_input", "Meeting title must be between 1 and 200 characters.");
+  }
+  const cleanEventId = eventId.trim();
+  if (!cleanEventId || cleanEventId.length > 200) {
+    throw new Failure(400, "invalid_input", "Event identifier is required.");
+  }
+
+  const settings = await getAiSettings(client, workspaceId);
+  let generationMode: "deterministic" | "assisted" = "deterministic";
+  if (settings.isEnabled) {
+    if (!settings.allowedScopes.includes("meeting_briefs")) {
+      throw new Failure(403, "ai_scope_forbidden", "Meeting briefs are disabled in workspace AI scope policy.");
+    }
+    const tokenCost = 250;
+    const consumed = await client.query<{ ok: boolean }>(
+      `SELECT tantu.record_ai_usage($1, $2) AS ok`,
+      [workspaceId, tokenCost]
+    );
+    if (!consumed.rows[0]?.ok) {
+      throw new Failure(409, "ai_quota_exceeded", "Monthly workspace AI token quota exceeded.");
+    }
+    if (settings.provider !== "local-deterministic") {
+      generationMode = "assisted";
+    }
+  }
+
+  if (input.expectedVersion !== undefined) {
+    const existing = await client.query<{ version: number }>(
+      `SELECT version FROM tantu.meeting_briefs
+       WHERE workspace_id = $1 AND event_id = $2 AND owner_id = COALESCE($3::uuid, tantu.actor())
+       FOR UPDATE`,
+      [workspaceId, cleanEventId, actorId ?? null]
+    );
+    const currentBrief = existing.rows[0];
+    if (currentBrief && currentBrief.version !== input.expectedVersion) {
+      throw new Failure(409, "conflict", "Meeting brief version conflict. Reload and retry.");
+    }
   }
 
   const meetingDate = input.meetingDate ?? new Date().toISOString().slice(0, 10);
@@ -124,7 +169,7 @@ export async function generateMeetingBrief(
   const tasksResult = await client.query(
     `SELECT id, title, priority, deadline::text AS deadline
      FROM tantu.records
-     WHERE workspace_id = $1 AND kind = 'task' AND status = 'open'
+     WHERE workspace_id = $1 AND kind = 'task' AND status = 'open' AND deleted_at IS NULL
      ORDER BY
        CASE priority
          WHEN 'urgent' THEN 1
@@ -160,15 +205,16 @@ export async function generateMeetingBrief(
   const linkedPromiseIds = promisesResult.rows.map((r: { id: string }) => r.id);
 
   const citations: SourceCitation[] = [];
-  const keyTopics: string[] = [`Review objectives for ${input.title.trim()}`];
+  const keyTopics: string[] = [`Review objectives for ${cleanTitle}`];
   const actionItems: ActionItem[] = [];
+  const nowIso = new Date().toISOString();
 
   for (const t of tasksResult.rows as Array<{ id: string; title: string; priority: string }>) {
     citations.push({
       sourceId: t.id,
       sourceType: "task",
       excerpt: `Open ${t.priority} task: ${t.title}`,
-      timestamp: new Date().toISOString()
+      timestamp: nowIso
     });
     keyTopics.push(`Work progress: ${t.title}`);
   }
@@ -178,7 +224,7 @@ export async function generateMeetingBrief(
       sourceId: d.id,
       sourceType: "decision",
       excerpt: `Confirmed on ${d.decisionDate}: ${d.title}`,
-      timestamp: new Date().toISOString()
+      timestamp: nowIso
     });
     keyTopics.push(`Architectural alignment: ${d.title}`);
   }
@@ -192,16 +238,23 @@ export async function generateMeetingBrief(
 
   const result = await client.query(
     `INSERT INTO tantu.meeting_briefs(
-       workspace_id, event_id, title, meeting_date, attendees,
+       workspace_id, event_id, owner_id, title, meeting_date, attendees,
        linked_task_ids, linked_decision_ids, linked_promise_ids,
        key_topics, citations, action_items, generation_mode, version
-     ) VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'deterministic', 1)
+     ) VALUES($1, $2, COALESCE($13::uuid, tantu.actor()), $3, $4::date, $5, $6, $7, $8, $9, $10, $11, $12, 1)
      ON CONFLICT (workspace_id, event_id, owner_id)
-     DO UPDATE SET title = EXCLUDED.title, meeting_date = EXCLUDED.meeting_date,
-                   attendees = EXCLUDED.attendees, linked_task_ids = EXCLUDED.linked_task_ids,
-                   linked_decision_ids = EXCLUDED.linked_decision_ids, linked_promise_ids = EXCLUDED.linked_promise_ids,
-                   key_topics = EXCLUDED.key_topics, citations = EXCLUDED.citations,
-                   action_items = EXCLUDED.action_items, version = tantu.meeting_briefs.version + 1, updated_at = now()
+     DO UPDATE SET title = EXCLUDED.title,
+                   meeting_date = EXCLUDED.meeting_date,
+                   attendees = EXCLUDED.attendees,
+                   linked_task_ids = EXCLUDED.linked_task_ids,
+                   linked_decision_ids = EXCLUDED.linked_decision_ids,
+                   linked_promise_ids = EXCLUDED.linked_promise_ids,
+                   key_topics = EXCLUDED.key_topics,
+                   citations = EXCLUDED.citations,
+                   action_items = EXCLUDED.action_items,
+                   generation_mode = EXCLUDED.generation_mode,
+                   version = tantu.meeting_briefs.version + 1,
+                   updated_at = now()
      RETURNING
        id, workspace_id AS "workspaceId", event_id AS "eventId", title,
        meeting_date::text AS "meetingDate", attendees,
@@ -211,8 +264,8 @@ export async function generateMeetingBrief(
        version, created_at::text AS "createdAt", updated_at::text AS "updatedAt"`,
     [
       workspaceId,
-      eventId,
-      input.title.trim(),
+      cleanEventId,
+      cleanTitle,
       meetingDate,
       JSON.stringify(attendees),
       JSON.stringify(linkedTaskIds),
@@ -220,7 +273,9 @@ export async function generateMeetingBrief(
       JSON.stringify(linkedPromiseIds),
       JSON.stringify(keyTopics),
       JSON.stringify(citations),
-      JSON.stringify(actionItems)
+      JSON.stringify(actionItems),
+      generationMode,
+      actorId ?? null
     ]
   );
 
@@ -231,6 +286,30 @@ export async function listMeetingBriefs(
   client: PoolClient,
   workspaceId: string
 ): Promise<MeetingBriefRecord[]> {
+  const page = await briefsPage(client, workspaceId, 100);
+  return page.items;
+}
+
+export async function briefsPage(
+  client: PoolClient,
+  workspaceId: string,
+  limit?: number,
+  cursor?: string
+): Promise<CursorPage<MeetingBriefRecord>> {
+  const pageLimit = readLimit(limit, 50, 100);
+  const decoded = cursor ? decodeCursor<{ meetingDate: string; createdAt: string; id: string }>(cursor) : null;
+  if (cursor && (!decoded || typeof decoded.meetingDate !== "string" || typeof decoded.createdAt !== "string" || typeof decoded.id !== "string")) {
+    throw new Failure(400, "invalid_cursor", "Pagination cursor is invalid.");
+  }
+
+  const params: unknown[] = [workspaceId];
+  let cursorSql = "";
+  if (decoded) {
+    params.push(decoded.meetingDate, decoded.createdAt, decoded.id);
+    cursorSql = `AND (meeting_date, created_at, id) < ($2::date, $3::timestamptz, $4::uuid)`;
+  }
+  params.push(pageLimit + 1);
+
   const result = await client.query(
     `SELECT id, workspace_id AS "workspaceId", event_id AS "eventId", title,
             meeting_date::text AS "meetingDate", attendees,
@@ -239,12 +318,17 @@ export async function listMeetingBriefs(
             citations, action_items AS "actionItems", generation_mode AS "generationMode",
             version, created_at::text AS "createdAt", updated_at::text AS "updatedAt"
      FROM tantu.meeting_briefs
-     WHERE workspace_id = $1
-     ORDER BY meeting_date DESC, created_at DESC`,
-    [workspaceId]
+     WHERE workspace_id = $1 ${cursorSql}
+     ORDER BY meeting_date DESC, created_at DESC, id DESC
+     LIMIT $${params.length}`,
+    params
   );
 
-  return result.rows as MeetingBriefRecord[];
+  return pageRows(result.rows as MeetingBriefRecord[], pageLimit, (row) => ({
+    meetingDate: row.meetingDate,
+    createdAt: row.createdAt,
+    id: row.id
+  }));
 }
 
 export async function getMeetingBrief(
@@ -267,4 +351,3 @@ export async function getMeetingBrief(
   if (result.rows.length === 0) return null;
   return result.rows[0] as MeetingBriefRecord;
 }
-
