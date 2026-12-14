@@ -7,36 +7,47 @@ import {
   addContextEdge,
   createDecision,
   getDecision,
-  getDecisionRevisions,
-  listDecisions,
+  decisionHistoryPage,
+  listDecisionsPage,
   queryContextGraph,
   supersedeDecision,
   upsertContextNode
 } from "./service.js";
 
-export function contextDecisionRoutes(app: FastifyInstance, identity: Identity): void {
+export function contextRoutes(app: FastifyInstance, identity: Identity): void {
   const db = identity.database;
   const root = "/api/v1/workspaces/:workspaceId";
 
   app.get<{
     Params: { workspaceId: string };
-    Querystring: { status?: DecisionStatus };
+    Querystring: { status?: DecisionStatus; limit?: string; cursor?: string };
   }>(
     root + "/decisions",
     {
       schema: {
         params: workspaceParams,
-        querystring: object({
-          status: { type: "string", enum: ["draft", "confirmed", "superseded", "revoked"] }
-        }, [])
+        querystring: object(
+          {
+            status: { type: "string", enum: ["draft", "confirmed", "superseded", "revoked"] },
+            limit: { type: "string", pattern: "^[0-9]+$" },
+            cursor: { type: "string" }
+          },
+          []
+        )
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId);
+      const limit = request.query.limit ? Number.parseInt(request.query.limit, 10) : undefined;
       return db.transaction(scope, async (client) => {
-        if (request.method !== "GET") await identity.requireContributor(client, scope);
-        const decisions = await listDecisions(client, scope.workspaceId, request.query.status);
-        return { decisions };
+        const page = await listDecisionsPage(
+          client,
+          scope.workspaceId,
+          request.query.status,
+          limit,
+          request.query.cursor
+        );
+        return { decisions: page.items, nextCursor: page.nextCursor };
       });
     }
   );
@@ -60,17 +71,25 @@ export function contextDecisionRoutes(app: FastifyInstance, identity: Identity):
             title: text(200),
             rationale: { type: "string", minLength: 1 },
             decisionDate: { type: "string", format: "date" },
-            supportingEvidence: { type: "array" },
-            affectedWorkIds: { type: "array", items: { type: "string", format: "uuid" } }
+            supportingEvidence: {
+              type: "array",
+              maxItems: 50,
+              items: object({
+                id: { type: "string", minLength: 1, maxLength: 120 },
+                type: { type: "string", minLength: 1, maxLength: 40 },
+                title: text(200)
+              })
+            },
+            affectedWorkIds: { type: "array", maxItems: 50, items: uuid }
           },
           ["title", "rationale"]
         )
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
-        if (request.method !== "GET") await identity.requireContributor(client, scope);
+        await identity.requireContributor(client, scope);
         const decision = await createDecision(client, scope.workspaceId, scope.userId, request.body);
         return { decision };
       });
@@ -90,12 +109,11 @@ export function contextDecisionRoutes(app: FastifyInstance, identity: Identity):
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId);
       return db.transaction(scope, async (client) => {
-        if (request.method !== "GET") await identity.requireContributor(client, scope);
         const decision = await getDecision(client, scope.workspaceId, request.params.decisionId);
         if (!decision) {
-          throw new Failure(404, "NOT_FOUND", "Decision not found.");
+          throw new Failure(404, "not_found", "Decision not found.");
         }
         return { decision };
       });
@@ -107,6 +125,7 @@ export function contextDecisionRoutes(app: FastifyInstance, identity: Identity):
     Body: {
       title: string;
       rationale: string;
+      expectedVersion?: number;
       supportingEvidence?: Array<{ id: string; type: string; title: string }>;
       affectedWorkIds?: string[];
     };
@@ -122,17 +141,26 @@ export function contextDecisionRoutes(app: FastifyInstance, identity: Identity):
           {
             title: text(200),
             rationale: { type: "string", minLength: 1 },
-            supportingEvidence: { type: "array" },
-            affectedWorkIds: { type: "array", items: { type: "string", format: "uuid" } }
+            expectedVersion: { type: "integer", minimum: 1 },
+            supportingEvidence: {
+              type: "array",
+              maxItems: 50,
+              items: object({
+                id: { type: "string", minLength: 1, maxLength: 120 },
+                type: { type: "string", minLength: 1, maxLength: 40 },
+                title: text(200)
+              })
+            },
+            affectedWorkIds: { type: "array", maxItems: 50, items: uuid }
           },
           ["title", "rationale"]
         )
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
-        if (request.method !== "GET") await identity.requireContributor(client, scope);
+        await identity.requireContributor(client, scope);
         const decision = await supersedeDecision(
           client,
           scope.workspaceId,
@@ -147,6 +175,7 @@ export function contextDecisionRoutes(app: FastifyInstance, identity: Identity):
 
   app.get<{
     Params: { workspaceId: string; decisionId: string };
+    Querystring: { limit?: string; cursor?: string };
   }>(
     root + "/decisions/:decisionId/revisions",
     {
@@ -154,15 +183,28 @@ export function contextDecisionRoutes(app: FastifyInstance, identity: Identity):
         params: object({
           workspaceId: uuid,
           decisionId: uuid
-        })
+        }),
+        querystring: object(
+          {
+            limit: { type: "string", pattern: "^[0-9]+$" },
+            cursor: { type: "string" }
+          },
+          []
+        )
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId);
+      const limit = request.query.limit ? Number.parseInt(request.query.limit, 10) : undefined;
       return db.transaction(scope, async (client) => {
-        if (request.method !== "GET") await identity.requireContributor(client, scope);
-        const revisions = await getDecisionRevisions(client, request.params.decisionId);
-        return { revisions };
+        const page = await decisionHistoryPage(
+          client,
+          scope.workspaceId,
+          request.params.decisionId,
+          limit,
+          request.query.cursor
+        );
+        return { revisions: page.items, nextCursor: page.nextCursor };
       });
     }
   );
@@ -175,19 +217,20 @@ export function contextDecisionRoutes(app: FastifyInstance, identity: Identity):
     {
       schema: {
         params: workspaceParams,
-        querystring: object({
-          rootEntityId: { type: "string", format: "uuid" },
-          depth: { type: "string", pattern: "^[0-9]+$" }
-        }, [])
+        querystring: object(
+          {
+            rootEntityId: uuid,
+            depth: { type: "string", pattern: "^[0-9]+$" }
+          },
+          []
+        )
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
-      const depth = request.query.depth ? parseInt(request.query.depth, 10) : 2;
+      const scope = await identity.scope(request, request.params.workspaceId);
+      const depth = request.query.depth ? Number.parseInt(request.query.depth, 10) : 2;
       return db.transaction(scope, async (client) => {
-        if (request.method !== "GET") await identity.requireContributor(client, scope);
-        const graph = await queryContextGraph(client, scope.workspaceId, request.query.rootEntityId, depth);
-        return graph;
+        return queryContextGraph(client, scope.workspaceId, request.query.rootEntityId, depth);
       });
     }
   );
@@ -234,9 +277,9 @@ export function contextDecisionRoutes(app: FastifyInstance, identity: Identity):
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
-        if (request.method !== "GET") await identity.requireContributor(client, scope);
+        await identity.requireContributor(client, scope);
         const sourceNode = await upsertContextNode(
           client,
           scope.workspaceId,
