@@ -35,6 +35,6 @@ function serverSnapshot() {
 export function useUiMotion() {
   return useSyncExternalStore(subscribe, reduced, serverSnapshot);
 }
-export function useDecorativeMotionPaused() {
+export function useMotionPaused() {
   return useSyncExternalStore(subscribe, paused, serverSnapshot);
 }
