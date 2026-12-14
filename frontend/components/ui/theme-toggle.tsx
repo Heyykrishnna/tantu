@@ -31,7 +31,7 @@ function polygonCollapsed(point: string, vertexCount: number): string {
   return `polygon(${pairs})`;
 }
 
-function getThemeTransitionClipPaths(
+function themeClips(
   variant: TransitionVariant,
   cx: number,
   cy: number,
@@ -244,7 +244,7 @@ export const ThemeToggle = ({
       Math.max(cy, viewportHeight - cy),
     );
 
-    const clipPath = getThemeTransitionClipPaths(
+    const clipPath = themeClips(
       shape,
       cx,
       cy,
