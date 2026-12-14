@@ -76,7 +76,6 @@ export const Select = forwardRef<
   const typeahead = useRef({ text: "", time: 0 });
   const visible = usePanelVisible();
   const reduced = useUiMotion();
-  if (!visible && open) setOpen(false);
   const expanded = open && visible && !disabled;
   const placement = useAnchoredMenu(expanded, trigger, options.length);
   const selected = value === undefined ? localValues : selectValues(value);
