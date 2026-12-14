@@ -1,7 +1,7 @@
 "use client";
 
 import { CandyButton } from "@/components/ui/candy-button";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { VoiceBeam } from "voice-glow";
 import { Orb } from "./fx/Orb";
 
@@ -34,6 +34,7 @@ export function SearchComposer({
   const [internalValue, setInternalValue] = useState(defaultValue);
   const currentValue = isControlled ? controlledValue : internalValue;
 
+  const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
   const energy = useRef(0);
   const ready = useSyncExternalStore(
@@ -66,7 +67,12 @@ export function SearchComposer({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const typing = document.activeElement instanceof HTMLInputElement;
+      const target = document.activeElement;
+      const typing =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        (target instanceof HTMLElement && target.isContentEditable);
       if (e.key === "/" && !typing) {
         e.preventDefault();
         input.current?.focus();
@@ -85,11 +91,11 @@ export function SearchComposer({
       }}
       className="flex w-full items-center gap-3 rounded-[5px] border border-line bg-panel/95 py-3 pl-6 pr-3 backdrop-blur-2xl transition-colors duration-300 focus-within:border-line-strong has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-inset has-[input:focus-visible]:ring-zinc-500 dark:has-[input:focus-visible]:ring-white/50"
     >
-      <label htmlFor="q" className="sr-only">
-        Describe an image
+      <label htmlFor={inputId} className="sr-only">
+        {placeholder}
       </label>
       <input
-        id="q"
+        id={inputId}
         ref={input}
         autoFocus={autoFocus}
         autoComplete="off"
