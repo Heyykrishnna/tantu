@@ -174,7 +174,7 @@ function ToastCard({
         y: motion.reduced ? 0 : -8,
         scale: motion.reduced ? 1 : 0.97,
         duration: motion.reduced ? 0 : 0.18,
-        ease: "power2.in",
+        ease: "power2.out",
         overwrite: true,
         onComplete: () =>
           callbacksRef.current.onDismiss(
@@ -293,7 +293,9 @@ function ToastCard({
   );
 
   const actionButton = (action: ToastAction, footer = false) => (
-    <CandyButton variant="ghost" size="unstyled"
+    <CandyButton
+      variant="ghost"
+      size="unstyled"
       type="button"
       disabled={busy !== null || closing !== null}
       onClick={() => void runAction(action)}
@@ -435,7 +437,9 @@ function ToastCard({
                 {item.secondaryAction ? (
                   actionButton(item.secondaryAction)
                 ) : (
-                  <CandyButton variant="ghost" size="unstyled"
+                  <CandyButton
+                    variant="ghost"
+                    size="unstyled"
                     type="button"
                     className={cn(
                       buttonClass,
@@ -462,7 +466,9 @@ function ToastCard({
             )}
           </div>
         </div>
-        <CandyButton variant="ghost" size="unstyled"
+        <CandyButton
+          variant="ghost"
+          size="unstyled"
           type="button"
           aria-label={`Dismiss ${item.title}`}
           disabled={busy !== null || closing !== null}
@@ -541,7 +547,7 @@ function ToastCard({
   );
 }
 
-function measureToastPositions(root: HTMLDivElement | null) {
+function measureToasts(root: HTMLDivElement | null) {
   const rows = Array.from(
     root?.querySelectorAll<HTMLLIElement>("[data-toast-id]") ?? [],
   );
@@ -576,7 +582,7 @@ export function Toaster({
 
   useGSAP(
     () => {
-      const positions = measureToastPositions(rootRef.current);
+      const positions = measureToasts(rootRef.current);
       for (const { row, id, x, y, currentX, currentY } of positions) {
         const previous = positionsRef.current.get(id);
         if (previous) {
@@ -618,11 +624,14 @@ export function Toaster({
       role="region"
       aria-label="Notifications"
       tabIndex={-1}
-      className="w-full outline-none focus-visible:ring-2 focus-visible:ring-zinc-400"
+      className={cn(
+        "pointer-events-none fixed right-4 bottom-4 z-50 w-[min(420px,calc(100vw-32px))] outline-none focus-visible:ring-2 focus-visible:ring-zinc-400",
+        items.length === 0 && "hidden",
+      )}
     >
       <ol
         className={cn(
-          "relative mx-auto flex w-full max-w-[440px] flex-col gap-4",
+          "relative mx-auto flex w-full flex-col gap-3",
           className,
         )}
       >
@@ -630,14 +639,14 @@ export function Toaster({
           <li
             key={item.id}
             data-toast-id={item.id}
-            className="relative min-w-0"
+            className="pointer-events-auto relative min-w-0"
           >
             <ToastCard
               item={item}
               motion={motion}
               onDismiss={(id, reason, restoreFocus) => {
                 positionsRef.current = new Map(
-                  measureToastPositions(rootRef.current).map(
+                  measureToasts(rootRef.current).map(
                     ({ id: toastId, x, y }) => [toastId, { x, y }],
                   ),
                 );
