@@ -65,10 +65,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -85,21 +89,8 @@
     "/api/v1/auth/register": {
       "post": {
         "x-tantu-status": "implemented-local",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "x-csrf-token",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "security": [],
+        "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -151,10 +142,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -171,21 +166,8 @@
     "/api/v1/auth/signup/start": {
       "post": {
         "x-tantu-status": "implemented-local",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "x-csrf-token",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "security": [],
+        "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -237,10 +219,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -257,21 +243,8 @@
     "/api/v1/auth/signup/verify": {
       "post": {
         "x-tantu-status": "implemented-local",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "x-csrf-token",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "security": [],
+        "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -317,10 +290,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -337,21 +314,8 @@
     "/api/v1/auth/signup/resend": {
       "post": {
         "x-tantu-status": "implemented-local",
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "x-csrf-token",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "security": [],
+        "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -391,10 +355,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -435,10 +403,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -479,10 +451,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -559,10 +535,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -603,10 +583,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -666,10 +650,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -719,10 +707,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -772,10 +764,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -816,10 +812,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -888,10 +888,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -983,10 +987,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -1037,10 +1045,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -1106,14 +1118,27 @@
                       "guest"
                     ]
                   },
-                  "recordId": {
-                    "type": "string",
-                    "format": "uuid"
-                  },
                   "permission": {
                     "enum": [
                       "read",
                       "edit"
+                    ]
+                  },
+                  "recordId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "delivery": {
+                    "enum": [
+                      "link",
+                      "email"
                     ]
                   }
                 }
@@ -1139,10 +1164,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -1191,10 +1220,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -1209,6 +1242,120 @@
       }
     },
     "/api/v1/workspaces/{workspaceId}/invitations/{tokenHash}": {
+      "patch": {
+        "x-tantu-status": "implemented-local",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tokenHash",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "role",
+                  "permission"
+                ],
+                "properties": {
+                  "role": {
+                    "enum": [
+                      "admin",
+                      "member",
+                      "guest"
+                    ]
+                  },
+                  "permission": {
+                    "enum": [
+                      "read",
+                      "edit"
+                    ]
+                  },
+                  "recordId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response; see runtime implementation and acceptance tests for the response shape."
+          },
+          "default": {
+            "description": "Sanitized failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "x-tantu-status": "implemented-local",
         "security": [
@@ -1232,8 +1379,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 64
+              "pattern": "^[a-f0-9]{64}$"
             }
           },
           {
@@ -1263,10 +1409,79 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invitations/preview": {
+      "post": {
+        "x-tantu-status": "implemented-local",
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "token"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response; see runtime implementation and acceptance tests for the response shape."
+          },
+          "default": {
+            "description": "Sanitized failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -1304,7 +1519,8 @@
                   "name": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 100
+                    "maxLength": 100,
+                    "pattern": "\\S"
                   },
                   "password": {
                     "type": "string",
@@ -1334,10 +1550,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -1429,10 +1649,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -1498,10 +1722,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -1802,10 +2030,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -2216,10 +2448,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -2476,10 +2712,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -2904,10 +3144,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -2998,10 +3242,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -3061,10 +3309,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -3365,10 +3617,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -3779,10 +4035,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -4039,10 +4299,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -4467,10 +4731,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -4561,10 +4829,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -4624,10 +4896,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -4699,7 +4975,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 200,
-                    "pattern": "^[^\\x00-\\x1f/\\\\]+$"
+                    "pattern": "^(?!\\.{1,2}$)(?!.*\\s$)(?!^\\s)[^\\x00-\\x1f/\\\\]+$"
                   },
                   "mediaType": {
                     "enum": [
@@ -4736,10 +5012,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -4777,6 +5057,25 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
           }
         ],
         "responses": {
@@ -4797,10 +5096,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -4877,10 +5180,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -4959,10 +5266,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -5039,10 +5350,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -5119,10 +5434,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -5153,6 +5472,25 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
           }
         ],
         "responses": {
@@ -5173,10 +5511,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -5207,6 +5549,25 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
           }
         ],
         "responses": {
@@ -5227,10 +5588,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -5261,6 +5626,25 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
           }
         ],
         "responses": {
@@ -5281,10 +5665,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -5374,10 +5762,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -5428,10 +5820,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -5482,10 +5878,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -5525,6 +5925,15 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-4][0-9]|50)$"
+            }
           }
         ],
         "responses": {
@@ -5545,10 +5954,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -5661,10 +6074,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -5722,10 +6139,6 @@
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
-                  "title",
-                  "visibility",
-                  "state",
-                  "deadline",
                   "operationId",
                   "expectedVersion"
                 ],
@@ -5770,7 +6183,8 @@
                     "type": "integer",
                     "minimum": 1
                   }
-                }
+                },
+                "minProperties": 3
               }
             }
           }
@@ -5793,10 +6207,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -5834,6 +6252,25 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|[1-4][0-9]{2}|500)$"
+            }
           }
         ],
         "responses": {
@@ -5854,10 +6291,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -5959,10 +6400,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -6055,10 +6500,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -6118,10 +6567,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -6248,10 +6701,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -6311,10 +6768,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -6388,6 +6849,10 @@
                       "remove"
                     ]
                   },
+                  "expectedVersion": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
                   "operationId": {
                     "type": "string",
                     "format": "uuid"
@@ -6415,10 +6880,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -6534,10 +7003,123 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/projects/{projectId}/milestones/{milestoneId}": {
+      "delete": {
+        "x-tantu-status": "implemented-local",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "milestoneId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "expectedVersion",
+                  "operationId"
+                ],
+                "properties": {
+                  "expectedVersion": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "operationId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response; see runtime implementation and acceptance tests for the response shape."
+          },
+          "default": {
+            "description": "Sanitized failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -6650,10 +7232,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -6737,10 +7323,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -6771,6 +7361,25 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
           }
         ],
         "responses": {
@@ -6791,10 +7400,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -6825,6 +7438,25 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
           }
         ],
         "responses": {
@@ -6845,10 +7477,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -6952,10 +7588,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -7027,10 +7667,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -7108,7 +7752,8 @@
                   "name": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 100
+                    "maxLength": 100,
+                    "pattern": "\\S"
                   },
                   "shared": {
                     "type": "boolean"
@@ -7230,10 +7875,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -7282,6 +7931,25 @@
               "type": "string",
               "format": "date-time"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|[1-4][0-9]{2}|500)$"
+            }
           }
         ],
         "responses": {
@@ -7302,10 +7970,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -7374,10 +8046,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -7444,17 +8120,20 @@
                   "start": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 30
+                    "maxLength": 35,
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,3})?)?$"
                   },
                   "end": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 30
+                    "maxLength": 35,
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,3})?)?$"
                   },
                   "timezone": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 100
+                    "maxLength": 100,
+                    "pattern": "\\S"
                   },
                   "blockId": {
                     "type": "string",
@@ -7493,10 +8172,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -7580,10 +8263,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -7676,10 +8363,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -7730,10 +8421,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -7875,10 +8570,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -7929,10 +8628,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -8002,10 +8705,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -8156,10 +8863,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -8252,10 +8963,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -8350,10 +9065,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -8445,10 +9164,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -8488,6 +9211,25 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
           }
         ],
         "responses": {
@@ -8508,10 +9250,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -8649,10 +9395,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -8740,10 +9490,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -8827,10 +9581,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -8859,6 +9617,25 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
           }
         ],
         "responses": {
@@ -8879,10 +9656,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -8950,10 +9731,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -9021,10 +9806,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -9112,10 +9901,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -9213,10 +10006,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -9276,10 +10073,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -9465,10 +10266,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -9561,10 +10366,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -9604,6 +10413,25 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
           }
         ],
         "responses": {
@@ -9624,10 +10452,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -9704,10 +10536,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -9784,10 +10620,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -9941,10 +10781,121 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "x-tantu-status": "implemented-local",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "connectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "draftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "expectedVersion",
+                  "operationId"
+                ],
+                "properties": {
+                  "expectedVersion": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "operationId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response; see runtime implementation and acceptance tests for the response shape."
+          },
+          "default": {
+            "description": "Sanitized failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -10004,10 +10955,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -10067,10 +11022,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -10137,7 +11096,8 @@
                   "messageId": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 1024
+                    "maxLength": 1024,
+                    "pattern": "\\S"
                   },
                   "snoozedUntil": {
                     "anyOf": [
@@ -10181,10 +11141,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -10258,7 +11222,8 @@
                   "name": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 100
+                    "maxLength": 100,
+                    "pattern": "\\S"
                   },
                   "field": {
                     "enum": [
@@ -10269,12 +11234,14 @@
                   "contains": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 200
+                    "maxLength": 200,
+                    "pattern": "\\S"
                   },
                   "tag": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 100
+                    "maxLength": 100,
+                    "pattern": "\\S"
                   },
                   "enabled": {
                     "type": "boolean"
@@ -10310,10 +11277,123 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/providers/{connectionId}/rules/{ruleId}": {
+      "delete": {
+        "x-tantu-status": "implemented-local",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "connectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "ruleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "expectedVersion",
+                  "operationId"
+                ],
+                "properties": {
+                  "expectedVersion": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "operationId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response; see runtime implementation and acceptance tests for the response shape."
+          },
+          "default": {
+            "description": "Sanitized failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -10390,10 +11470,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -10453,10 +11537,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -10522,7 +11610,8 @@
                   "messageId": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 1024
+                    "maxLength": 1024,
+                    "pattern": "\\S"
                   },
                   "action": {
                     "enum": [
@@ -10567,10 +11656,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -10663,10 +11756,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -10706,6 +11803,25 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
           }
         ],
         "responses": {
@@ -10726,10 +11842,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -10789,10 +11909,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -10890,10 +12014,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -10996,10 +12124,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -11099,10 +12231,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -11162,10 +12298,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -11257,10 +12397,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -11328,10 +12472,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -11362,6 +12510,15 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -11382,10 +12539,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -11467,10 +12628,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -11539,10 +12704,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -11623,7 +12792,8 @@
                         "name": {
                           "type": "string",
                           "minLength": 1,
-                          "maxLength": 100
+                          "maxLength": 100,
+                          "pattern": "\\S"
                         },
                         "type": {
                           "enum": [
@@ -11641,7 +12811,8 @@
                           "items": {
                             "type": "string",
                             "minLength": 1,
-                            "maxLength": 100
+                            "maxLength": 100,
+                            "pattern": "\\S"
                           },
                           "uniqueItems": true
                         },
@@ -11709,10 +12880,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -11805,10 +12980,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -11917,10 +13096,118 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/collections/{collectionId}/items/{recordId}": {
+      "delete": {
+        "x-tantu-status": "implemented-local",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "collectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "recordId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "operationId"
+                ],
+                "properties": {
+                  "operationId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response; see runtime implementation and acceptance tests for the response shape."
+          },
+          "default": {
+            "description": "Sanitized failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -11980,10 +13267,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -12088,10 +13379,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -12196,10 +13491,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -12294,10 +13593,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -12395,10 +13698,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -12449,10 +13756,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -12513,7 +13824,8 @@
                   "name": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 100
+                    "maxLength": 100,
+                    "pattern": "\\S"
                   },
                   "includeRows": {
                     "type": "boolean"
@@ -12549,10 +13861,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -12620,10 +13936,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -12693,7 +14013,8 @@
                   "title": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 200
+                    "maxLength": 200,
+                    "pattern": "\\S"
                   },
                   "operationId": {
                     "type": "string",
@@ -12722,10 +14043,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -12785,10 +14110,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -12848,10 +14177,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -12942,10 +14275,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -13042,10 +14379,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -13088,6 +14429,25 @@
                 "dismissed"
               ]
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
           }
         ],
         "responses": {
@@ -13108,10 +14468,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -13233,10 +14597,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -13296,10 +14664,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -13466,10 +14838,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -13537,10 +14913,72 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/promises/people": {
+      "get": {
+        "x-tantu-status": "implemented-local",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response; see runtime implementation and acceptance tests for the response shape."
+          },
+          "default": {
+            "description": "Sanitized failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -13594,6 +15032,25 @@
                 "broken"
               ]
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
           }
         ],
         "responses": {
@@ -13614,10 +15071,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -13744,10 +15205,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -13835,10 +15300,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -13925,7 +15394,8 @@
                     "type": "integer",
                     "minimum": 1
                   }
-                }
+                },
+                "minProperties": 2
               }
             }
           }
@@ -13948,10 +15418,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -13982,6 +15456,25 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
           }
         ],
         "responses": {
@@ -14002,10 +15495,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -14154,10 +15651,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -14314,10 +15815,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -14383,10 +15888,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -14426,6 +15935,25 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
           }
         ],
         "responses": {
@@ -14446,10 +15974,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -14542,10 +16074,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -14601,7 +16137,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "pattern": "^[0-9]+$"
+              "pattern": "^(?:[1-9]|[1-4][0-9]|50)$"
             }
           }
         ],
@@ -14623,10 +16159,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -14657,6 +16197,25 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:[1-9]|[1-9][0-9]|100)$"
+            }
           }
         ],
         "responses": {
@@ -14677,10 +16236,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -14739,17 +16302,19 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 64,
-                    "pattern": "^[a-zA-Z0-9_-]+$"
+                    "pattern": "^[a-zA-Z0-9_-]{3,64}$"
                   },
                   "streamHash": {
                     "type": "string",
                     "minLength": 64,
-                    "maxLength": 64
+                    "maxLength": 64,
+                    "pattern": "^[0-9a-fA-F]{64}$"
                   },
                   "sidecarHash": {
                     "type": "string",
                     "minLength": 64,
-                    "maxLength": 64
+                    "maxLength": 64,
+                    "pattern": "^[0-9a-fA-F]{64}$"
                   },
                   "recordCount": {
                     "type": "integer",
@@ -14779,6 +16344,44 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "entries": {
+                    "type": "array",
+                    "maxItems": 500,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "recordId",
+                        "targetType",
+                        "title"
+                      ],
+                      "properties": {
+                        "recordId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "targetType": {
+                          "enum": [
+                            "task",
+                            "page",
+                            "project",
+                            "mail",
+                            "promise"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200,
+                          "pattern": "\\S"
+                        },
+                        "snippet": {
+                          "type": "string",
+                          "maxLength": 2000
+                        }
+                      }
+                    }
                   }
                 }
               }
@@ -14803,10 +16406,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -14844,8 +16451,9 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 3,
-              "maxLength": 64
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-zA-Z0-9_-]{3,64}$"
             }
           },
           {
@@ -14895,10 +16503,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -14936,8 +16548,9 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 3,
-              "maxLength": 64
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-zA-Z0-9_-]{3,64}$"
             }
           },
           {
@@ -14963,7 +16576,8 @@
                   "pattern": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 200
+                    "maxLength": 200,
+                    "pattern": "\\S"
                   }
                 }
               }
@@ -14988,10 +16602,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -15042,10 +16660,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -15096,10 +16718,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -15218,10 +16844,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -15300,10 +16930,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -15363,10 +16997,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -15420,7 +17058,13 @@
                 ],
                 "properties": {
                   "version": {
-                    "type": "string"
+                    "enum": [
+                      "1.0"
+                    ]
+                  },
+                  "operationId": {
+                    "type": "string",
+                    "format": "uuid"
                   },
                   "records": {
                     "type": "array",
@@ -15445,11 +17089,14 @@
                           "pattern": "\\S"
                         },
                         "status": {
-                          "type": "string",
-                          "maxLength": 20
+                          "enum": [
+                            "open",
+                            "done"
+                          ]
                         }
                       }
                     },
+                    "minItems": 1,
                     "maxItems": 50
                   }
                 }
@@ -15475,10 +17122,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -15523,6 +17174,23 @@
                 "revoked"
               ]
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -15543,10 +17211,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -15611,10 +17283,38 @@
                     "format": "date"
                   },
                   "supportingEvidence": {
-                    "type": "array"
+                    "type": "array",
+                    "maxItems": 50,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "type",
+                        "title"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "type": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        }
+                      }
+                    }
                   },
                   "affectedWorkIds": {
                     "type": "array",
+                    "maxItems": 50,
                     "items": {
                       "type": "string",
                       "format": "uuid"
@@ -15643,10 +17343,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -15706,10 +17410,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -15780,11 +17488,43 @@
                     "type": "string",
                     "minLength": 1
                   },
+                  "expectedVersion": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
                   "supportingEvidence": {
-                    "type": "array"
+                    "type": "array",
+                    "maxItems": 50,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "type",
+                        "title"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "type": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        }
+                      }
+                    }
                   },
                   "affectedWorkIds": {
                     "type": "array",
+                    "maxItems": 50,
                     "items": {
                       "type": "string",
                       "format": "uuid"
@@ -15813,10 +17553,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -15856,6 +17600,23 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -15876,10 +17637,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -15948,10 +17713,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -16103,10 +17872,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -16141,7 +17914,7 @@
           {
             "name": "date",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "format": "date"
@@ -16166,10 +17939,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -16215,10 +17992,7 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": [
-                  "date",
-                  "targetHours"
-                ],
+                "required": [],
                 "properties": {
                   "date": {
                     "type": "string",
@@ -16252,10 +18026,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -16315,6 +18093,11 @@
                   "version": {
                     "type": "integer",
                     "minimum": 1
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
                   }
                 }
               }
@@ -16339,10 +18122,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -16377,7 +18164,7 @@
           {
             "name": "horizon",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "enum": [
@@ -16405,10 +18192,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -16439,6 +18230,23 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -16459,10 +18267,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -16519,10 +18331,13 @@
                     "maxLength": 100
                   },
                   "description": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 1000
                   },
                   "version": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
                   },
                   "manifest": {
                     "type": "object"
@@ -16550,10 +18365,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -16613,10 +18432,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -16673,12 +18496,17 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": [
-                  "choices"
-                ],
+                "required": [],
                 "properties": {
                   "choices": {
-                    "type": "object"
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string",
+                      "enum": [
+                        "preserve_local",
+                        "replace"
+                      ]
+                    }
                   }
                 }
               }
@@ -16703,10 +18531,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -16788,10 +18620,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -16882,10 +18718,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -16945,10 +18785,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -16999,10 +18843,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -17066,8 +18914,11 @@
                   },
                   "allowedScopes": {
                     "type": "array",
+                    "maxItems": 20,
                     "items": {
-                      "type": "string"
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
                     }
                   },
                   "maxMonthlyTokens": {
@@ -17098,10 +18949,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -17132,6 +18987,23 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -17152,10 +19024,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -17216,10 +19092,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -17289,7 +19169,32 @@
                     "format": "date"
                   },
                   "attendees": {
-                    "type": "array"
+                    "type": "array",
+                    "maxItems": 50,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "name",
+                        "email"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "email": {
+                          "type": "string",
+                          "format": "email",
+                          "maxLength": 254
+                        }
+                      }
+                    }
+                  },
+                  "expectedVersion": {
+                    "type": "integer",
+                    "minimum": 1
                   }
                 }
               }
@@ -17314,10 +19219,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -17348,6 +19257,23 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -17368,10 +19294,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -17429,8 +19359,12 @@
                   },
                   "scopes": {
                     "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
                     "items": {
-                      "type": "string"
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
                     }
                   },
                   "expiresInDays": {
@@ -17461,10 +19395,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -17532,10 +19470,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -17566,6 +19508,23 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -17586,10 +19545,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -17647,8 +19610,12 @@
                   },
                   "subscribedEvents": {
                     "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
                     "items": {
-                      "type": "string"
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
                     }
                   }
                 }
@@ -17674,10 +19641,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -17743,8 +19714,11 @@
                   },
                   "subscribedEvents": {
                     "type": "array",
+                    "maxItems": 50,
                     "items": {
-                      "type": "string"
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
                     }
                   }
                 }
@@ -17770,10 +19744,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -17839,10 +19817,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -17910,10 +19892,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -17973,7 +19959,9 @@
                 "required": [],
                 "properties": {
                   "eventType": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
                   }
                 }
               }
@@ -17998,10 +19986,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -18041,6 +20033,23 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -18061,10 +20070,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -18115,10 +20128,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -18178,10 +20195,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -18232,10 +20253,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -18301,8 +20326,11 @@
                   },
                   "allowedIpRanges": {
                     "type": "array",
+                    "maxItems": 50,
                     "items": {
-                      "type": "string"
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 60
                     }
                   },
                   "dlpEnabled": {
@@ -18310,6 +20338,7 @@
                   },
                   "dlpRules": {
                     "type": "array",
+                    "maxItems": 50,
                     "items": {
                       "type": "object",
                       "additionalProperties": false,
@@ -18335,7 +20364,7 @@
                         "pattern": {
                           "type": "string",
                           "minLength": 1,
-                          "maxLength": 500
+                          "maxLength": 300
                         },
                         "category": {
                           "type": "string",
@@ -18389,10 +20418,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -18471,10 +20504,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -18505,6 +20542,23 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -18525,10 +20579,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -18608,10 +20666,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -18640,6 +20702,23 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -18660,10 +20739,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -18714,10 +20797,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -18774,8 +20861,7 @@
                 "properties": {
                   "targetRecordId": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 100
+                    "format": "uuid"
                   },
                   "targetRecordType": {
                     "type": "string",
@@ -18823,10 +20909,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -18857,6 +20947,23 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -18877,10 +20984,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -18946,12 +21057,16 @@
                   },
                   "recordIds": {
                     "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
                     "items": {
-                      "type": "string"
+                      "type": "string",
+                      "format": "uuid"
                     }
                   },
                   "checklist": {
                     "type": "array",
+                    "maxItems": 50,
                     "items": {
                       "type": "object",
                       "additionalProperties": false,
@@ -19003,10 +21118,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -19035,6 +21154,23 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -19055,10 +21191,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -19127,10 +21267,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -19198,10 +21342,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -19232,6 +21380,23 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -19252,10 +21417,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -19293,8 +21462,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 100
+              "format": "uuid"
             }
           },
           {
@@ -19343,10 +21511,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -19405,7 +21577,8 @@
                     "maxLength": 150
                   },
                   "baselineProjectId": {
-                    "type": "string"
+                    "type": "string",
+                    "format": "uuid"
                   },
                   "description": {
                     "type": "string",
@@ -19413,6 +21586,7 @@
                   },
                   "modifications": {
                     "type": "array",
+                    "maxItems": 100,
                     "items": {
                       "type": "object",
                       "additionalProperties": false,
@@ -19459,10 +21633,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -19491,6 +21669,23 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -19511,10 +21706,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -19565,10 +21764,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
@@ -19618,13 +21821,11 @@
                 "properties": {
                   "focusWindowStart": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 10
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
                   },
                   "focusWindowEnd": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 10
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
                   },
                   "batchingIntervalMinutes": {
                     "type": "integer",
@@ -19657,10 +21858,14 @@
                   ],
                   "properties": {
                     "code": {
-                      "type": "string"
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$"
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean"
                     },
                     "requestId": {
                       "type": "string",
