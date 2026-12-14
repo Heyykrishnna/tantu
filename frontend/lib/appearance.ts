@@ -12,7 +12,7 @@ export interface WorkspacePreferences {
   updatedAt: string;
 }
 
-export function parseWorkspacePreferences(
+export function parsePreferences(
   value: unknown,
 ): WorkspacePreferences {
   const data = record(record(value).preferences);
@@ -41,7 +41,7 @@ export function resolveTheme(
     : "light";
 }
 
-export function applyWorkspacePreferences(
+export function applyPreferences(
   preferences: WorkspacePreferences,
 ): void {
   const root = document.documentElement;
