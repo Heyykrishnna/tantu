@@ -4,7 +4,7 @@ import { CandyButton } from "@/components/ui/candy-button";
 import React, { useCallback, useState } from "react";
 import dynamic from "next/dynamic";
 import type { OrbState } from "thinking-orbs";
-import { useDecorativeMotionPaused } from "@/lib/use-ui-motion";
+import { useMotionPaused } from "@/lib/use-ui-motion";
 import { usePanelVisible } from "./retained-panel";
 import { cn } from "@/lib/utils";
 
@@ -13,7 +13,7 @@ const ThinkingOrb = dynamic(
   { ssr: false },
 );
 
-export const ORB_STATES: OrbState[] = [
+export const orbStates: OrbState[] = [
   "breathing",
   "searching",
   "working",
@@ -31,7 +31,7 @@ export interface OrbColorOption {
   hex: string;
 }
 
-export const ORB_COLORS: OrbColorOption[] = [
+export const orbColors: OrbColorOption[] = [
   { label: "Default", value: undefined, hex: "#ffffff" },
   { label: "Beige", value: "#e8d8c8", hex: "#e8d8c8" },
   { label: "Red", value: "#ef4444", hex: "#ef4444" },
@@ -73,7 +73,7 @@ export function Orb({
   onStateChange,
 }: OrbProps) {
   const panelVisible = usePanelVisible();
-  const pauseMotion = useDecorativeMotionPaused();
+  const pauseMotion = useMotionPaused();
   const isControlled = controlledState !== undefined;
   const [internalState, setInternalState] = useState<OrbState>(defaultState);
   const currentState = isControlled ? controlledState : internalState;
@@ -82,9 +82,9 @@ export function Orb({
 
   const handleClick = useCallback(
     (e: React.MouseEvent<HTMLElement>) => {
-      const currentIndex = ORB_STATES.indexOf(currentState);
-      const nextIndex = (currentIndex + 1) % ORB_STATES.length;
-      const nextState = ORB_STATES[nextIndex];
+      const currentIndex = orbStates.indexOf(currentState);
+      const nextIndex = (currentIndex + 1) % orbStates.length;
+      const nextState = orbStates[nextIndex];
 
       if (!isControlled) {
         setInternalState(nextState);

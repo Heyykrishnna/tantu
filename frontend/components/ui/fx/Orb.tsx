@@ -1,3 +1,3 @@
 "use client";
 
-export { Orb, type OrbProps, ORB_STATES } from "../orb";
+export { Orb, type OrbProps, orbStates } from "../orb";
