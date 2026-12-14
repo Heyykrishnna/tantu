@@ -11,7 +11,7 @@ import type { Providers } from "./service.js";
 export async function syncPage(providers: Providers, scope: Scope, connectionId: string, kind: "mail" | "calendar"): Promise<{ state: string; complete?: boolean; count?: number; coverage?: string }> {
   return providers.database.transaction(scope, async (client) => {
     const member = await client.query("SELECT 1 FROM tantu.memberships WHERE workspace_id=$1 AND user_id=$2 AND active FOR SHARE", [scope.workspaceId, scope.userId]);
-    if (!member.rowCount) throw new Failure(404, "NOT_FOUND", "Workspace is unavailable.");
+    if (!member.rowCount) throw new Failure(404, "not_found", "Workspace is unavailable.");
     const connection = await providers.connection(client, connectionId);
     const cursor = (await client.query<{ cursor: string | null; generation: string; updated_at: Date }>("SELECT cursor,generation,updated_at FROM tantu.provider_cursors WHERE connection_id=$1 AND kind=$2 FOR UPDATE", [connectionId, kind])).rows[0];
     const renew = kind === "calendar" && (cursor?.cursor === "window-done" || connection.provider === "microsoft" && !!cursor && cursor.updated_at.getTime() < Date.now() - 86400000);
@@ -44,7 +44,7 @@ export async function syncPage(providers: Providers, scope: Scope, connectionId:
         await client.query("INSERT INTO tantu.provider_cursors(workspace_id,connection_id,kind,generation,coverage) VALUES($1,$2,$3,$4,'rebuilding provider projection') ON CONFLICT(connection_id,kind) DO UPDATE SET cursor=NULL,generation=excluded.generation,coverage=excluded.coverage,updated_at=now()", [scope.workspaceId, connectionId, kind, randomUUID()]);
         return { state: "rebuilding" };
       }
-      if ((error instanceof ProviderFailure && error.providerStatus === 401) || (error instanceof Failure && error.code === "REAUTHORIZE")) await client.query("UPDATE tantu.provider_connections SET status='reauthorize',version=version+1 WHERE id=$1", [connectionId]);
+      if ((error instanceof ProviderFailure && error.providerStatus === 401) || (error instanceof Failure && error.code === "reauthorize")) await client.query("UPDATE tantu.provider_connections SET status='reauthorize',version=version+1 WHERE id=$1", [connectionId]);
       if (error instanceof ProviderFailure && error.providerStatus === 429) await client.query("UPDATE tantu.provider_connections SET retry_at=now()+$2*interval '1 second' WHERE id=$1", [connectionId, error.retrySeconds]);
       return { state: error instanceof ProviderFailure && error.providerStatus === 429 ? "throttled" : "failed" };
     }
