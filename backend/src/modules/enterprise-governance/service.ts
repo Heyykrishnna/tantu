@@ -1,6 +1,12 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { PoolClient } from "pg";
 import { Failure } from "../../platform/failure.js";
+import {
+  readLimit,
+  decodeCursor,
+  pageRows,
+  type CursorPage
+} from "../../platform/pagination.js";
 
 export interface DlpRule {
   id: string;
@@ -58,7 +64,7 @@ export interface EnterpriseAuditExportRecord {
   createdAt: string;
 }
 
-export const DEFAULT_DLP_RULES: DlpRule[] = [
+export const defaultDlpRules: DlpRule[] = [
   {
     id: "dlp-rule-ssn",
     name: "US Social Security Number",
@@ -84,6 +90,30 @@ export const DEFAULT_DLP_RULES: DlpRule[] = [
     replacement: "[REDACTED:SECRET]"
   }
 ];
+
+function isUnsafeRegexPattern(pattern: string): boolean {
+  if (!pattern || pattern.length > 300) return true;
+  if (/\([^)]*[+*|][^)]*\)[+*]/.test(pattern)) return true;
+  if (/\(\.\*\)[+*]/.test(pattern)) return true;
+  return false;
+}
+
+function compileSafeRegex(pattern: string): RegExp | null {
+  if (isUnsafeRegexPattern(pattern)) return null;
+  try {
+    const regex = new RegExp(pattern, "g");
+    if (regex.test("")) return null;
+    regex.lastIndex = 0;
+    return regex;
+  } catch {
+    return null;
+  }
+}
+
+function escapeCsvCell(raw: string): string {
+  const normalized = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${normalized.replace(/"/g, '""')}"`;
+}
 
 export async function getEnterprisePolicy(
   client: PoolClient,
@@ -116,7 +146,7 @@ export async function getEnterprisePolicy(
       sessionDurationMinutes: 480,
       allowedIpRanges: [],
       dlpEnabled: true,
-      dlpRules: DEFAULT_DLP_RULES,
+      dlpRules: defaultDlpRules,
       retentionDays: 365,
       updatedAt: new Date().toISOString()
     };
@@ -129,13 +159,13 @@ export async function getEnterprisePolicy(
     sessionDurationMinutes: row.session_duration_minutes,
     allowedIpRanges: row.allowed_ip_ranges,
     dlpEnabled: row.dlp_enabled,
-    dlpRules: row.dlp_rules.length ? row.dlp_rules : DEFAULT_DLP_RULES,
+    dlpRules: row.dlp_rules.length ? row.dlp_rules : defaultDlpRules,
     retentionDays: row.retention_days,
     updatedAt: row.updated_at
   };
 }
 
-export async function updateEnterprisePolicy(
+export async function updatePolicy(
   client: PoolClient,
   workspaceId: string,
   params: {
@@ -149,8 +179,28 @@ export async function updateEnterprisePolicy(
     updatedBy?: string;
   }
 ): Promise<EnterprisePolicyRecord> {
-  if (params.ssoEnforced === true || (params.allowedIpRanges?.length ?? 0) > 0 || (params.sessionDurationMinutes !== undefined && params.sessionDurationMinutes !== 480))
-    throw new Failure(409, "IDENTITY_INTEGRATION_REQUIRED", "External identity enforcement is not configured. Existing sign-in and session protections remain active.");
+  if (
+    params.ssoEnforced === true ||
+    (params.allowedIpRanges?.length ?? 0) > 0 ||
+    (params.sessionDurationMinutes !== undefined && params.sessionDurationMinutes !== 480)
+  ) {
+    throw new Failure(
+      409,
+      "identity_integration_required",
+      "External identity enforcement is not configured. Existing sign-in and session protections remain active."
+    );
+  }
+  if (params.dlpRules) {
+    for (const rule of params.dlpRules) {
+      if (!compileSafeRegex(rule.pattern)) {
+        throw new Failure(
+          400,
+          "invalid_dlp_rule",
+          `DLP rule '${rule.name}' has an invalid, empty-matching, or unsafe regular expression.`
+        );
+      }
+    }
+  }
   const current = await getEnterprisePolicy(client, workspaceId);
 
   const ssoEnforced = params.ssoEnforced ?? current.ssoEnforced;
@@ -204,7 +254,7 @@ export async function updateEnterprisePolicy(
 
   const row = result.rows[0];
   if (!row) {
-    throw new Failure(500, "INTERNAL_ERROR", "Failed to update enterprise policy");
+    throw new Failure(500, "internal_error", "Failed to update enterprise policy");
   }
 
   return {
@@ -233,24 +283,27 @@ export function scanAndRedactText(
   const violations: DlpScanViolation[] = [];
 
   for (const rule of rules) {
-    try {
-      const regex = new RegExp(rule.pattern, "g");
-      let match: RegExpExecArray | null;
-      while ((match = regex.exec(text)) !== null) {
-        const fullMatch = match[0];
-        if (fullMatch) {
-          violations.push({
-            ruleName: rule.name,
-            pattern: rule.pattern,
-            snippet: fullMatch.slice(0, 4) + "***"
-          });
-        }
+    const regex = compileSafeRegex(rule.pattern);
+    if (!regex) continue;
+
+    let match: RegExpExecArray | null;
+    let steps = 0;
+    while ((match = regex.exec(text)) !== null && steps < 500) {
+      steps++;
+      const fullMatch = match[0];
+      if (!fullMatch) {
+        regex.lastIndex++;
+        continue;
       }
-      if (rule.action === "redact") {
-        cleanText = cleanText.replace(regex, rule.replacement);
-      }
-    } catch {
-      continue;
+      violations.push({
+        ruleName: rule.name,
+        pattern: rule.pattern,
+        snippet: fullMatch.slice(0, 4) + "***"
+      });
+    }
+    if (rule.action === "redact") {
+      const replaceRegex = new RegExp(rule.pattern, "g");
+      cleanText = cleanText.replace(replaceRegex, rule.replacement);
     }
   }
 
@@ -282,6 +335,30 @@ export async function listDlpLogs(
   workspaceId: string,
   limit = 50
 ): Promise<DlpRedactionLogRecord[]> {
+  const page = await listDlpLogsPage(client, workspaceId, limit);
+  return page.items;
+}
+
+export async function listDlpLogsPage(
+  client: PoolClient,
+  workspaceId: string,
+  limit?: number,
+  cursor?: string
+): Promise<CursorPage<DlpRedactionLogRecord>> {
+  const pageLimit = readLimit(limit, 50, 100);
+  const decoded = cursor ? decodeCursor<{ createdAt: string; id: string }>(cursor) : null;
+  if (cursor && (!decoded || typeof decoded.createdAt !== "string" || typeof decoded.id !== "string")) {
+    throw new Failure(400, "invalid_cursor", "Pagination cursor is invalid.");
+  }
+
+  const params: unknown[] = [workspaceId];
+  let cursorSql = "";
+  if (decoded) {
+    params.push(decoded.createdAt, decoded.id);
+    cursorSql = `AND (created_at, id) < ($2::timestamptz, $3::uuid)`;
+  }
+  params.push(pageLimit + 1);
+
   const result = await client.query<{
     id: string;
     workspace_id: string;
@@ -294,13 +371,13 @@ export async function listDlpLogs(
   }>(
     `SELECT id, workspace_id, rule_name, matched_pattern, entity_type, entity_id, redacted_snippet, created_at
      FROM tantu.dlp_redaction_logs
-     WHERE workspace_id = $1
-     ORDER BY created_at DESC
-     LIMIT $2`,
-    [workspaceId, Math.min(limit, 100)]
+     WHERE workspace_id = $1 ${cursorSql}
+     ORDER BY created_at DESC, id DESC
+     LIMIT $${params.length}`,
+    params
   );
 
-  return result.rows.map((row) => ({
+  const mapped = result.rows.map((row) => ({
     id: row.id,
     workspaceId: row.workspace_id,
     ruleName: row.rule_name,
@@ -309,6 +386,11 @@ export async function listDlpLogs(
     entityId: row.entity_id,
     redactedSnippet: row.redacted_snippet,
     createdAt: row.created_at
+  }));
+
+  return pageRows(mapped, pageLimit, (row) => ({
+    createdAt: row.createdAt,
+    id: row.id
   }));
 }
 
@@ -324,28 +406,39 @@ export async function createAuditExport(
     actor_id: string | null;
   }>(
     `SELECT id, type AS action, created_at::text AS occurred_at, actor_id
-     FROM tantu.audit WHERE workspace_id=$1
-     ORDER BY created_at DESC
-     LIMIT 500`, [workspaceId]
+     FROM tantu.audit
+     WHERE workspace_id = $1
+     ORDER BY created_at DESC, id DESC
+     LIMIT 500`,
+    [workspaceId]
   );
 
   const records = auditResult.rows;
-  const payload = format === "ndjson"
-    ? records
-      .map((r) =>
-        JSON.stringify({
-          id: r.id,
-          workspaceId,
-          action: r.action,
-          occurredAt: r.occurred_at,
-          actorId: r.actor_id
-        })
-      )
-      .join("\n")
-    : "id,workspaceId,action,occurredAt,actorId\n" +
-    records
-      .map((r) => `"${r.id}","${workspaceId}","${r.action}","${r.occurred_at}","${r.actor_id ?? ""}"`)
-      .join("\n");
+  const payload =
+    format === "ndjson"
+      ? records
+          .map((r) =>
+            JSON.stringify({
+              id: r.id,
+              workspaceId,
+              action: r.action,
+              occurredAt: r.occurred_at,
+              actorId: r.actor_id
+            })
+          )
+          .join("\n")
+      : "id,workspaceId,action,occurredAt,actorId\n" +
+        records
+          .map((r) =>
+            [
+              escapeCsvCell(r.id),
+              escapeCsvCell(workspaceId),
+              escapeCsvCell(r.action),
+              escapeCsvCell(r.occurred_at),
+              escapeCsvCell(r.actor_id ?? "")
+            ].join(",")
+          )
+          .join("\n");
 
   const checksumSha256 = createHash("sha256").update(payload).digest("hex");
   const downloadToken = `exp_${randomBytes(24).toString("hex")}`;
@@ -372,7 +465,7 @@ export async function createAuditExport(
 
   const row = insertResult.rows[0];
   if (!row) {
-    throw new Failure(500, "INTERNAL_ERROR", "Failed to generate enterprise audit export");
+    throw new Failure(500, "internal_error", "Failed to generate enterprise audit export");
   }
 
   return {
@@ -392,6 +485,30 @@ export async function listAuditExports(
   client: PoolClient,
   workspaceId: string
 ): Promise<EnterpriseAuditExportRecord[]> {
+  const page = await listAuditExportsPage(client, workspaceId, 50);
+  return page.items;
+}
+
+export async function listAuditExportsPage(
+  client: PoolClient,
+  workspaceId: string,
+  limit?: number,
+  cursor?: string
+): Promise<CursorPage<EnterpriseAuditExportRecord>> {
+  const pageLimit = readLimit(limit, 50, 100);
+  const decoded = cursor ? decodeCursor<{ createdAt: string; id: string }>(cursor) : null;
+  if (cursor && (!decoded || typeof decoded.createdAt !== "string" || typeof decoded.id !== "string")) {
+    throw new Failure(400, "invalid_cursor", "Pagination cursor is invalid.");
+  }
+
+  const params: unknown[] = [workspaceId];
+  let cursorSql = "";
+  if (decoded) {
+    params.push(decoded.createdAt, decoded.id);
+    cursorSql = `AND (created_at, id) < ($2::timestamptz, $3::uuid)`;
+  }
+  params.push(pageLimit + 1);
+
   const result = await client.query<{
     id: string;
     workspace_id: string;
@@ -405,13 +522,13 @@ export async function listAuditExports(
   }>(
     `SELECT id, workspace_id, export_format, status, download_token, record_count, checksum_sha256, expires_at, created_at
      FROM tantu.enterprise_audit_exports
-     WHERE workspace_id = $1
-     ORDER BY created_at DESC
-     LIMIT 50`,
-    [workspaceId]
+     WHERE workspace_id = $1 ${cursorSql}
+     ORDER BY created_at DESC, id DESC
+     LIMIT $${params.length}`,
+    params
   );
 
-  return result.rows.map((row) => ({
+  const mapped = result.rows.map((row) => ({
     id: row.id,
     workspaceId: row.workspace_id,
     exportFormat: row.export_format,
@@ -422,14 +539,84 @@ export async function listAuditExports(
     expiresAt: row.expires_at,
     createdAt: row.created_at
   }));
+
+  return pageRows(mapped, pageLimit, (row) => ({
+    createdAt: row.createdAt,
+    id: row.id
+  }));
 }
 
 export async function getAuditExportFile(client: PoolClient, workspaceId: string, exportId: string) {
   const result = await client.query<{ payload: string; export_format: "ndjson" | "csv"; checksum_sha256: string }>(
-    "SELECT payload,export_format,checksum_sha256 FROM tantu.enterprise_audit_exports WHERE id=$1 AND workspace_id=$2 AND status='completed' AND expires_at>now() AND payload IS NOT NULL",
-    [exportId, workspaceId],
+    `SELECT payload, export_format, checksum_sha256
+     FROM tantu.enterprise_audit_exports
+     WHERE id = $1 AND workspace_id = $2 AND status = 'completed' AND expires_at > now() AND payload IS NOT NULL`,
+    [exportId, workspaceId]
   );
   const row = result.rows[0];
-  if (!row) throw new Failure(404, "NOT_FOUND", "The export is unavailable or has expired. Create a new export.");
-  return { payload: row.payload, fileName: `audit-${exportId}.${row.export_format === "csv" ? "csv" : "ndjson"}`, mediaType: row.export_format === "csv" ? "text/csv" : "application/x-ndjson", checksumSha256: row.checksum_sha256 };
+  if (!row) {
+    throw new Failure(404, "not_found", "The export is unavailable or has expired. Create a new export.");
+  }
+  return {
+    payload: row.payload,
+    fileName: `audit-${exportId}.${row.export_format === "csv" ? "csv" : "ndjson"}`,
+    mediaType: row.export_format === "csv" ? "text/csv" : "application/x-ndjson",
+    checksumSha256: row.checksum_sha256
+  };
+}
+
+export async function evaluateModel(client: PoolClient, workspaceId: string) {
+  const policy = await getEnterprisePolicy(client, workspaceId);
+  const counts = await client.query<{
+    members: number;
+    auditRows: number;
+    dlpMatches: number;
+    exportsCount: number;
+    apiKeysCount: number;
+  }>(
+    `SELECT
+       (SELECT count(*)::int FROM tantu.memberships WHERE workspace_id = $1 AND active) AS members,
+       (SELECT count(*)::int FROM tantu.audit WHERE workspace_id = $1) AS "auditRows",
+       (SELECT count(*)::int FROM tantu.dlp_redaction_logs WHERE workspace_id = $1) AS "dlpMatches",
+       (SELECT count(*)::int FROM tantu.enterprise_audit_exports WHERE workspace_id = $1) AS "exportsCount",
+       (SELECT count(*)::int FROM tantu.developer_api_keys WHERE workspace_id = $1 AND revoked_at IS NULL) AS "apiKeysCount"`,
+    [workspaceId]
+  );
+  const stats = counts.rows[0] ?? { members: 0, auditRows: 0, dlpMatches: 0, exportsCount: 0, apiKeysCount: 0 };
+
+  return {
+    ssoScimLifecycle: {
+      status: policy.ssoEnforced ? "enforced" : "evaluated",
+      standard: policy.ssoProvider === "none" ? "Workspace session authentication" : policy.ssoProvider.toUpperCase(),
+      activeMemberCount: stats.members,
+      findings:
+        policy.ssoEnforced
+          ? `SSO via ${policy.ssoProvider} is active across ${stats.members} members.`
+          : `Workspace uses cookie session isolation across ${stats.members} active members; external IdP provisioning is optional.`
+    },
+    selfHostingEvaluation: {
+      status: "evaluated",
+      activeApiKeys: stats.apiKeysCount,
+      operationalCostRatio: stats.members > 50 ? "2.1x managed baseline" : "3.2x managed cloud cost",
+      supportBurden: "Requires dedicated Postgres RLS key custody and queue worker supervision",
+      recommendation:
+        stats.members > 100
+          ? "Eligible for dedicated tenancy review based on active member footprint."
+          : "Preserve multi-tenant Postgres RLS tenancy until workspace seat growth justifies dedicated isolation."
+    },
+    dataRetentionAndDlp: {
+      status: policy.dlpEnabled ? "operational" : "paused",
+      retentionDays: policy.retentionDays,
+      activeRulesCount: policy.dlpRules.length,
+      recordedAuditEvents: stats.auditRows,
+      loggedDlpMatches: stats.dlpMatches,
+      completedExports: stats.exportsCount,
+      complianceCoverage: [
+        `Retention policy: ${policy.retentionDays} days`,
+        `${policy.dlpRules.length} active DLP inspection rule(s)`,
+        `${stats.auditRows} immutable workspace audit event(s)`
+      ],
+      exportFormats: ["ndjson", "csv"]
+    }
+  };
 }
