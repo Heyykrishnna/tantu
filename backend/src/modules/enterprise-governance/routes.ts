@@ -3,12 +3,13 @@ import { object, text, uuid, workspaceParams } from "../../http/schema.js";
 import type { Identity } from "../workspace-access/service.js";
 import {
   createAuditExport,
-  getEnterprisePolicy,
-  listAuditExports,
+  evaluateModel,
   getAuditExportFile,
-  listDlpLogs,
+  getEnterprisePolicy,
+  listAuditExportsPage,
+  listDlpLogsPage,
   scanAndRedactText,
-  updateEnterprisePolicy
+  updatePolicy
 } from "./service.js";
 import type { DlpRule } from "./service.js";
 
@@ -16,7 +17,7 @@ const dlpRuleSchema = object(
   {
     id: text(50),
     name: text(100),
-    pattern: text(500),
+    pattern: text(300),
     category: { type: "string", enum: ["pii", "financial", "credentials", "custom"] },
     action: { type: "string", enum: ["redact", "flag"] },
     replacement: text(100)
@@ -24,17 +25,21 @@ const dlpRuleSchema = object(
   ["id", "name", "pattern", "category", "action", "replacement"]
 );
 
-export function enterpriseGovernanceRoutes(app: FastifyInstance, identity: Identity): void {
+export function enterpriseRoutes(app: FastifyInstance, identity: Identity): void {
   const db = identity.database;
   const root = "/api/v1/workspaces/:workspaceId";
 
-  app.get<{ Params: { workspaceId: string; exportId: string } }>(root + "/audit-exports/:exportId/file", { schema: { params: object({ workspaceId: uuid, exportId: uuid }) } }, async request => {
-    const scope = await identity.scope(request, request.params.workspaceId);
-    return db.transaction(scope, async client => {
-      await identity.requireManager(client, scope);
-      return getAuditExportFile(client, scope.workspaceId, request.params.exportId);
-    });
-  });
+  app.get<{ Params: { workspaceId: string; exportId: string } }>(
+    root + "/audit-exports/:exportId/file",
+    { schema: { params: object({ workspaceId: uuid, exportId: uuid }) } },
+    async (request) => {
+      const scope = await identity.scope(request, request.params.workspaceId);
+      return db.transaction(scope, async (client) => {
+        await identity.requireManager(client, scope);
+        return getAuditExportFile(client, scope.workspaceId, request.params.exportId);
+      });
+    }
+  );
 
   app.get<{
     Params: { workspaceId: string };
@@ -42,8 +47,9 @@ export function enterpriseGovernanceRoutes(app: FastifyInstance, identity: Ident
     root + "/enterprise-policy",
     { schema: { params: workspaceParams } },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId);
       return db.transaction(scope, async (client) => {
+        await identity.requireManager(client, scope);
         const policy = await getEnterprisePolicy(client, scope.workspaceId);
         return { policy };
       });
@@ -71,9 +77,9 @@ export function enterpriseGovernanceRoutes(app: FastifyInstance, identity: Ident
             ssoEnforced: { type: "boolean" },
             ssoProvider: { type: "string", enum: ["saml", "oidc", "none"] },
             sessionDurationMinutes: { type: "integer", minimum: 15, maximum: 10080 },
-            allowedIpRanges: { type: "array", items: { type: "string" } },
+            allowedIpRanges: { type: "array", maxItems: 50, items: { type: "string", minLength: 3, maxLength: 60 } },
             dlpEnabled: { type: "boolean" },
-            dlpRules: { type: "array", items: dlpRuleSchema },
+            dlpRules: { type: "array", maxItems: 50, items: dlpRuleSchema },
             retentionDays: { type: "integer", minimum: 30, maximum: 3650 }
           },
           []
@@ -81,10 +87,10 @@ export function enterpriseGovernanceRoutes(app: FastifyInstance, identity: Ident
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
         await identity.requireManager(client, scope);
-        const policy = await updateEnterprisePolicy(client, scope.workspaceId, {
+        const policy = await updatePolicy(client, scope.workspaceId, {
           ...request.body,
           updatedBy: scope.userId
         });
@@ -112,7 +118,7 @@ export function enterpriseGovernanceRoutes(app: FastifyInstance, identity: Ident
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
         await identity.requireManager(client, scope);
         const policy = await getEnterprisePolicy(client, scope.workspaceId);
@@ -124,15 +130,28 @@ export function enterpriseGovernanceRoutes(app: FastifyInstance, identity: Ident
 
   app.get<{
     Params: { workspaceId: string };
+    Querystring: { limit?: string; cursor?: string };
   }>(
     root + "/dlp/logs",
-    { schema: { params: workspaceParams } },
+    {
+      schema: {
+        params: workspaceParams,
+        querystring: object(
+          {
+            limit: { type: "string", pattern: "^[0-9]+$" },
+            cursor: { type: "string" }
+          },
+          []
+        )
+      }
+    },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId);
+      const limit = request.query.limit ? Number.parseInt(request.query.limit, 10) : undefined;
       return db.transaction(scope, async (client) => {
         await identity.requireManager(client, scope);
-        const logs = await listDlpLogs(client, scope.workspaceId);
-        return { logs };
+        const page = await listDlpLogsPage(client, scope.workspaceId, limit, request.query.cursor);
+        return { logs: page.items, nextCursor: page.nextCursor };
       });
     }
   );
@@ -156,7 +175,7 @@ export function enterpriseGovernanceRoutes(app: FastifyInstance, identity: Ident
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
         await identity.requireManager(client, scope);
         const exportRecord = await createAuditExport(
@@ -171,15 +190,28 @@ export function enterpriseGovernanceRoutes(app: FastifyInstance, identity: Ident
 
   app.get<{
     Params: { workspaceId: string };
+    Querystring: { limit?: string; cursor?: string };
   }>(
     root + "/audit-exports",
-    { schema: { params: workspaceParams } },
+    {
+      schema: {
+        params: workspaceParams,
+        querystring: object(
+          {
+            limit: { type: "string", pattern: "^[0-9]+$" },
+            cursor: { type: "string" }
+          },
+          []
+        )
+      }
+    },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId);
+      const limit = request.query.limit ? Number.parseInt(request.query.limit, 10) : undefined;
       return db.transaction(scope, async (client) => {
         await identity.requireManager(client, scope);
-        const exports = await listAuditExports(client, scope.workspaceId);
-        return { exports };
+        const page = await listAuditExportsPage(client, scope.workspaceId, limit, request.query.cursor);
+        return { exports: page.items, nextCursor: page.nextCursor };
       });
     }
   );
@@ -190,27 +222,12 @@ export function enterpriseGovernanceRoutes(app: FastifyInstance, identity: Ident
     root + "/operating-model/evaluation",
     { schema: { params: workspaceParams } },
     async (request) => {
-      await identity.scope(request, request.params.workspaceId, request.method !== "GET");
-      return {
-        evaluation: {
-          ssoScimLifecycle: {
-            status: "evaluated",
-            standard: "SAML 2.0 / SCIM 2.0",
-            findings: "Identity lifecycle requires centralized just-in-time provisioning with explicit session revocation webhooks and tenant directory boundary isolation."
-          },
-          selfHostingEvaluation: {
-            status: "evaluated",
-            operationalCostRatio: "3.2x managed cloud cost",
-            supportBurden: "Requires dedicated Postgres DBA and cryptographic key-custody controls",
-            recommendation: "Preserve multi-tenant SaaS as default operating baseline until enterprise dedicated instance tier is formally launched."
-          },
-          dataRetentionAndDlp: {
-            status: "operational",
-            complianceCoverage: ["GDPR Art. 17 right-to-erasure", "SOC 2 Type II audit logging", "PII/Financial auto-redaction"],
-            exportFormats: ["ndjson", "csv"]
-          }
-        }
-      };
+      const scope = await identity.scope(request, request.params.workspaceId);
+      return db.transaction(scope, async (client) => {
+        await identity.requireManager(client, scope);
+        const evaluation = await evaluateModel(client, scope.workspaceId);
+        return { evaluation };
+      });
     }
   );
 }
