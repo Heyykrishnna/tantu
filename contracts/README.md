@@ -8,4 +8,6 @@ The [L0 OpenAPI baseline](openapi.json) is preserved as a historical draft. Its 
 
 Current `/api/v1` routes use a server-side session cookie, live workspace/record authorization and CSRF/Origin checks for unsafe requests. Canonical mutations require UUID operation identity; updates/deletes require expected versions. Lists use bounded keyset pagination. Errors expose only stable code, sanitized message and generated request ID. `/health/live` is process liveness; `/health/ready` is an HTTP database probe.
 
+Application error codes use lowercase snake case, such as `invalid_pagination`, `version_conflict` and `not_found`. Consumers must match the lowercase values. Status codes, error messages and retry metadata keep their existing meanings. Protocol values, provider labels and environment variable names retain their required casing.
+
 The backend owns authorization and durability. Generated types and successful schema checks cannot certify provider support, malware detection, manual accessibility or production readiness. See [L1A evidence](../docs/l1a/readiness.md) and [L1B scope/readiness](../docs/l1b/readiness.md).
