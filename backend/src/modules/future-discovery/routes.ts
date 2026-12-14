@@ -8,19 +8,19 @@ import {
   createScenarioPlan,
   evaluateExposureMap,
   getAttentionBudget,
-  listExposurePreviews,
-  listFreshnessReviews,
-  listHandoverPacks,
-  listScenarioPlans,
-  recordFreshnessVerification,
+  exposurePage,
+  freshnessPage,
+  handoversPage,
+  scenariosPage,
+  verifyFreshness,
   revokeHandoverPack,
-  updateAttentionBudget
+  updateBudget
 } from "./service.js";
 import type { ScenarioModification } from "./service.js";
 
 const handoverParams = object({ workspaceId: uuid, packId: uuid });
 const handoverTokenParams = object({ workspaceId: uuid, token: text(64) });
-const pageFreshnessParams = object({ workspaceId: uuid, pageId: text(100) });
+const pageFreshnessParams = object({ workspaceId: uuid, pageId: uuid });
 
 const scenarioModificationSchema = object(
   {
@@ -32,7 +32,7 @@ const scenarioModificationSchema = object(
   ["entityId", "field"]
 );
 
-export function futureDiscoveryRoutes(app: FastifyInstance, identity: Identity): void {
+export function futureRoutes(app: FastifyInstance, identity: Identity): void {
   const db = identity.database;
   const root = "/api/v1/workspaces/:workspaceId";
 
@@ -51,7 +51,7 @@ export function futureDiscoveryRoutes(app: FastifyInstance, identity: Identity):
         params: workspaceParams,
         body: object(
           {
-            targetRecordId: text(100),
+            targetRecordId: uuid,
             targetRecordType: { type: "string", enum: ["page", "task", "project", "collection"] },
             recipientEmail: email,
             accessLevel: { type: "string", enum: ["view", "comment", "edit", "admin"] }
@@ -61,8 +61,9 @@ export function futureDiscoveryRoutes(app: FastifyInstance, identity: Identity):
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId);
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
+        await identity.requireContributor(client, scope);
         const preview = await evaluateExposureMap(
           client,
           scope.workspaceId,
@@ -79,14 +80,27 @@ export function futureDiscoveryRoutes(app: FastifyInstance, identity: Identity):
 
   app.get<{
     Params: { workspaceId: string };
+    Querystring: { limit?: string; cursor?: string };
   }>(
     root + "/exposure/previews",
-    { schema: { params: workspaceParams } },
+    {
+      schema: {
+        params: workspaceParams,
+        querystring: object(
+          {
+            limit: { type: "string", pattern: "^[0-9]+$" },
+            cursor: { type: "string" }
+          },
+          []
+        )
+      }
+    },
     async (request) => {
       const scope = await identity.scope(request, request.params.workspaceId);
+      const limit = request.query.limit ? Number.parseInt(request.query.limit, 10) : undefined;
       return db.transaction(scope, async (client) => {
-        const previews = await listExposurePreviews(client, scope.workspaceId);
-        return { previews };
+        const page = await exposurePage(client, scope.workspaceId, limit, request.query.cursor);
+        return { previews: page.items, nextCursor: page.nextCursor };
       });
     }
   );
@@ -110,9 +124,10 @@ export function futureDiscoveryRoutes(app: FastifyInstance, identity: Identity):
           {
             title: text(200),
             toUserEmail: email,
-            recordIds: { type: "array", items: { type: "string" } },
+            recordIds: { type: "array", minItems: 1, maxItems: 100, items: uuid },
             checklist: {
               type: "array",
+              maxItems: 50,
               items: object({ task: text(200), completed: { type: "boolean" } }, ["task", "completed"])
             },
             notes: { type: "string", maxLength: 2000 },
@@ -123,8 +138,9 @@ export function futureDiscoveryRoutes(app: FastifyInstance, identity: Identity):
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId);
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
+        await identity.requireContributor(client, scope);
         const pack = await createHandoverPack(client, scope.workspaceId, {
           title: request.body.title,
           fromUserId: scope.userId,
@@ -141,14 +157,27 @@ export function futureDiscoveryRoutes(app: FastifyInstance, identity: Identity):
 
   app.get<{
     Params: { workspaceId: string };
+    Querystring: { limit?: string; cursor?: string };
   }>(
     root + "/handovers",
-    { schema: { params: workspaceParams } },
+    {
+      schema: {
+        params: workspaceParams,
+        querystring: object(
+          {
+            limit: { type: "string", pattern: "^[0-9]+$" },
+            cursor: { type: "string" }
+          },
+          []
+        )
+      }
+    },
     async (request) => {
       const scope = await identity.scope(request, request.params.workspaceId);
+      const limit = request.query.limit ? Number.parseInt(request.query.limit, 10) : undefined;
       return db.transaction(scope, async (client) => {
-        const packs = await listHandoverPacks(client, scope.workspaceId);
-        return { packs };
+        const page = await handoversPage(client, scope.workspaceId, limit, request.query.cursor);
+        return { packs: page.items, nextCursor: page.nextCursor };
       });
     }
   );
@@ -159,11 +188,17 @@ export function futureDiscoveryRoutes(app: FastifyInstance, identity: Identity):
     root + "/handovers/:token/accept",
     { schema: { params: handoverTokenParams } },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId);
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
-        const accepted = await acceptHandoverPack(client, scope.workspaceId, request.params.token);
+        await identity.requireContributor(client, scope);
+        const accepted = await acceptHandoverPack(
+          client,
+          scope.workspaceId,
+          request.params.token,
+          scope.userId
+        );
         if (!accepted) {
-          throw new Failure(404, "NOT_FOUND", "Handover pack not found or expired");
+          throw new Failure(404, "not_found", "Handover pack not found or expired");
         }
         return { success: true };
       });
@@ -176,11 +211,12 @@ export function futureDiscoveryRoutes(app: FastifyInstance, identity: Identity):
     root + "/handovers/:packId",
     { schema: { params: handoverParams } },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId);
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
+        await identity.requireContributor(client, scope);
         const revoked = await revokeHandoverPack(client, scope.workspaceId, request.params.packId);
         if (!revoked) {
-          throw new Failure(404, "NOT_FOUND", "Handover pack not found or already closed");
+          throw new Failure(404, "not_found", "Handover pack not found or already closed");
         }
         return { success: true };
       });
@@ -189,14 +225,27 @@ export function futureDiscoveryRoutes(app: FastifyInstance, identity: Identity):
 
   app.get<{
     Params: { workspaceId: string };
+    Querystring: { limit?: string; cursor?: string };
   }>(
     root + "/freshness",
-    { schema: { params: workspaceParams } },
+    {
+      schema: {
+        params: workspaceParams,
+        querystring: object(
+          {
+            limit: { type: "string", pattern: "^[0-9]+$" },
+            cursor: { type: "string" }
+          },
+          []
+        )
+      }
+    },
     async (request) => {
       const scope = await identity.scope(request, request.params.workspaceId);
+      const limit = request.query.limit ? Number.parseInt(request.query.limit, 10) : undefined;
       return db.transaction(scope, async (client) => {
-        const reviews = await listFreshnessReviews(client, scope.workspaceId);
-        return { reviews };
+        const page = await freshnessPage(client, scope.workspaceId, limit, request.query.cursor);
+        return { reviews: page.items, nextCursor: page.nextCursor };
       });
     }
   );
@@ -220,9 +269,10 @@ export function futureDiscoveryRoutes(app: FastifyInstance, identity: Identity):
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId);
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
-        const review = await recordFreshnessVerification(
+        await identity.requireContributor(client, scope);
+        const review = await verifyFreshness(
           client,
           scope.workspaceId,
           request.params.pageId,
@@ -250,17 +300,18 @@ export function futureDiscoveryRoutes(app: FastifyInstance, identity: Identity):
         body: object(
           {
             name: text(150),
-            baselineProjectId: { type: "string" },
+            baselineProjectId: uuid,
             description: { type: "string", maxLength: 1000 },
-            modifications: { type: "array", items: scenarioModificationSchema }
+            modifications: { type: "array", maxItems: 100, items: scenarioModificationSchema }
           },
           ["name", "modifications"]
         )
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId);
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
+        await identity.requireContributor(client, scope);
         const scenario = await createScenarioPlan(client, scope.workspaceId, {
           name: request.body.name,
           baselineProjectId: request.body.baselineProjectId,
@@ -275,14 +326,27 @@ export function futureDiscoveryRoutes(app: FastifyInstance, identity: Identity):
 
   app.get<{
     Params: { workspaceId: string };
+    Querystring: { limit?: string; cursor?: string };
   }>(
     root + "/scenarios",
-    { schema: { params: workspaceParams } },
+    {
+      schema: {
+        params: workspaceParams,
+        querystring: object(
+          {
+            limit: { type: "string", pattern: "^[0-9]+$" },
+            cursor: { type: "string" }
+          },
+          []
+        )
+      }
+    },
     async (request) => {
       const scope = await identity.scope(request, request.params.workspaceId);
+      const limit = request.query.limit ? Number.parseInt(request.query.limit, 10) : undefined;
       return db.transaction(scope, async (client) => {
-        const scenarios = await listScenarioPlans(client, scope.workspaceId);
-        return { scenarios };
+        const page = await scenariosPage(client, scope.workspaceId, limit, request.query.cursor);
+        return { scenarios: page.items, nextCursor: page.nextCursor };
       });
     }
   );
@@ -316,8 +380,8 @@ export function futureDiscoveryRoutes(app: FastifyInstance, identity: Identity):
         params: workspaceParams,
         body: object(
           {
-            focusWindowStart: text(10),
-            focusWindowEnd: text(10),
+            focusWindowStart: { type: "string", pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" },
+            focusWindowEnd: { type: "string", pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" },
             batchingIntervalMinutes: { type: "integer", minimum: 15, maximum: 480 },
             urgentBypassEnabled: { type: "boolean" }
           },
@@ -326,9 +390,9 @@ export function futureDiscoveryRoutes(app: FastifyInstance, identity: Identity):
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId);
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
-        const budget = await updateAttentionBudget(
+        const budget = await updateBudget(
           client,
           scope.workspaceId,
           scope.userId,
@@ -339,4 +403,3 @@ export function futureDiscoveryRoutes(app: FastifyInstance, identity: Identity):
     }
   );
 }
-
