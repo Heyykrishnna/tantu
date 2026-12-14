@@ -13,7 +13,7 @@ import React, {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
-const PATTERNS = {
+const patterns = {
   numbers: /^[0-9]$/,
   letters: /^[a-zA-Z]$/,
   both: /^[a-zA-Z0-9]$/,
@@ -32,7 +32,7 @@ export interface OtpInputProps extends Omit<
   defaultValue?: string;
   onChange?: (value: string) => void;
   onComplete?: (value: string) => void;
-  type?: keyof typeof PATTERNS;
+  type?: keyof typeof patterns;
   size?: OtpSize;
   variant?: OtpVariant;
   status?: OtpStatus;
@@ -44,7 +44,7 @@ export interface OtpInputProps extends Omit<
   slotClassName?: string;
 }
 
-const SIZES = {
+const sizePresets = {
   sm: {
     box: "size-10 rounded-lg",
     text: "text-base",
@@ -83,28 +83,28 @@ const SIZES = {
   },
 } as const;
 
-const SIZE_SPRING = {
+const sizeSpring = {
   type: "spring",
   stiffness: 380,
   damping: 28,
   mass: 0.7,
 } as const;
 
-const ROLL_SPRING = {
+const rollSpring = {
   type: "spring",
   stiffness: 520,
   damping: 30,
   mass: 0.75,
 } as const;
 
-const CARET_SPRING = {
+const caretSpring = {
   type: "spring",
   stiffness: 600,
   damping: 36,
   mass: 0.6,
 } as const;
 
-const SHAKE_KEYFRAMES = [0, -12, 10, -8, 6, -3, 0];
+const shakeFrames = [0, -12, 10, -8, 6, -3, 0];
 
 const toSlots = (code: string, length: number) =>
   Array.from({ length }, (_, i) => code[i] ?? "");
@@ -175,7 +175,7 @@ export function OtpInput({
       : toSlots(value, length);
 
   const numeric = type === "numbers";
-  const scale = SIZES[size];
+  const scale = sizePresets[size];
   const caretVisible =
     focusedIndex !== null && !slots[focusedIndex] && status !== "error";
 
@@ -252,7 +252,7 @@ export function OtpInput({
   };
 
   const handleChange = (index: number, raw: string) => {
-    const filtered = raw.split("").filter((char) => PATTERNS[type].test(char));
+    const filtered = raw.split("").filter((char) => patterns[type].test(char));
     if (!filtered.length) {
       if (raw === "") {
         setCharAt(index, "");
@@ -323,7 +323,7 @@ export function OtpInput({
     const pasted = event.clipboardData
       .getData("text")
       .split("")
-      .filter((char) => PATTERNS[type].test(char));
+      .filter((char) => patterns[type].test(char));
     if (pasted.length) fill(index, pasted);
   };
 
@@ -391,7 +391,7 @@ export function OtpInput({
         data-slot="otp-input-row"
         layout
         transition={{
-          layout: reduceMotion ? { duration: 0 } : SIZE_SPRING,
+          layout: reduceMotion ? { duration: 0 } : sizeSpring,
           duration: 0.42,
           ease: [0.36, 0.66, 0.04, 1],
         }}
@@ -401,7 +401,7 @@ export function OtpInput({
           }
         }}
         animate={{
-          x: status === "error" && !reduceMotion ? SHAKE_KEYFRAMES : 0,
+          x: status === "error" && !reduceMotion ? shakeFrames : 0,
         }}
         className={cn("relative flex items-center", scale.gap)}
       >
@@ -418,7 +418,7 @@ export function OtpInput({
                 <motion.div
                   layout
                   transition={{
-                    layout: reduceMotion ? { duration: 0 } : SIZE_SPRING,
+                    layout: reduceMotion ? { duration: 0 } : sizeSpring,
                   }}
                   aria-hidden="true"
                   className="shrink-0 flex items-center justify-center text-zinc-500 dark:text-zinc-600 px-0.5"
@@ -436,7 +436,7 @@ export function OtpInput({
                 data-focused={isFocused}
                 layout
                 transition={{
-                  layout: reduceMotion ? { duration: 0 } : SIZE_SPRING,
+                  layout: reduceMotion ? { duration: 0 } : sizeSpring,
                 }}
                 whileHover={
                   disabled ||
@@ -508,7 +508,7 @@ export function OtpInput({
                       layoutId={"otp-active-glow-" + instanceId}
                       layout
                       transition={{
-                        layout: reduceMotion ? { duration: 0 } : SIZE_SPRING,
+                        layout: reduceMotion ? { duration: 0 } : sizeSpring,
                         type: "spring",
                         stiffness: 450,
                         damping: 34,
@@ -661,8 +661,8 @@ export function OtpInput({
                               }
                         }
                         transition={{
-                          layout: reduceMotion ? { duration: 0 } : SIZE_SPRING,
-                          ...(reduceMotion ? { duration: 0.15 } : ROLL_SPRING),
+                          layout: reduceMotion ? { duration: 0 } : sizeSpring,
+                          ...(reduceMotion ? { duration: 0.15 } : rollSpring),
                         }}
                         data-slot="otp-input-char"
                         className={cn(
@@ -707,8 +707,8 @@ export function OtpInput({
               opacity: isCaretMoving ? 1 : [1, 1, 0, 0],
             }}
             transition={{
-              x: reduceMotion ? { duration: 0 } : CARET_SPRING,
-              height: reduceMotion ? { duration: 0 } : SIZE_SPRING,
+              x: reduceMotion ? { duration: 0 } : caretSpring,
+              height: reduceMotion ? { duration: 0 } : sizeSpring,
               scaleX: { duration: 0.15 },
               scaleY: { duration: 0.15 },
               opacity: isCaretMoving
