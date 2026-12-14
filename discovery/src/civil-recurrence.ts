@@ -12,7 +12,7 @@ export function civilInstant(value: string, timezone: string): string {
   }
 }
 
-export function expandCivilRecurrence(rule: string, timezone: string): string[] {
+export function expandRecurrence(rule: string, timezone: string): string[] {
   const lines = rule.split("\n");
   const parts = lines[1]?.replace(/^RRULE:/, "").split(";") ?? [];
   const entries = parts.map((part) => part.split("="));

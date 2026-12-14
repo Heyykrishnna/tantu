@@ -21,11 +21,11 @@ export function canReadFixture(actor: Actor, record: RecordScope): boolean {
   return record.visibility === "shared" && actor.role !== "guest";
 }
 
-export function canSeeFixtureRelationship(actor: Actor, left: RecordScope, right: RecordScope): boolean {
+export function canSeeRelation(actor: Actor, left: RecordScope, right: RecordScope): boolean {
   return canReadFixture(actor, left) && canReadFixture(actor, right);
 }
 
-export function validateFixtureExecution(actor: Actor, record: RecordScope, expectedVersion: number, reviewed: boolean): void {
+export function checkExecution(actor: Actor, record: RecordScope, expectedVersion: number, reviewed: boolean): void {
   if (!reviewed) throw new Error("Review required.");
   if (!canReadFixture(actor, record)) throw new Error("Current access denied.");
   if (record.version !== expectedVersion) throw new Error("Preview is stale.");
