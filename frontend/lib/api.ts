@@ -4,11 +4,13 @@ import { apiPath } from "./paths.ts";
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
+  readonly retryable: boolean;
 
-  constructor(status: number, code: string, message: string) {
+  constructor(status: number, code: string, message: string, retryable = false) {
     super(message);
     this.status = status;
     this.code = code;
+    this.retryable = retryable;
   }
 }
 export function record(value: unknown): Record<string, unknown> {
@@ -99,17 +101,17 @@ export async function api<T>(path: string, parser: (value: unknown) => T, option
     response = await fetch(endpoint, { method: options.method ?? "GET", credentials: "same-origin", cache: "no-store", headers: { ...(options.body === undefined ? {} : { "content-type": "application/json" }), ...(options.csrf ? { "x-csrf-token": options.csrf } : {}) }, ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }), ...(options.signal ? { signal: options.signal } : {}) });
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") throw error;
-    throw new ApiError(0, "CONNECTION_LOST", "Could not confirm the request. Retry without changing your edit to reuse its operation key.");
+    throw new ApiError(0, "connection_lost", "Could not confirm the request. Retry without changing your edit to reuse its operation key.");
   }
   let body: unknown;
   try { body = await response.json(); }
   catch {
     options.signal?.throwIfAborted();
-    throw new ApiError(response.status, "SERVICE_UNAVAILABLE", "The application service is unavailable. Try again shortly.");
+    throw new ApiError(response.status, "service_unavailable", "The application service is unavailable. Try again shortly.");
   }
   if (!response.ok) {
     const failure = record(body);
-    throw new ApiError(response.status, string(failure.code), string(failure.message));
+    throw new ApiError(response.status, string(failure.code), string(failure.message), failure.retryable === true);
   }
   options.signal?.throwIfAborted();
   const parsed = parser(body);
