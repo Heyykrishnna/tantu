@@ -62,11 +62,11 @@ export type ProximitySidebarProps = {
   value?: string;
 };
 
-const DEFAULT_RADIUS = 32;
-const DEFAULT_MAX_DASH_WIDTH = 90;
-const SCROLL_IDLE_RESET_DELAY = 80;
+const defaultRadius = 32;
+const defaultDashWidth = 90;
+const scrollIdleMs = 80;
 
-const DASH_PRESETS: Record<SectionKind, DashPreset> = {
+const dashPresets: Record<SectionKind, DashPreset> = {
   title: {
     base: 54,
     bump: 36,
@@ -134,7 +134,7 @@ const Dash = ({
   const centerCoord = useRef<number | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
-  const preset = DASH_PRESETS[sectionKind];
+  const preset = dashPresets[sectionKind];
 
   useEffect(() => {
     registerDash(section.id, ref.current);
@@ -229,9 +229,9 @@ export function ProximitySidebar({
   className,
   color,
   defaultValue,
-  maxDashWidth = DEFAULT_MAX_DASH_WIDTH,
+  maxDashWidth = defaultDashWidth,
   onChange,
-  radius = DEFAULT_RADIUS,
+  radius = defaultRadius,
   sections,
   side = "left",
   value,
@@ -301,7 +301,7 @@ export function ProximitySidebar({
       resetTimer.current = window.setTimeout(() => {
         mouseY.set(Infinity);
         resetTimer.current = null;
-      }, SCROLL_IDLE_RESET_DELAY);
+      }, scrollIdleMs);
     },
     [clearPendingReset, mouseY, setMouseToDash],
   );
