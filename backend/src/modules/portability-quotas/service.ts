@@ -40,14 +40,14 @@ export interface ExportJobRecord {
 
 export async function getWorkspaceQuota(
   client: PoolClient,
-  workspaceId: string
+  workspaceId: string,
 ): Promise<WorkspaceQuotaInfo> {
-  let row = (
+  const row = (
     await client.query<WorkspaceQuotaInfo>(
       `SELECT
         workspace_id AS "workspaceId",
-        storage_bytes_used AS "storageBytesUsed",
-        storage_bytes_limit AS "storageBytesLimit",
+        storage_bytes_used::bigint AS "storageBytesUsed",
+        storage_bytes_limit::bigint AS "storageBytesLimit",
         record_count AS "recordCount",
         record_limit AS "recordLimit",
         automation_runs_today AS "automationRunsToday",
@@ -55,55 +55,64 @@ export async function getWorkspaceQuota(
         quota_reset_at::text AS "quotaResetAt"
       FROM tantu.workspace_quotas
       WHERE workspace_id = $1`,
-      [workspaceId]
+      [workspaceId],
     )
   ).rows[0];
 
-  if (!row) {
-    const defaultRow = await client.query<WorkspaceQuotaInfo>(
-      `INSERT INTO tantu.workspace_quotas(workspace_id)
-       VALUES($1)
-       ON CONFLICT(workspace_id) DO UPDATE SET updated_at = now()
-       RETURNING
-         workspace_id AS "workspaceId",
-         storage_bytes_used AS "storageBytesUsed",
-         storage_bytes_limit AS "storageBytesLimit",
-         record_count AS "recordCount",
-         record_limit AS "recordLimit",
-         automation_runs_today AS "automationRunsToday",
-         automation_limit_daily AS "automationLimitDaily",
-         quota_reset_at::text AS "quotaResetAt"`,
-      [workspaceId]
-    );
-    row = defaultRow.rows[0];
+  const liveCounts = (
+    await client.query<{ record_count: number; file_bytes: string }>(
+      "SELECT record_count, file_bytes::text FROM tantu.workspace_counts($1)",
+      [workspaceId],
+    )
+  ).rows[0];
+
+  const liveRecords = Number(liveCounts?.record_count ?? 0);
+  const liveStorage = Number(liveCounts?.file_bytes ?? 0);
+
+  if (row) {
+    return {
+      ...row,
+      storageBytesUsed: Math.max(Number(row.storageBytesUsed), liveStorage),
+      storageBytesLimit: Number(row.storageBytesLimit),
+      recordCount: Math.max(Number(row.recordCount), liveRecords),
+      recordLimit: Number(row.recordLimit),
+    };
   }
 
-  if (!row) throw new Failure(500, "DATABASE_ERROR", "Quota could not be resolved.");
-  return row;
+  return {
+    workspaceId,
+    storageBytesUsed: liveStorage,
+    storageBytesLimit: 104_857_600,
+    recordCount: liveRecords,
+    recordLimit: 5000,
+    automationRunsToday: 0,
+    automationLimitDaily: 500,
+    quotaResetAt: new Date(Date.now() + 86_400_000).toISOString(),
+  };
 }
 
 export async function checkQuotaAllowance(
   client: PoolClient,
   workspaceId: string,
   kind: "storage" | "record" | "automation",
-  amount: number = 1
+  amount: number = 1,
 ): Promise<void> {
   const quota = await getWorkspaceQuota(client, workspaceId);
   if (kind === "record" && quota.recordCount + amount > quota.recordLimit) {
-    throw new Failure(429, "QUOTA_EXCEEDED", "Workspace record limit reached.");
+    throw new Failure(429, "quota_exceeded", "Workspace record limit reached.");
   }
   if (kind === "storage" && quota.storageBytesUsed + amount > quota.storageBytesLimit) {
-    throw new Failure(429, "QUOTA_EXCEEDED", "Workspace storage limit reached.");
+    throw new Failure(429, "quota_exceeded", "Workspace storage limit reached.");
   }
   if (kind === "automation" && quota.automationRunsToday + amount > quota.automationLimitDaily) {
-    throw new Failure(429, "QUOTA_EXCEEDED", "Workspace daily automation run limit reached.");
+    throw new Failure(429, "quota_exceeded", "Workspace daily automation run limit reached.");
   }
 }
 
 export async function getUserPreferences(
   client: PoolClient,
   userId: string,
-  workspaceId: string
+  workspaceId: string,
 ): Promise<UserPreferencesInfo> {
   const row = (
     await client.query<UserPreferencesInfo>(
@@ -120,7 +129,7 @@ export async function getUserPreferences(
         updated_at::text AS "updatedAt"
       FROM tantu.user_preferences
       WHERE user_id = $1 AND workspace_id = $2`,
-      [userId, workspaceId]
+      [userId, workspaceId],
     )
   ).rows[0];
 
@@ -141,7 +150,7 @@ export async function getUserPreferences(
   };
 }
 
-export async function updateUserPreferences(
+export async function updatePreferences(
   client: PoolClient,
   userId: string,
   workspaceId: string,
@@ -154,7 +163,7 @@ export async function updateUserPreferences(
     defaultCalendar?: string | null;
     accent?: "neutral" | "indigo" | "sage";
     reduceMotion?: boolean;
-  }
+  },
 ): Promise<UserPreferencesInfo> {
   const existing = await getUserPreferences(client, userId, workspaceId);
 
@@ -168,7 +177,7 @@ export async function updateUserPreferences(
     Intl.getCanonicalLocales(locale);
   } catch (error) {
     if (!(error instanceof RangeError)) throw error;
-    throw new Failure(400, "INVALID_PREFERENCES", "Choose a valid IANA timezone and locale, such as Asia/Kolkata and en-IN.");
+    throw new Failure(400, "invalid_preferences", "Choose a valid IANA timezone and locale, such as Asia/Kolkata and en-IN.");
   }
   const defaultCalendar = input.defaultCalendar !== undefined ? input.defaultCalendar : existing.defaultCalendar;
 
@@ -197,11 +206,11 @@ export async function updateUserPreferences(
       default_calendar AS "defaultCalendar",
       accent, reduce_motion AS "reduceMotion",
       updated_at::text AS "updatedAt"`,
-    [userId, workspaceId, theme, density, timezone, weekStart, locale, defaultCalendar, input.accent ?? existing.accent, input.reduceMotion ?? existing.reduceMotion]
+    [userId, workspaceId, theme, density, timezone, weekStart, locale, defaultCalendar, input.accent ?? existing.accent, input.reduceMotion ?? existing.reduceMotion],
   );
 
   const updated = result.rows[0];
-  if (!updated) throw new Failure(500, "DATABASE_ERROR", "Preferences could not be saved.");
+  if (!updated) throw new Failure(500, "database_error", "Preferences could not be saved.");
   return updated;
 }
 
@@ -209,15 +218,16 @@ export async function createExportJob(
   client: PoolClient,
   workspaceId: string,
   userId: string,
-  format: "json" | "zip" = "json"
+  format: "json" | "zip" = "json",
 ): Promise<ExportJobRecord> {
   const records = (
     await client.query<{ id: string; kind: string; title: string; status: string; created_at: string }>(
       `SELECT id, kind, title, status, created_at::text
        FROM tantu.records
        WHERE workspace_id = $1 AND deleted_at IS NULL
-       ORDER BY created_at ASC`,
-      [workspaceId]
+       ORDER BY created_at ASC
+       LIMIT 5000`,
+      [workspaceId],
     )
   ).rows;
 
@@ -226,18 +236,22 @@ export async function createExportJob(
       `SELECT id, title, created_at::text
        FROM tantu.projects
        WHERE workspace_id = $1
-       ORDER BY created_at ASC`,
-      [workspaceId]
+       ORDER BY created_at ASC
+       LIMIT 1000`,
+      [workspaceId],
     )
   ).rows;
 
-  const payload = {
+  const basePayload = {
     version: "1.0",
     exportedAt: new Date().toISOString(),
     workspaceId,
     records,
     projects,
   };
+  const payload = format === "zip"
+    ? { ...basePayload, archiveFormat: "ndjson-bundle", files: ["records.json", "projects.json"] }
+    : basePayload;
 
   const payloadBytes = Buffer.byteLength(JSON.stringify(payload), "utf8");
 
@@ -255,11 +269,10 @@ export async function createExportJob(
       bytes,
       expires_at::text AS "expiresAt",
       created_at::text AS "createdAt"`,
-    [workspaceId, userId, format, JSON.stringify(payload), payloadBytes]
+    [workspaceId, userId, format, JSON.stringify(payload), payloadBytes],
   );
 
   const job = result.rows[0];
-  if (!job) throw new Failure(500, "DATABASE_ERROR", "Export job could not be recorded.");
+  if (!job) throw new Failure(500, "database_error", "Export job could not be recorded.");
   return job;
 }
-
