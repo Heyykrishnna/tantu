@@ -19,7 +19,7 @@ function anchorPosition(anchor: HTMLElement, root: HTMLElement) {
   return { x, y };
 }
 
-export function useAccessRequestMotion({
+export function useAccessMotion({
   rootRef,
   panelRef,
   contentRef,
