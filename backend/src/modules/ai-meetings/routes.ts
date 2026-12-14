@@ -6,7 +6,7 @@ import {
   generateMeetingBrief,
   getAiSettings,
   getMeetingBrief,
-  listMeetingBriefs,
+  briefsPage,
   updateAiSettings
 } from "./service.js";
 
@@ -20,7 +20,7 @@ export function aiMeetingRoutes(app: FastifyInstance, identity: Identity): void 
     root + "/ai/settings",
     { schema: { params: workspaceParams } },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId);
       return db.transaction(scope, async (client) => {
         const settings = await getAiSettings(client, scope.workspaceId);
         return { settings };
@@ -45,7 +45,7 @@ export function aiMeetingRoutes(app: FastifyInstance, identity: Identity): void 
           {
             isEnabled: { type: "boolean" },
             provider: { type: "string", enum: ["local-deterministic", "openai", "gemini", "anthropic"] },
-            allowedScopes: { type: "array", items: { type: "string" } },
+            allowedScopes: { type: "array", maxItems: 20, items: { type: "string", minLength: 1, maxLength: 60 } },
             maxMonthlyTokens: { type: "integer", minimum: 1000, maximum: 10000000 }
           },
           ["isEnabled"]
@@ -53,7 +53,7 @@ export function aiMeetingRoutes(app: FastifyInstance, identity: Identity): void 
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
         await identity.requireManager(client, scope);
         const settings = await updateAiSettings(client, scope.workspaceId, scope.userId, request.body);
@@ -64,14 +64,27 @@ export function aiMeetingRoutes(app: FastifyInstance, identity: Identity): void 
 
   app.get<{
     Params: { workspaceId: string };
+    Querystring: { limit?: string; cursor?: string };
   }>(
     root + "/meetings/briefs",
-    { schema: { params: workspaceParams } },
+    {
+      schema: {
+        params: workspaceParams,
+        querystring: object(
+          {
+            limit: { type: "string", pattern: "^[0-9]+$" },
+            cursor: { type: "string" }
+          },
+          []
+        )
+      }
+    },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId);
+      const limit = request.query.limit ? Number.parseInt(request.query.limit, 10) : undefined;
       return db.transaction(scope, async (client) => {
-        const briefs = await listMeetingBriefs(client, scope.workspaceId);
-        return { briefs };
+        const page = await briefsPage(client, scope.workspaceId, limit, request.query.cursor);
+        return { briefs: page.items, nextCursor: page.nextCursor };
       });
     }
   );
@@ -89,11 +102,11 @@ export function aiMeetingRoutes(app: FastifyInstance, identity: Identity): void 
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId);
       return db.transaction(scope, async (client) => {
         const brief = await getMeetingBrief(client, scope.workspaceId, request.params.eventId);
         if (!brief) {
-          throw new Failure(404, "NOT_FOUND", "Meeting brief not found.");
+          throw new Failure(404, "not_found", "Meeting brief not found.");
         }
         return { brief };
       });
@@ -106,6 +119,7 @@ export function aiMeetingRoutes(app: FastifyInstance, identity: Identity): void 
       title: string;
       meetingDate?: string;
       attendees?: Array<{ name: string; email: string }>;
+      expectedVersion?: number;
     };
   }>(
     root + "/meetings/:eventId/brief",
@@ -119,25 +133,33 @@ export function aiMeetingRoutes(app: FastifyInstance, identity: Identity): void 
           {
             title: text(200),
             meetingDate: { type: "string", format: "date" },
-            attendees: { type: "array" }
+            attendees: {
+              type: "array",
+              maxItems: 50,
+              items: object({
+                name: text(120),
+                email: { type: "string", format: "email", maxLength: 254 }
+              })
+            },
+            expectedVersion: { type: "integer", minimum: 1 }
           },
           ["title"]
         )
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId, request.method !== "GET");
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
         await identity.requireContributor(client, scope);
         const brief = await generateMeetingBrief(
           client,
           scope.workspaceId,
           request.params.eventId,
-          request.body
+          request.body,
+          scope.userId
         );
         return { brief };
       });
     }
   );
 }
-
