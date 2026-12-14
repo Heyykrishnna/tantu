@@ -8,25 +8,38 @@ import {
   evaluateFormula,
   getSyncedBlock,
   installWorkspaceKit,
-  listWorkspaceKits,
-  previewKitInstallation,
+  kitsPage,
+  previewKit,
   upsertSyncedBlock
 } from "./service.js";
 
-export function kitsCollaborationRoutes(app: FastifyInstance, identity: Identity): void {
+export function kitRoutes(app: FastifyInstance, identity: Identity): void {
   const db = identity.database;
   const root = "/api/v1/workspaces/:workspaceId";
 
   app.get<{
     Params: { workspaceId: string };
+    Querystring: { limit?: string; cursor?: string };
   }>(
     root + "/kits",
-    { schema: { params: workspaceParams } },
+    {
+      schema: {
+        params: workspaceParams,
+        querystring: object(
+          {
+            limit: { type: "string", pattern: "^[0-9]+$" },
+            cursor: { type: "string" }
+          },
+          []
+        )
+      }
+    },
     async (request) => {
       const scope = await identity.scope(request, request.params.workspaceId);
+      const limit = request.query.limit ? Number.parseInt(request.query.limit, 10) : undefined;
       return db.transaction(scope, async (client) => {
-        const kits = await listWorkspaceKits(client, scope.workspaceId);
-        return { kits };
+        const page = await kitsPage(client, scope.workspaceId, limit, request.query.cursor);
+        return { kits: page.items, nextCursor: page.nextCursor };
       });
     }
   );
@@ -47,8 +60,8 @@ export function kitsCollaborationRoutes(app: FastifyInstance, identity: Identity
         body: object(
           {
             name: text(100),
-            description: { type: "string" },
-            version: { type: "string" },
+            description: { type: "string", maxLength: 1000 },
+            version: text(40),
             manifest: { type: "object" }
           },
           ["name", "manifest"]
@@ -56,8 +69,9 @@ export function kitsCollaborationRoutes(app: FastifyInstance, identity: Identity
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId);
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
+        await identity.requireContributor(client, scope);
         const kit = await createWorkspaceKit(client, scope.workspaceId, scope.userId, request.body);
         return { kit };
       });
@@ -79,7 +93,7 @@ export function kitsCollaborationRoutes(app: FastifyInstance, identity: Identity
     async (request) => {
       const scope = await identity.scope(request, request.params.workspaceId);
       return db.transaction(scope, async (client) => {
-        const preview = await previewKitInstallation(client, scope.workspaceId, request.params.kitId);
+        const preview = await previewKit(client, scope.workspaceId, request.params.kitId);
         return { preview };
       });
     }
@@ -98,22 +112,28 @@ export function kitsCollaborationRoutes(app: FastifyInstance, identity: Identity
           workspaceId: uuid,
           kitId: uuid
         }),
-        body: object({
-          choices: { type: "object" }
-        })
+        body: object(
+          {
+            choices: {
+              type: "object",
+              additionalProperties: { type: "string", enum: ["preserve_local", "replace"] }
+            }
+          },
+          []
+        )
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId);
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
-        const result = await installWorkspaceKit(
+        await identity.requireContributor(client, scope);
+        return installWorkspaceKit(
           client,
           scope.workspaceId,
           scope.userId,
           request.params.kitId,
-          request.body.choices ?? {}
+          request.body?.choices ?? {}
         );
-        return result;
       });
     }
   );
@@ -168,8 +188,9 @@ export function kitsCollaborationRoutes(app: FastifyInstance, identity: Identity
       }
     },
     async (request) => {
-      const scope = await identity.scope(request, request.params.workspaceId);
+      const scope = await identity.scope(request, request.params.workspaceId, true);
       return db.transaction(scope, async (client) => {
+        await identity.requireContributor(client, scope);
         const block = await upsertSyncedBlock(
           client,
           scope.workspaceId,
@@ -199,11 +220,10 @@ export function kitsCollaborationRoutes(app: FastifyInstance, identity: Identity
       return db.transaction(scope, async (client) => {
         const block = await getSyncedBlock(client, scope.workspaceId, request.params.blockId);
         if (!block) {
-          throw new Failure(404, "NOT_FOUND", "Synced block not found.");
+          throw new Failure(404, "not_found", "Synced block not found.");
         }
         return { block };
       });
     }
   );
 }
-
