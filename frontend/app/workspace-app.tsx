@@ -31,6 +31,7 @@ import WorkActions from "./work-actions";
 import { Columns3 } from "lucide-react";
 import { BulletList as List } from "@/components/snap-icons";
 import RecordList from "./record-list";
+import RecordEditor from "./record-editor";
 import { Icon } from "../components/icon";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { RetainedPanel } from "../components/ui/retained-panel";
@@ -97,9 +98,6 @@ const FutureDiscoveryPanel = dynamic(() => import("./future-discovery-panel"), {
 const SearchModal = dynamic(() => import("./search-modal"), {
   loading: PanelLoading,
 });
-const RecordEditor = dynamic(() => import("./record-editor"), {
-  loading: PanelLoading,
-});
 const WorkspaceSettings = dynamic(() => import("./workspace-settings"), {
   loading: PanelLoading,
 });
@@ -148,6 +146,8 @@ export default function WorkspaceApp({
   const [collapsed, setCollapsed] = useState(false);
   const [board, setBoard] = useState(true);
   const [editorOpen, setEditorOpen] = useState(false);
+  const [instantEditor, setInstantEditor] = useState(false);
+  const [drawerMounted, setDrawerMounted] = useState(false);
   const [editorVersion, setEditorVersion] = useState(0);
   const [query, setQuery] = useState("");
   const [message, setMessage] = useState("");
@@ -187,6 +187,11 @@ export default function WorkspaceApp({
   const dialog = useRef<HTMLDialogElement>(null);
   const drawer = useRef<HTMLDialogElement>(null);
   const appearanceController = useRef<AbortController | null>(null);
+  const openController = useRef<AbortController | null>(null);
+  const entriesRef = useRef<CanonicalRecord[]>([]);
+  useEffect(() => {
+    entriesRef.current = entries;
+  }, [entries]);
   const currentWorkspace = workspaces.find((item) => item.id === workspaceId);
   const actorId = user?.id;
   const workspaceRole = currentWorkspace?.role;
@@ -220,6 +225,7 @@ export default function WorkspaceApp({
       setSelected(null);
       setEntries([]);
       setEditorOpen(false);
+      setDrawerMounted(false);
       try {
         forgetDrafts();
       } catch {
@@ -322,6 +328,7 @@ export default function WorkspaceApp({
       }
     };
     const handlePopState = () => {
+      openController.current?.abort();
       const url = new URLSearchParams(window.location.search);
       const pathView = resolveView(
         window.location.pathname.replace(/^\//, "").split("/")[0],
@@ -334,6 +341,7 @@ export default function WorkspaceApp({
       if (!recordId) {
         setSelected(null);
         setEditorOpen(false);
+        setDrawerMounted(false);
       }
     };
     window.addEventListener("popstate", handlePopState);
@@ -356,11 +364,36 @@ export default function WorkspaceApp({
       entryId: string,
       targetView: "tasks" | "pages" = view === "pages" ? "pages" : "tasks",
     ) => {
+      openController.current?.abort();
+      const controller = new AbortController();
+      openController.current = controller;
+
+      const cached =
+        targetView === view
+          ? entriesRef.current.find((item) => item.id === entryId)
+          : undefined;
+
+      const url = workspaceId
+        ? `/${targetView}?w=${workspaceId}&r=${entryId}`
+        : `/${targetView}?r=${entryId}`;
+
+      if (cached) {
+        setNotice("");
+        setMessage("");
+        setSelected(cached);
+        setEditorOpen(true);
+        setDrawerMounted(true);
+        setEditorVersion((value) => value + 1);
+        window.history.pushState(null, "", url);
+      }
+
       try {
         const entry = await api(
           `/workspaces/${workspaceId}/${targetView}/${entryId}`,
           canonical,
+          { signal: controller.signal },
         );
+        if (controller.signal.aborted) return;
         const scope = latestScope.current;
         if (
           scope.workspaceId !== workspaceId ||
@@ -369,16 +402,36 @@ export default function WorkspaceApp({
           scope.role !== workspaceRole
         )
           return;
+        if (cached) {
+          if (
+            entry.version !== cached.version ||
+            entry.canEdit !== cached.canEdit
+          ) {
+            setInstantEditor(true);
+            setSelected(entry);
+            setEditorVersion((version) => version + 1);
+          }
+          return;
+        }
         setNotice("");
         setSelected(entry);
         setEditorOpen(true);
+        setDrawerMounted(true);
         setEditorVersion((value) => value + 1);
         setMessage("");
-        const url = workspaceId
-          ? `/${targetView}?w=${workspaceId}&r=${entry.id}`
-          : `/${targetView}?r=${entry.id}`;
         window.history.pushState(null, "", url);
       } catch (error) {
+        if (controller.signal.aborted) return;
+        if (
+          cached &&
+          error instanceof ApiError &&
+          [403, 404].includes(error.status)
+        ) {
+          setSelected(null);
+          setEditorOpen(false);
+          setDrawerMounted(false);
+          setListVersion((value) => value + 1);
+        }
         handleError(error);
       }
     },
@@ -404,8 +457,10 @@ export default function WorkspaceApp({
       if (cached) {
         setEntries(cached.items);
         setCursor(cached.nextCursor);
-        if (new URLSearchParams(window.location.search).get("new") === "1")
+        if (new URLSearchParams(window.location.search).get("new") === "1") {
           setEditorOpen(true);
+          setDrawerMounted(true);
+        }
         setLoadingRecords(false);
         return;
       }
@@ -424,8 +479,10 @@ export default function WorkspaceApp({
         recordSnapshots.current.set(snapshotKey, result);
         setEntries(result.items);
         setCursor(result.nextCursor);
-        if (new URLSearchParams(window.location.search).get("new") === "1")
+        if (new URLSearchParams(window.location.search).get("new") === "1") {
           setEditorOpen(true);
+          setDrawerMounted(true);
+        }
       } catch (error) {
         handleError(error);
       } finally {
@@ -450,12 +507,15 @@ export default function WorkspaceApp({
     const id = parameters.get("r");
     if (!id || (view !== "tasks" && view !== "pages")) return;
     const controller = new AbortController();
+    openController.current?.abort();
+    openController.current = controller;
     api(`/workspaces/${workspaceId}/${view}/${id}`, canonical, {
       signal: controller.signal,
     })
       .then((entry) => {
         setSelected(entry);
         setEditorOpen(true);
+        setDrawerMounted(true);
       })
       .catch(handleError);
     return () => controller.abort();
@@ -474,6 +534,7 @@ export default function WorkspaceApp({
             setWorkspaceId(spaces[0]?.id ?? "");
             setSelected(null);
             setEditorOpen(false);
+            setDrawerMounted(false);
             setEntries([]);
             setMessage("Workspace access was removed.");
             forgetDrafts();
@@ -487,6 +548,7 @@ export default function WorkspaceApp({
           if (error instanceof ApiError && error.status === 404) {
             setSelected(null);
             setEditorOpen(false);
+            setDrawerMounted(false);
             forgetDrafts();
           }
           handleError(error);
@@ -507,9 +569,11 @@ export default function WorkspaceApp({
       lastSettingsSection.current = new URLSearchParams(
         window.location.search,
       ).get("section");
+    openController.current?.abort();
     setView(target);
     setWorkspaceId(space);
     setEditorOpen(false);
+    setDrawerMounted(false);
     setSelected(null);
     setQuery("");
     setMessage("");
@@ -562,9 +626,11 @@ export default function WorkspaceApp({
       forgetDrafts();
       setSignedOut(true);
       setUser(null);
+      openController.current?.abort();
       setEntries([]);
       setSelected(null);
       setEditorOpen(false);
+      setDrawerMounted(false);
       window.history.replaceState(null, "", "/");
     } catch (error) {
       handleError(error);
@@ -610,8 +676,11 @@ export default function WorkspaceApp({
         setListVersion((value) => value + 1);
       return;
     }
+    openController.current?.abort();
+    setInstantEditor(true);
     setSelected(entry ?? null);
     setEditorOpen(!!entry);
+    setDrawerMounted(!!entry);
     setEditorVersion((value) => value + 1);
     setListVersion((value) => value + 1);
     setNotice(entry ? "Saved. Your changes are stored." : "Record deleted.");
@@ -1114,8 +1183,8 @@ export default function WorkspaceApp({
                 active={view === "tasks" || view === "pages"}
               >
                 <>
-                  <header className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                    <div className="flex items-center gap-3">
+                  <header className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
                       <h1 className={pageTitleClass}>
                         {view === "tasks" ? "My tasks" : "Your pages"}
                       </h1>
@@ -1130,13 +1199,16 @@ export default function WorkspaceApp({
                     {currentWorkspace.role !== "guest" && (
                       <Button
                         variant="primary"
+                        className="shrink-0"
                         aria-label={
                           view === "tasks" ? "+ New task" : "+ New page"
                         }
-                        onClick={() => {
+                        onClick={(event) => {
+                          setInstantEditor(event.detail === 0);
                           setNotice("");
                           setSelected(null);
                           setEditorOpen(true);
+                          setDrawerMounted(true);
                           setEditorVersion((value) => value + 1);
                           const url = workspaceId
                             ? `/${view}?w=${workspaceId}&new=1`
@@ -1246,48 +1318,64 @@ export default function WorkspaceApp({
                         cursor={cursor}
                         busy={busy}
                         guest={currentWorkspace.role === "guest"}
-                        onOpen={(id) => void open(id)}
+                        onOpen={(id, keyboard) => {
+                          setInstantEditor(keyboard);
+                          void open(id);
+                        }}
                         onMore={() => void more()}
                       />
                     </div>
-                    {editorOpen && (view === "tasks" || view === "pages") && (
-                      <RecordEditor
-                        notice={notice}
-                        workspaceError={message}
-                        key={`${workspaceId}:${selected?.id ?? "new"}:${editorVersion}`}
-                        entry={selected}
-                        kind={view === "tasks" ? "task" : "page"}
-                        workspaceId={workspaceId}
-                        userId={user.id}
-                        csrf={csrf}
-                        onSaved={saved}
-                        onNavigatePage={(recordId, parentId) => {
-                          setView("pages");
-                          setNotice("");
-                          if (recordId) void open(recordId, "pages");
-                          else {
+                    {(editorOpen || (view === "tasks" && drawerMounted)) &&
+                      (view === "tasks" || view === "pages") && (
+                        <RecordEditor
+                          open={editorOpen}
+                          instant={instantEditor}
+                          notice={notice}
+                          workspaceError={message}
+                          key={`${workspaceId}:${selected?.id ?? "new"}:${editorVersion}`}
+                          entry={selected}
+                          kind={view === "tasks" ? "task" : "page"}
+                          workspaceId={workspaceId}
+                          userId={user.id}
+                          csrf={csrf}
+                          onSaved={saved}
+                          onNavigatePage={(recordId, parentId) => {
+                            setView("pages");
+                            setNotice("");
+                            if (recordId) void open(recordId, "pages");
+                            else {
+                              window.history.replaceState(
+                                null,
+                                "",
+                                `/pages?w=${workspaceId}&new=1&parent=${parentId ?? ""}`,
+                              );
+                              setSelected(null);
+                              setEditorOpen(true);
+                              setDrawerMounted(true);
+                              setEditorVersion((value) => value + 1);
+                            }
+                          }}
+                          onClose={(instant) => {
+                            setInstantEditor(!!instant);
+                            openController.current?.abort();
+                            setEditorOpen(false);
+                            setNotice("");
+                            if (view !== "tasks") {
+                              setDrawerMounted(false);
+                              setSelected(null);
+                            }
                             window.history.replaceState(
                               null,
                               "",
-                              `/pages?w=${workspaceId}&new=1&parent=${parentId ?? ""}`,
+                              `/${view}?w=${workspaceId}`,
                             );
+                          }}
+                          onExited={() => {
+                            setDrawerMounted(false);
                             setSelected(null);
-                            setEditorOpen(true);
-                            setEditorVersion((value) => value + 1);
-                          }
-                        }}
-                        onClose={() => {
-                          setEditorOpen(false);
-                          setNotice("");
-                          setSelected(null);
-                          window.history.replaceState(
-                            null,
-                            "",
-                            `/${view}?w=${workspaceId}`,
-                          );
-                        }}
-                      />
-                    )}
+                          }}
+                        />
+                      )}
                   </div>
                   {view === "tasks" && (
                     <WorkActions
