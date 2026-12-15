@@ -14,7 +14,7 @@ import {
   Button,
   Field,
   Notice,
-  pageTitleClass,
+  PageHeading,
   inputClass,
   mutedClass,
   panelClass,
@@ -215,14 +215,10 @@ export default function CapturePanel({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className={pageTitleClass}>Quick Capture & Triage</h1>
-          <p className={`text-xs ${mutedClass}`}>
-            Capture incoming thoughts, links, and requests into a private triage
-            queue before converting to work.
-          </p>
-        </div>
+      <header className="flex flex-wrap items-center gap-4">
+        <PageHeading title="Quick Capture">
+          Save private notes, links and requests to sort later.
+        </PageHeading>
       </header>
 
       {error && <Notice tone="error">{error}</Notice>}
