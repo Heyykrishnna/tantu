@@ -3,7 +3,8 @@
 import { useId, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronRight, Folder, FolderOpen, File } from "lucide-react";
+import { File } from "lucide-react";
+import { ChevronRight, Folder, FolderOpen } from "@/components/snap-icons";
 import { CandyButton } from "./candy-button";
 import { cn } from "../../lib/utils";
 import { useUiMotion } from "../../lib/use-ui-motion";

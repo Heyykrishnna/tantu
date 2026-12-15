@@ -2,7 +2,7 @@
 
 import { CandyButton } from "@/components/ui/candy-button";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Moon, Sun } from "lucide-react";
+import { Moon, SunMoon as Sun } from "@/components/snap-icons";
 import { flushSync } from "react-dom";
 import { cn } from "@/lib/utils";
 import { useUiMotion } from "@/lib/use-ui-motion";
@@ -377,19 +377,29 @@ export const ThemeToggle = ({
         })
         .catch(() => {});
     }
-  }, [shape, fromCenter, duration, isControlled, onThemeChange, cancelAnim, reducedMotion]);
+  }, [
+    shape,
+    fromCenter,
+    duration,
+    isControlled,
+    onThemeChange,
+    cancelAnim,
+    reducedMotion,
+  ]);
 
   const candyClasses = candy
     ? "relative inline-flex items-center justify-center font-medium leading-none tracking-[0.01em] select-none overflow-hidden cursor-pointer transition-all duration-200 ease-out active:scale-[0.98] active:brightness-95 hover:brightness-105 bg-zinc-900 text-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 border border-zinc-800 dark:border-zinc-200 shadow-xs"
     : "";
 
   return (
-    <CandyButton variant="ghost" size="unstyled"
+    <CandyButton
+      variant="ghost"
+      size="unstyled"
       type="button"
       ref={buttonRef}
       onClick={toggleTheme}
       className={cn(
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:focus-visible:ring-zinc-300",
+        "focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:ring-offset-2 focus-visible:outline-none dark:focus-visible:ring-zinc-300",
         className,
         candyClasses,
       )}
@@ -398,7 +408,11 @@ export const ThemeToggle = ({
       disabled={transitioning || saving || props.disabled}
       aria-busy={saving}
     >
-      {preferenceUnavailable && <span role="status" className="sr-only">Theme applied for this tab. Preference synchronization is unavailable.</span>}
+      {preferenceUnavailable && (
+        <span role="status" className="sr-only">
+          Theme applied for this tab. Preference synchronization is unavailable.
+        </span>
+      )}
       <span className="relative z-10 flex items-center justify-center">
         {isDark ? (
           <Sun

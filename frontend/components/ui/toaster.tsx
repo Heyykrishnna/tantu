@@ -11,7 +11,8 @@ import {
 } from "react";
 import { useGSAP, gsap, type Timeline } from "@/lib/use-gsap";
 import { calcGeneratorDuration, spring } from "motion/react";
-import { ArrowRight, Check, Info, LoaderCircle, X } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
+import { ArrowRight, Check, Info, Close as X } from "@/components/snap-icons";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/lib/use-media-query";
 
@@ -390,7 +391,7 @@ function ToastCard({
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 opacity-[0.08] [mask-image:linear-gradient(to_right,transparent_45%,black)]"
+          className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_right,transparent_45%,black)] opacity-[0.08]"
           style={{
             backgroundImage:
               "radial-gradient(var(--toast-accent) 0.8px, transparent 0.8px)",
@@ -400,7 +401,7 @@ function ToastCard({
         <div className="flex items-start gap-3 p-4 pr-11">
           {item.date ? (
             <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-[10px] border border-zinc-100 bg-white text-center shadow-xs dark:border-white/10 dark:bg-black/30">
-              <span className="text-[10px] font-medium uppercase text-zinc-500 dark:text-zinc-400">
+              <span className="text-[10px] font-medium text-zinc-500 uppercase dark:text-zinc-400">
                 {item.date.month}
               </span>
               <span className="text-xl leading-6 font-medium tabular-nums">
@@ -427,7 +428,7 @@ function ToastCard({
               {item.title}
             </h3>
             {item.description && (
-              <p className="mt-1 text-[13px] leading-5 text-zinc-500 wrap-anywhere dark:text-zinc-400">
+              <p className="mt-1 text-[13px] leading-5 wrap-anywhere text-zinc-500 dark:text-zinc-400">
                 {item.description}
               </p>
             )}
@@ -630,10 +631,7 @@ export function Toaster({
       )}
     >
       <ol
-        className={cn(
-          "relative mx-auto flex w-full flex-col gap-3",
-          className,
-        )}
+        className={cn("relative mx-auto flex w-full flex-col gap-3", className)}
       >
         {items.map((item) => (
           <li
