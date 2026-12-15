@@ -9,7 +9,7 @@ import {
   Button,
   Field,
   Notice,
-  headingClass,
+  pageTitleClass,
   inputClass,
   mutedClass,
   panelClass,
@@ -72,11 +72,15 @@ export default function MeetingBriefsPanel({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  const [selectedBrief, setSelectedBrief] = useState<MeetingBriefItem | null>(null);
+  const [selectedBrief, setSelectedBrief] = useState<MeetingBriefItem | null>(
+    null,
+  );
 
   const [isCreating, setIsCreating] = useState(false);
   const [eventTitle, setEventTitle] = useState("");
-  const [meetingDate, setMeetingDate] = useState(new Date().toISOString().slice(0, 10));
+  const [meetingDate, setMeetingDate] = useState(
+    new Date().toISOString().slice(0, 10),
+  );
   const [attendeeEmail, setAttendeeEmail] = useState("");
 
   useEffect(() => {
@@ -85,12 +89,12 @@ export default function MeetingBriefsPanel({
       api<{ briefs: MeetingBriefItem[] }>(
         `/workspaces/${workspaceId}/meetings/briefs`,
         (v) => v as { briefs: MeetingBriefItem[] },
-        { signal: controller.signal }
+        { signal: controller.signal },
       ),
       api<{ settings: AiSettingsItem }>(
         `/workspaces/${workspaceId}/ai/settings`,
         (v) => v as { settings: AiSettingsItem },
-        { signal: controller.signal }
+        { signal: controller.signal },
       ),
     ])
       .then(([briefsRes, settingsRes]) => {
@@ -103,7 +107,11 @@ export default function MeetingBriefsPanel({
       })
       .catch((err: unknown) => {
         if (!controller.signal.aborted) {
-          setError(err instanceof Error ? err.message : "Failed to load meeting briefs.");
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Failed to load meeting briefs.",
+          );
           setLoading(false);
         }
       });
@@ -125,15 +133,21 @@ export default function MeetingBriefsPanel({
           isEnabled: enabled,
           provider: settings.provider,
         },
-      }
+      },
     )
       .then((res) => {
         setSettings(res.settings);
-        setNotice(enabled ? "AI assistance opted in." : "AI assistance disabled. Full deterministic operation active.");
+        setNotice(
+          enabled
+            ? "AI assistance opted in."
+            : "AI assistance disabled. Full deterministic operation active.",
+        );
         setBusy(false);
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : "Failed to update AI settings.");
+        setError(
+          err instanceof Error ? err.message : "Failed to update AI settings.",
+        );
         setBusy(false);
       });
   }
@@ -146,7 +160,12 @@ export default function MeetingBriefsPanel({
     setError("");
     const eventId = `event-${Date.now()}`;
     const attendees = attendeeEmail.trim()
-      ? [{ name: attendeeEmail.split("@")[0] ?? "Attendee", email: attendeeEmail.trim() }]
+      ? [
+          {
+            name: attendeeEmail.split("@")[0] ?? "Attendee",
+            email: attendeeEmail.trim(),
+          },
+        ]
       : [];
 
     api<{ brief: MeetingBriefItem }>(
@@ -160,7 +179,7 @@ export default function MeetingBriefsPanel({
           meetingDate,
           attendees,
         },
-      }
+      },
     )
       .then((res) => {
         setBriefs((prev) => [res.brief, ...prev]);
@@ -168,22 +187,29 @@ export default function MeetingBriefsPanel({
         setIsCreating(false);
         setEventTitle("");
         setAttendeeEmail("");
-        setNotice("Meeting brief compiled from source tasks, decisions, and promises.");
+        setNotice(
+          "Meeting brief compiled from source tasks, decisions, and promises.",
+        );
         setBusy(false);
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : "Failed to prepare brief.");
+        setError(
+          err instanceof Error ? err.message : "Failed to prepare brief.",
+        );
         setBusy(false);
       });
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className={headingClass}>Meeting Preparation & Review Briefs</h2>
-          <p className={mutedClass}>
-            Source-grounded agenda preparation, decisions review, and action tracking with deterministic fallbacks.
+          <h1 className={pageTitleClass}>
+            Meeting Preparation & Review Briefs
+          </h1>
+          <p className={`${mutedClass} mt-1.5 text-sm leading-relaxed`}>
+            Source-grounded agenda preparation, decisions review, and action
+            tracking with deterministic fallbacks.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -203,16 +229,23 @@ export default function MeetingBriefsPanel({
       {error && <Notice tone="error">{error}</Notice>}
 
       {settings && (
-        <div className={`${panelClass} flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 border-l-4 ${settings.isEnabled ? "border-l-zinc-900 dark:border-l-zinc-100" : "border-l-zinc-400"}`}>
+        <div
+          className={`${panelClass} flex flex-col justify-between gap-4 border-l-4 p-5 sm:flex-row sm:items-center sm:p-6 ${settings.isEnabled ? "border-l-zinc-900 dark:border-l-zinc-100" : "border-l-zinc-400"}`}
+        >
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-xs">AI Assistance Mode:</span>
-              <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${settings.isEnabled ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100" : "bg-neutral-100 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-300"}`}>
-                {settings.isEnabled ? "Opted In (Assisted)" : "Disabled (Deterministic Only)"}
+              <span className="text-xs font-semibold">AI Assistance Mode:</span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${settings.isEnabled ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100" : "bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-300"}`}
+              >
+                {settings.isEnabled
+                  ? "Opted In (Assisted)"
+                  : "Disabled (Deterministic Only)"}
               </span>
             </div>
-            <p className="text-xs text-neutral-500">
-              Provider: {settings.provider} • Tokens: {settings.usedMonthlyTokens} / {settings.maxMonthlyTokens}
+            <p className="text-xs text-zinc-500">
+              Provider: {settings.provider} • Tokens:{" "}
+              {settings.usedMonthlyTokens} / {settings.maxMonthlyTokens}
             </p>
           </div>
           <Button
@@ -221,24 +254,31 @@ export default function MeetingBriefsPanel({
             onClick={() => handleToggleAi(!settings.isEnabled)}
             disabled={busy}
           >
-            <span>{settings.isEnabled ? "Opt Out / Disable AI" : "Opt In to AI"}</span>
+            <span>
+              {settings.isEnabled ? "Opt Out / Disable AI" : "Opt In to AI"}
+            </span>
           </Button>
         </div>
       )}
 
       {isCreating && (
-        <form onSubmit={handleCreateBrief} className={`${panelClass} space-y-4 p-5 sm:p-6`}>
+        <form
+          onSubmit={handleCreateBrief}
+          className={`${panelClass} space-y-4 p-5 sm:p-6`}
+        >
           <div className="flex items-center justify-between">
-            <h3 className="font-medium text-sm">Prepare New Meeting Brief</h3>
-            <CandyButton variant="ghost" size="unstyled"
+            <h3 className="text-sm font-medium">Prepare New Meeting Brief</h3>
+            <CandyButton
+              variant="ghost"
+              size="unstyled"
               type="button"
               onClick={() => setIsCreating(false)}
-              className="text-neutral-400 hover:text-neutral-600 text-xs"
+              className="text-xs text-zinc-400 hover:text-zinc-600"
             >
               Cancel
             </CandyButton>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Field label="Meeting / Event Title">
               <input
                 type="text"
@@ -270,7 +310,11 @@ export default function MeetingBriefsPanel({
             </Field>
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="ghost" onClick={() => setIsCreating(false)}>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setIsCreating(false)}
+            >
               Cancel
             </Button>
             <Button type="submit" variant="primary" disabled={busy}>
@@ -281,37 +325,48 @@ export default function MeetingBriefsPanel({
       )}
 
       {loading ? (
-        <div className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}>
-          <Orb state="solving" interactive={false} theme="auto" size={64} display={44} />
-          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Loading meeting briefs...</p>
+        <div
+          className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}
+        >
+          <Orb
+            state="solving"
+            interactive={false}
+            theme="auto"
+            size={64}
+            display={44}
+          />
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            Loading meeting briefs...
+          </p>
         </div>
       ) : briefs.length === 0 ? (
-        <div className={`${panelClass} p-8 text-center space-y-2`}>
-          <Icon name="brain" className="size-8 mx-auto text-neutral-400" />
-          <h3 className="font-medium text-sm">No meeting briefs generated</h3>
-          <p className="text-xs text-neutral-500 max-w-sm mx-auto">
-            Meeting briefs correlate open tasks, confirmed decisions, and bilateral promises into a source-grounded agenda.
+        <div className={`${panelClass} space-y-2 p-8 text-center`}>
+          <Icon name="brain" className="mx-auto size-8 text-zinc-400" />
+          <h3 className="text-sm font-medium">No meeting briefs generated</h3>
+          <p className="mx-auto max-w-sm text-xs text-zinc-500">
+            Meeting briefs correlate open tasks, confirmed decisions, and
+            bilateral promises into a source-grounded agenda.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           <div className="space-y-2">
-            <h3 className="text-xs uppercase font-bold tracking-wider text-neutral-500">
+            <h3 className="text-xs font-bold tracking-wider text-zinc-500 uppercase">
               Briefs Ledger ({briefs.length})
             </h3>
-            <div className="space-y-2 max-h-96 overflow-y-auto">
+            <div className="max-h-96 space-y-2 overflow-y-auto">
               {briefs.map((b) => (
                 <div
                   key={b.id}
                   onClick={() => setSelectedBrief(b)}
-                  className={`p-3 rounded-lg border text-xs cursor-pointer transition-colors ${
+                  className={`cursor-pointer rounded-lg border p-3 text-xs transition-colors ${
                     selectedBrief?.id === b.id
-                      ? "border-neutral-900 bg-neutral-100 dark:border-neutral-100 dark:bg-neutral-800"
-                      : "border-neutral-200 bg-white hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800/50"
+                      ? "border-zinc-900 bg-zinc-100 dark:border-zinc-100 dark:bg-zinc-800"
+                      : "border-zinc-200 bg-white hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800/50"
                   }`}
                 >
-                  <div className="font-medium text-sm">{b.title}</div>
-                  <div className="flex items-center justify-between mt-1 text-neutral-500 text-[11px]">
+                  <div className="text-sm font-medium">{b.title}</div>
+                  <div className="mt-1 flex items-center justify-between text-[11px] text-zinc-500">
                     <span>{b.meetingDate}</span>
                     <span className="capitalize">{b.generationMode}</span>
                   </div>
@@ -320,23 +375,26 @@ export default function MeetingBriefsPanel({
             </div>
           </div>
 
-          <div className="md:col-span-2 space-y-4">
+          <div className="space-y-4 md:col-span-2">
             {selectedBrief ? (
               <div className={`${panelClass} space-y-4 p-5 sm:p-6`}>
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="font-semibold text-base">{selectedBrief.title}</h3>
-                    <p className="text-xs text-neutral-500">
-                      Date: {selectedBrief.meetingDate} • Mode: {selectedBrief.generationMode} • v{selectedBrief.version}
+                    <h3 className="text-base font-semibold">
+                      {selectedBrief.title}
+                    </h3>
+                    <p className="text-xs text-zinc-500">
+                      Date: {selectedBrief.meetingDate} • Mode:{" "}
+                      {selectedBrief.generationMode} • v{selectedBrief.version}
                     </p>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <h4 className="text-xs uppercase font-bold tracking-wider text-neutral-500">
+                  <h4 className="text-xs font-bold tracking-wider text-zinc-500 uppercase">
                     Discussion Topics ({selectedBrief.keyTopics.length})
                   </h4>
-                  <ul className="list-disc list-inside text-xs space-y-1 text-neutral-700 dark:text-neutral-300">
+                  <ul className="list-inside list-disc space-y-1 text-xs text-zinc-700 dark:text-zinc-300">
                     {selectedBrief.keyTopics.map((topic, i) => (
                       <li key={i}>{topic}</li>
                     ))}
@@ -344,17 +402,26 @@ export default function MeetingBriefsPanel({
                 </div>
 
                 <div className="space-y-2">
-                  <h4 className="text-xs uppercase font-bold tracking-wider text-neutral-500">
+                  <h4 className="text-xs font-bold tracking-wider text-zinc-500 uppercase">
                     Action Items ({selectedBrief.actionItems.length})
                   </h4>
                   {selectedBrief.actionItems.length === 0 ? (
-                    <div className="text-xs text-neutral-500">No immediate action items.</div>
+                    <div className="text-xs text-zinc-500">
+                      No immediate action items.
+                    </div>
                   ) : (
                     <div className="space-y-1.5">
                       {selectedBrief.actionItems.map((item, i) => (
-                        <div key={i} className="p-2 bg-neutral-50 dark:bg-neutral-950 rounded border border-neutral-200 dark:border-neutral-800 text-xs flex justify-between">
+                        <div
+                          key={i}
+                          className="flex justify-between rounded border border-zinc-200 bg-zinc-50 p-2 text-xs dark:border-zinc-800 dark:bg-zinc-950"
+                        >
                           <span>{item.title}</span>
-                          {item.dueDate && <span className="text-neutral-400 font-mono">{item.dueDate}</span>}
+                          {item.dueDate && (
+                            <span className="font-mono text-zinc-400">
+                              {item.dueDate}
+                            </span>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -362,25 +429,37 @@ export default function MeetingBriefsPanel({
                 </div>
 
                 <div className="space-y-2">
-                  <h4 className="text-xs uppercase font-bold tracking-wider text-neutral-500">
+                  <h4 className="text-xs font-bold tracking-wider text-zinc-500 uppercase">
                     Source Citations ({selectedBrief.citations.length})
                   </h4>
-                  <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                  <div className="max-h-48 space-y-1.5 overflow-y-auto">
                     {selectedBrief.citations.map((c, i) => (
-                      <div key={i} className="p-2 bg-neutral-50 dark:bg-neutral-950 rounded border border-neutral-100 dark:border-neutral-900 text-[11px] space-y-0.5">
-                        <div className="flex justify-between text-neutral-400 text-[10px]">
-                          <span className="uppercase font-semibold">{c.sourceType}</span>
-                          <span>{new Date(c.timestamp).toLocaleTimeString()}</span>
+                      <div
+                        key={i}
+                        className="space-y-0.5 rounded border border-zinc-100 bg-zinc-50 p-2 text-[11px] dark:border-zinc-900 dark:bg-zinc-950"
+                      >
+                        <div className="flex justify-between text-[10px] text-zinc-400">
+                          <span className="font-semibold uppercase">
+                            {c.sourceType}
+                          </span>
+                          <span>
+                            {new Date(c.timestamp).toLocaleTimeString()}
+                          </span>
                         </div>
-                        <div className="text-neutral-700 dark:text-neutral-300 italic">{c.excerpt}</div>
+                        <div className="text-zinc-700 italic dark:text-zinc-300">
+                          {c.excerpt}
+                        </div>
                       </div>
                     ))}
                   </div>
                 </div>
               </div>
             ) : (
-              <div className={`${panelClass} p-8 text-center text-xs text-neutral-500`}>
-                Select a meeting brief from the ledger to inspect topics, citations, and action items.
+              <div
+                className={`${panelClass} p-8 text-center text-xs text-zinc-500`}
+              >
+                Select a meeting brief from the ledger to inspect topics,
+                citations, and action items.
               </div>
             )}
           </div>

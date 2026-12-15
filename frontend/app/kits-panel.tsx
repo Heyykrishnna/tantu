@@ -7,12 +7,15 @@ import type { FormEvent } from "react";
 import { api } from "../lib/api";
 import { Icon } from "../components/icon";
 import { Orb } from "@/components/ui/orb";
-import { WorkflowCard, type WorkflowSection } from "@/components/ui/workflow-card";
+import {
+  WorkflowCard,
+  type WorkflowSection,
+} from "@/components/ui/workflow-card";
 import {
   Button,
   Field,
   Notice,
-  headingClass,
+  pageTitleClass,
   inputClass,
   mutedClass,
   panelClass,
@@ -25,7 +28,10 @@ export interface KitItem {
   description: string;
   version: string;
   manifest: {
-    schemas?: Array<{ name: string; properties: Array<{ name: string; type: string }> }>;
+    schemas?: Array<{
+      name: string;
+      properties: Array<{ name: string; type: string }>;
+    }>;
     templates?: Array<{ title: string; kind: string }>;
     views?: Array<{ name: string; target: string }>;
     rules?: Array<{ name: string; trigger: string; action: string }>;
@@ -67,7 +73,9 @@ export default function KitsPanel({
   const [notice, setNotice] = useState("");
 
   const [previewKit, setPreviewKit] = useState<PreviewData | null>(null);
-  const [choices, setChoices] = useState<Record<string, "preserve_local" | "replace">>({});
+  const [choices, setChoices] = useState<
+    Record<string, "preserve_local" | "replace">
+  >({});
 
   const [isCreating, setIsCreating] = useState(false);
   const [kitName, setKitName] = useState("");
@@ -85,7 +93,7 @@ export default function KitsPanel({
     api<{ kits: KitItem[] }>(
       `/workspaces/${workspaceId}/kits`,
       (v) => v as { kits: KitItem[] },
-      { signal: controller.signal }
+      { signal: controller.signal },
     )
       .then((res) => {
         setKits(res.kits ?? []);
@@ -105,7 +113,7 @@ export default function KitsPanel({
     setBusy(true);
     api<{ kits: KitItem[] }>(
       `/workspaces/${workspaceId}/kits`,
-      (v) => v as { kits: KitItem[] }
+      (v) => v as { kits: KitItem[] },
     )
       .then((res) => {
         setKits(res.kits ?? []);
@@ -155,7 +163,7 @@ export default function KitsPanel({
           version: kitVersion.trim(),
           manifest,
         },
-      }
+      },
     )
       .then((res) => {
         setKits((prev) => [res.kit, ...prev]);
@@ -177,7 +185,7 @@ export default function KitsPanel({
     setError("");
     api<{ preview: PreviewData }>(
       `/workspaces/${workspaceId}/kits/${kitId}/preview`,
-      (v) => v as { preview: PreviewData }
+      (v) => v as { preview: PreviewData },
     )
       .then((res) => {
         setPreviewKit(res.preview);
@@ -205,10 +213,12 @@ export default function KitsPanel({
         method: "POST",
         csrf,
         body: { choices },
-      }
+      },
     )
       .then((res) => {
-        setNotice(`Kit installed successfully (${res.appliedCount} schemas/items applied).`);
+        setNotice(
+          `Kit installed successfully (${res.appliedCount} schemas/items applied).`,
+        );
         setPreviewKit(null);
         loadKits();
       })
@@ -225,36 +235,55 @@ export default function KitsPanel({
     setFormulaError(null);
     setFormulaResult(null);
 
-    api<{ evaluation: { result: unknown; error: string | null; evaluatedType: string } }>(
+    api<{
+      evaluation: {
+        result: unknown;
+        error: string | null;
+        evaluatedType: string;
+      };
+    }>(
       `/workspaces/${workspaceId}/formulas/evaluate`,
-      (v) => v as { evaluation: { result: unknown; error: string | null; evaluatedType: string } },
+      (v) =>
+        v as {
+          evaluation: {
+            result: unknown;
+            error: string | null;
+            evaluatedType: string;
+          };
+        },
       {
         method: "POST",
         csrf,
         body: { expression: formulaExpr.trim() },
-      }
+      },
     )
       .then((res) => {
         if (res.evaluation.error) {
           setFormulaError(res.evaluation.error);
         } else {
-          setFormulaResult(String(res.evaluation.result) + ` (${res.evaluation.evaluatedType})`);
+          setFormulaResult(
+            String(res.evaluation.result) +
+              ` (${res.evaluation.evaluatedType})`,
+          );
         }
         setEvaluatingFormula(false);
       })
       .catch((err: unknown) => {
-        setFormulaError(err instanceof Error ? err.message : "Evaluation failed.");
+        setFormulaError(
+          err instanceof Error ? err.message : "Evaluation failed.",
+        );
         setEvaluatingFormula(false);
       });
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className={headingClass}>Workspace Kits & Rich Knowledge</h2>
-          <p className={mutedClass}>
-            Reusable, versioned templates, schemas, formula calculations, and conflict-safe installations.
+          <h1 className={pageTitleClass}>Workspace Kits & Rich Knowledge</h1>
+          <p className={`${mutedClass} mt-1.5 text-sm leading-relaxed`}>
+            Reusable, versioned templates, schemas, formula calculations, and
+            conflict-safe installations.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -275,11 +304,14 @@ export default function KitsPanel({
 
       <div className={`${panelClass} space-y-4 p-5 sm:p-6`}>
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-neutral-500">
+          <span className="text-xs font-bold tracking-wider text-zinc-500 uppercase">
             Rich Formula Sandbox
           </span>
         </div>
-        <form onSubmit={evaluateFormula} className="flex flex-col sm:flex-row gap-3 items-end">
+        <form
+          onSubmit={evaluateFormula}
+          className="flex flex-col items-end gap-3 sm:flex-row"
+        >
           <div className="flex-1">
             <Field label="Formula Expression (ROUND, CONCAT, IF, DAYS_BETWEEN, arithmetic)">
               <input
@@ -292,35 +324,45 @@ export default function KitsPanel({
               />
             </Field>
           </div>
-          <Button type="submit" variant="secondary" disabled={evaluatingFormula}>
+          <Button
+            type="submit"
+            variant="secondary"
+            disabled={evaluatingFormula}
+          >
             <span>{evaluatingFormula ? "Evaluating..." : "Evaluate"}</span>
           </Button>
         </form>
         {formulaResult && (
-          <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-800 dark:text-emerald-200">
+          <div className="rounded border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
             <span className="font-semibold">Result:</span> {formulaResult}
           </div>
         )}
         {formulaError && (
-          <div className="p-3 bg-rose-50 dark:bg-rose-950/40 rounded border border-rose-200 dark:border-rose-900 text-xs text-rose-800 dark:text-rose-200">
-            <span className="font-semibold">Evaluation Error:</span> {formulaError}
+          <div className="rounded border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">
+            <span className="font-semibold">Evaluation Error:</span>{" "}
+            {formulaError}
           </div>
         )}
       </div>
 
       {isCreating && (
-        <form onSubmit={handleCreateKit} className={`${panelClass} space-y-4 p-5 sm:p-6`}>
+        <form
+          onSubmit={handleCreateKit}
+          className={`${panelClass} space-y-4 p-5 sm:p-6`}
+        >
           <div className="flex items-center justify-between">
-            <h3 className="font-medium text-sm">Create New Workspace Kit</h3>
-            <CandyButton variant="ghost" size="unstyled"
+            <h3 className="text-sm font-medium">Create New Workspace Kit</h3>
+            <CandyButton
+              variant="ghost"
+              size="unstyled"
               type="button"
               onClick={() => setIsCreating(false)}
-              className="text-neutral-400 hover:text-neutral-600 text-xs"
+              className="text-xs text-zinc-400 hover:text-zinc-600"
             >
               Cancel
             </CandyButton>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Kit Name">
               <input
                 type="text"
@@ -362,7 +404,11 @@ export default function KitsPanel({
             />
           </Field>
           <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="ghost" onClick={() => setIsCreating(false)}>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setIsCreating(false)}
+            >
               Cancel
             </Button>
             <Button type="submit" variant="primary" disabled={busy}>
@@ -373,40 +419,59 @@ export default function KitsPanel({
       )}
 
       {previewKit && (
-        <Modal open onClose={() => setPreviewKit(null)} title={`Install Kit: ${previewKit.kitName}`} busy={busy}>
+        <Modal
+          open
+          onClose={() => setPreviewKit(null)}
+          title={`Install Kit: ${previewKit.kitName}`}
+          busy={busy}
+        >
           <div className="space-y-4">
-            
-            <p className="text-xs text-neutral-600 dark:text-neutral-400">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">
               {previewKit.summary}
             </p>
 
             {previewKit.conflicts.length > 0 && (
-              <div className="space-y-3 max-h-60 overflow-y-auto">
+              <div className="max-h-60 space-y-3 overflow-y-auto">
                 <h4 className="text-xs font-semibold text-amber-800 dark:text-amber-300">
                   Detected Conflicts & Resolution:
                 </h4>
                 {previewKit.conflicts.map((c) => (
-                  <div key={c.identifier} className="p-3 bg-amber-50 dark:bg-amber-950/40 rounded border border-amber-200 dark:border-amber-900 text-xs space-y-2">
-                    <div className="font-medium">{c.identifier} ({c.type})</div>
-                    <div className="text-neutral-600 dark:text-neutral-400 text-[11px]">
+                  <div
+                    key={c.identifier}
+                    className="space-y-2 rounded border border-amber-200 bg-amber-50 p-3 text-xs dark:border-amber-900 dark:bg-amber-950/40"
+                  >
+                    <div className="font-medium">
+                      {c.identifier} ({c.type})
+                    </div>
+                    <div className="text-[11px] text-zinc-600 dark:text-zinc-400">
                       {c.existingValue} vs {c.incomingValue}
                     </div>
                     <div className="flex items-center gap-3 pt-1">
-                      <label className="flex items-center gap-1.5 cursor-pointer">
+                      <label className="flex cursor-pointer items-center gap-1.5">
                         <input
                           type="radio"
                           name={`choice_${c.identifier}`}
                           checked={choices[c.identifier] === "preserve_local"}
-                          onChange={() => setChoices({ ...choices, [c.identifier]: "preserve_local" })}
+                          onChange={() =>
+                            setChoices({
+                              ...choices,
+                              [c.identifier]: "preserve_local",
+                            })
+                          }
                         />
                         <span>Preserve Local</span>
                       </label>
-                      <label className="flex items-center gap-1.5 cursor-pointer">
+                      <label className="flex cursor-pointer items-center gap-1.5">
                         <input
                           type="radio"
                           name={`choice_${c.identifier}`}
                           checked={choices[c.identifier] === "replace"}
-                          onChange={() => setChoices({ ...choices, [c.identifier]: "replace" })}
+                          onChange={() =>
+                            setChoices({
+                              ...choices,
+                              [c.identifier]: "replace",
+                            })
+                          }
                         />
                         <span>Replace with Kit</span>
                       </label>
@@ -417,10 +482,19 @@ export default function KitsPanel({
             )}
 
             <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="ghost" onClick={() => setPreviewKit(null)}>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setPreviewKit(null)}
+              >
                 Cancel
               </Button>
-              <Button type="button" variant="primary" onClick={handleInstallKit} disabled={busy}>
+              <Button
+                type="button"
+                variant="primary"
+                onClick={handleInstallKit}
+                disabled={busy}
+              >
                 {busy ? "Installing..." : "Confirm & Install"}
               </Button>
             </div>
@@ -429,20 +503,33 @@ export default function KitsPanel({
       )}
 
       {loading ? (
-        <div className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}>
-          <Orb state="solving" interactive={false} theme="auto" size={64} display={48} />
-          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Loading workspace kits...</p>
+        <div
+          className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}
+        >
+          <Orb
+            state="solving"
+            interactive={false}
+            theme="auto"
+            size={64}
+            display={48}
+          />
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            Loading workspace kits...
+          </p>
         </div>
       ) : kits.length === 0 ? (
-        <div className={`${panelClass} p-8 text-center space-y-2`}>
-          <Icon name="kit" className="size-8 mx-auto text-zinc-400" />
-          <h3 className="font-medium text-sm text-zinc-900 dark:text-zinc-100">No workspace kits available</h3>
-          <p className="text-xs text-zinc-500 max-w-sm mx-auto">
-            Workspace Kits bundle collection schemas, templates, views, and automation rules into reusable packages.
+        <div className={`${panelClass} space-y-2 p-8 text-center`}>
+          <Icon name="kit" className="mx-auto size-8 text-zinc-400" />
+          <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+            No workspace kits available
+          </h3>
+          <p className="mx-auto max-w-sm text-xs text-zinc-500">
+            Workspace Kits bundle collection schemas, templates, views, and
+            automation rules into reusable packages.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {kits.map((k) => {
             const sections: WorkflowSection[] = [
               {
@@ -468,17 +555,19 @@ export default function KitsPanel({
             return (
               <div
                 key={k.id}
-                className={`${panelClass} flex flex-col justify-between p-5 space-y-4`}
+                className={`${panelClass} flex flex-col justify-between space-y-4 p-5`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">{k.name}</span>
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
+                    <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                      {k.name}
+                    </span>
+                    <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
                       v{k.version}
                     </span>
                   </div>
                   {k.isInstalled && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                       Installed
                     </span>
                   )}
@@ -487,14 +576,17 @@ export default function KitsPanel({
                 <div className="flex justify-center overflow-hidden py-1">
                   <WorkflowCard
                     title={k.name}
-                    description={k.description || "Pre-packaged workspace workflows and schema specifications."}
+                    description={
+                      k.description ||
+                      "Pre-packaged workspace workflows and schema specifications."
+                    }
                     status={k.isInstalled ? "done" : "todo"}
                     sections={sections}
                     width={380}
                   />
                 </div>
 
-                <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+                <div className="flex items-center justify-between border-t border-zinc-200 pt-3 dark:border-zinc-800">
                   <div className="flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
                     <span>{k.manifest.schemas?.length ?? 0} schemas</span>
                     <span>•</span>
@@ -517,4 +609,3 @@ export default function KitsPanel({
     </div>
   );
 }
-

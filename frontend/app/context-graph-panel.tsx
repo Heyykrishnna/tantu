@@ -10,7 +10,7 @@ import {
   Button,
   Field,
   Notice,
-  headingClass,
+  pageTitleClass,
   inputClass,
   mutedClass,
   panelClass,
@@ -170,10 +170,10 @@ export default function ContextGraphPanel({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className={headingClass}>Context Graph</h2>
-          <p className={mutedClass}>
+          <h1 className={pageTitleClass}>Context Graph</h1>
+          <p className={`${mutedClass} mt-1.5 text-sm leading-relaxed`}>
             Explicit multi-entity relationships across projects, tasks, pages,
             decisions, and promises.
           </p>
@@ -197,14 +197,16 @@ export default function ContextGraphPanel({
       <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
         {["all", "project", "task", "page", "event", "promise", "decision"].map(
           (et) => (
-            <CandyButton variant="ghost" size="unstyled"
+            <CandyButton
+              variant="ghost"
+              size="unstyled"
               key={et}
               type="button"
               onClick={() => setTypeFilter(et)}
-              className={`px-3 py-1.5 rounded-full border transition-colors ${
+              className={`rounded-full border px-3 py-1.5 transition-colors ${
                 typeFilter === et
-                  ? "bg-neutral-900 text-white border-neutral-900 dark:bg-neutral-100 dark:text-neutral-900"
-                  : "border-neutral-200 hover:bg-neutral-100 dark:border-neutral-800 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400"
+                  ? "border-zinc-900 bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                  : "border-zinc-200 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800"
               }`}
             >
               {et.charAt(0).toUpperCase() + et.slice(1)}
@@ -214,18 +216,23 @@ export default function ContextGraphPanel({
       </div>
 
       {isLinking && (
-        <form onSubmit={handleCreateLink} className={`${panelClass} space-y-4 p-5 sm:p-6`}>
+        <form
+          onSubmit={handleCreateLink}
+          className={`${panelClass} space-y-4 p-5 sm:p-6`}
+        >
           <div className="flex items-center justify-between">
-            <h3 className="font-medium text-sm">Create Context Relationship</h3>
-            <CandyButton variant="ghost" size="unstyled"
+            <h3 className="text-sm font-medium">Create Context Relationship</h3>
+            <CandyButton
+              variant="ghost"
+              size="unstyled"
               type="button"
               onClick={() => setIsLinking(false)}
-              className="text-neutral-400 hover:text-neutral-600 text-xs"
+              className="text-xs text-zinc-400 hover:text-zinc-600"
             >
               Cancel
             </CandyButton>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Field label="Source Entity">
               <Select
                 value={sourceId}
@@ -288,79 +295,89 @@ export default function ContextGraphPanel({
       )}
 
       {loading ? (
-        <div className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}>
-          <Orb state="solving" interactive={false} theme="auto" size={64} display={44} />
-          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Loading context graph...</p>
+        <div
+          className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}
+        >
+          <Orb
+            state="solving"
+            interactive={false}
+            theme="auto"
+            size={64}
+            display={44}
+          />
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            Loading context graph...
+          </p>
         </div>
       ) : filteredNodes.length === 0 ? (
-        <div className={`${panelClass} p-8 text-center space-y-2`}>
-          <Icon name="network" className="size-8 mx-auto text-neutral-400" />
-          <h3 className="font-medium text-sm">No context nodes found</h3>
-          <p className="text-xs text-neutral-500 max-w-sm mx-auto">
+        <div className={`${panelClass} space-y-2 p-8 text-center`}>
+          <Icon name="network" className="mx-auto size-8 text-zinc-400" />
+          <h3 className="text-sm font-medium">No context nodes found</h3>
+          <p className="mx-auto max-w-sm text-xs text-zinc-500">
             Context nodes are automatically indexed when projects, tasks, pages,
             decisions, and promises are recorded.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div className="space-y-3">
-            <h3 className="text-xs uppercase font-bold tracking-wider text-neutral-500">
+            <h3 className="text-xs font-bold tracking-wider text-zinc-500 uppercase">
               Indexed Nodes ({filteredNodes.length})
             </h3>
-            <div className="space-y-2 max-h-96 overflow-y-auto">
+            <div className="max-h-96 space-y-2 overflow-y-auto">
               {filteredNodes.map((node) => (
                 <div
                   key={node.id}
                   onClick={() => setSelectedNode(node)}
-                  className={`p-3 rounded-lg border text-xs cursor-pointer transition-colors ${
+                  className={`cursor-pointer rounded-lg border p-3 text-xs transition-colors ${
                     selectedNode?.id === node.id
-                      ? "border-neutral-900 bg-neutral-100 dark:border-neutral-100 dark:bg-neutral-800"
-                      : "border-neutral-200 bg-white hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800/50"
+                      ? "border-zinc-900 bg-zinc-100 dark:border-zinc-100 dark:bg-zinc-800"
+                      : "border-zinc-200 bg-white hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800/50"
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="uppercase text-[9px] font-bold px-1.5 py-0.5 rounded bg-neutral-200 dark:bg-neutral-700">
+                    <span className="rounded bg-zinc-200 px-1.5 py-0.5 text-[9px] font-bold uppercase dark:bg-zinc-700">
                       {node.entityType}
                     </span>
-                    <span className="text-[10px] text-neutral-400">
+                    <span className="text-[10px] text-zinc-400">
                       {node.confirmed ? "Confirmed" : "Inferred"}
                     </span>
                   </div>
-                  <div className="font-medium text-sm mt-1">{node.title}</div>
+                  <div className="mt-1 text-sm font-medium">{node.title}</div>
                 </div>
               ))}
             </div>
           </div>
 
           <div className="space-y-3">
-            <h3 className="text-xs uppercase font-bold tracking-wider text-neutral-500">
+            <h3 className="text-xs font-bold tracking-wider text-zinc-500 uppercase">
               Connected Relationships ({edges.length})
             </h3>
             {edges.length === 0 ? (
               <div
-                className={`${panelClass} p-6 text-center text-xs text-neutral-500`}
+                className={`${panelClass} p-6 text-center text-xs text-zinc-500`}
               >
                 No explicit relationships established yet. Click &quot;Link
                 Entities&quot; above to connect records.
               </div>
             ) : (
-              <div className="space-y-2 max-h-96 overflow-y-auto">
+              <div className="max-h-96 space-y-2 overflow-y-auto">
                 {edges.map((edge) => {
                   const s = nodeMap.get(edge.sourceNodeId);
                   const t = nodeMap.get(edge.targetNodeId);
                   return (
                     <div
                       key={edge.id}
-                      className="p-3 rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 text-xs space-y-1"
+                      className="space-y-1 rounded-lg border border-zinc-200 bg-white p-3 text-xs dark:border-zinc-800 dark:bg-zinc-900"
                     >
-                      <div className="flex items-center gap-1.5 text-neutral-600 dark:text-neutral-400">
-                        <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                      <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
+                        <span className="font-medium text-zinc-900 dark:text-zinc-100">
                           {s ? s.title : "Unknown"}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] bg-neutral-100 dark:bg-neutral-800 font-mono">
+                        <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] dark:bg-zinc-800">
                           --[{edge.relationshipType}]--&gt;
                         </span>
-                        <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                        <span className="font-medium text-zinc-900 dark:text-zinc-100">
                           {t ? t.title : "Unknown"}
                         </span>
                       </div>

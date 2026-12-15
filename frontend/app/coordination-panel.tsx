@@ -1,4 +1,6 @@
 "use client";
+import { Disclosure } from "@/components/ui/disclosure";
+import { Flag, Users } from "@/components/snap-icons";
 import { Select } from "@/components/ui/select";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -104,23 +106,22 @@ export default function ProjectCoordination({
     }
   }
   return (
-    <details className="border-t border-[#dedfeb] pt-4 dark:border-[#303032]">
-      <summary className="cursor-pointer text-[12px] font-medium">
-        Milestones and project members
-      </summary>
+    <Disclosure icon={Users} label="Milestones and project members">
       <div className="mt-4 grid gap-3">
         <Notice>{message}</Notice>
         {data?.milestones.map((value) => (
-          <details
+          <Disclosure
             key={string(value.id)}
-            className="rounded-lg border border-[#dedfeb] p-3 dark:border-[#303032]"
+            icon={Flag}
+            label={
+              <>
+                {string(value.title)} · {integer(value.done)}/
+                {integer(value.total)} done ·{" "}
+                {String(value.deadline ?? "No deadline")} ·{" "}
+                {Number(value.missing_estimates ?? 0)} missing estimates
+              </>
+            }
           >
-            <summary className="cursor-pointer text-[11px]">
-              {string(value.title)} · {integer(value.done)}/
-              {integer(value.total)} done ·{" "}
-              {String(value.deadline ?? "No deadline")} ·{" "}
-              {Number(value.missing_estimates ?? 0)} missing estimates
-            </summary>
             <form
               key={integer(value.version)}
               onSubmit={(event) => void submit(event, "milestones")}
@@ -155,7 +156,7 @@ export default function ProjectCoordination({
                 Save milestone changes
               </Button>
             </form>
-          </details>
+          </Disclosure>
         ))}
         <p className={`text-[10px] ${mutedClass}`}>{data?.coverage}</p>
         {data?.references.map((value) => (
@@ -256,7 +257,7 @@ export default function ProjectCoordination({
           </form>
         )}
       </div>
-    </details>
+    </Disclosure>
   );
 }
 export function TaskCoordination({
@@ -364,21 +365,19 @@ export function TaskCoordination({
           ))}
         </div>
       )}
-      <details className="border-t border-[#dedfeb] pt-4 dark:border-[#303032]">
-        <summary
-          className="cursor-pointer text-[12px] font-medium"
-          onClick={() => {
-            api(`/workspaces/${workspaceId}/tasks?limit=50`, page)
-              .then((value) => setTasks(value.items))
-              .catch((error: unknown) =>
-                setMessage(
-                  error instanceof Error ? error.message : "Tasks unavailable.",
-                ),
-              );
-          }}
-        >
-          Assignment and subtasks
-        </summary>
+      <Disclosure
+        icon={Users}
+        label="Assignment and subtasks"
+        onExpand={() => {
+          api(`/workspaces/${workspaceId}/tasks?limit=50`, page)
+            .then((value) => setTasks(value.items))
+            .catch((error: unknown) =>
+              setMessage(
+                error instanceof Error ? error.message : "Tasks unavailable.",
+              ),
+            );
+        }}
+      >
         <div className="mt-4 grid gap-3">
           {data && (
             <>
@@ -448,7 +447,7 @@ export function TaskCoordination({
             </>
           )}
         </div>
-      </details>
+      </Disclosure>
     </div>
   );
 }

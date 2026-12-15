@@ -12,7 +12,7 @@ import {
   Button,
   Field,
   Notice,
-  headingClass,
+  pageTitleClass,
   inputClass,
   mutedClass,
   panelClass,
@@ -64,7 +64,9 @@ export default function PlanningPanel({
   workspaceId: string;
   csrf: string;
 }) {
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().slice(0, 10));
+  const [selectedDate, setSelectedDate] = useState(
+    new Date().toISOString().slice(0, 10),
+  );
   const [targetHours, setTargetHours] = useState(8);
   const [plan, setPlan] = useState<DailyPlanItem | null>(null);
   const [weather, setWeather] = useState<WorkloadWeatherItem | null>(null);
@@ -81,12 +83,12 @@ export default function PlanningPanel({
       api<{ plan: DailyPlanItem | null }>(
         `/workspaces/${workspaceId}/planning/daily-plan?date=${selectedDate}`,
         (v) => v as { plan: DailyPlanItem | null },
-        { signal: controller.signal }
+        { signal: controller.signal },
       ),
       api<{ weather: WorkloadWeatherItem }>(
         `/workspaces/${workspaceId}/planning/workload-weather?horizon=${weatherHorizon}`,
         (v) => v as { weather: WorkloadWeatherItem },
-        { signal: controller.signal }
+        { signal: controller.signal },
       ),
     ])
       .then(([planRes, weatherRes]) => {
@@ -96,7 +98,11 @@ export default function PlanningPanel({
       })
       .catch((err: unknown) => {
         if (!controller.signal.aborted) {
-          setError(err instanceof Error ? err.message : "Failed to load planning data.");
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Failed to load planning data.",
+          );
           setLoading(false);
         }
       });
@@ -118,15 +124,19 @@ export default function PlanningPanel({
           date: selectedDate,
           targetHours: Number(targetHours),
         },
-      }
+      },
     )
       .then((res) => {
         setPlan(res.plan);
-        setNotice("Deterministic daily plan generated based on eligible task priorities.");
+        setNotice(
+          "Deterministic daily plan generated based on eligible task priorities.",
+        );
         setBusy(false);
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : "Failed to generate plan.");
+        setError(
+          err instanceof Error ? err.message : "Failed to generate plan.",
+        );
         setBusy(false);
       });
   }
@@ -145,7 +155,7 @@ export default function PlanningPanel({
           planId: plan.id,
           version: plan.version,
         },
-      }
+      },
     )
       .then((res) => {
         setPlan(res.plan);
@@ -163,11 +173,12 @@ export default function PlanningPanel({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className={headingClass}>Plan My Day & Workload Weather</h2>
-          <p className={mutedClass}>
-            Explainable deterministic scheduling, capacity calibration, and workload forecasting.
+          <h1 className={pageTitleClass}>Plan My Day & Workload Weather</h1>
+          <p className={`${mutedClass} mt-1.5 text-sm leading-relaxed`}>
+            Explainable deterministic scheduling, capacity calibration, and
+            workload forecasting.
           </p>
         </div>
       </div>
@@ -185,13 +196,13 @@ export default function PlanningPanel({
                 : "border-l-rose-500"
           }`}
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              <span className="text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
                 Workload Weather:
               </span>
               <span
-                className={`text-xs font-bold px-2 py-0.5 rounded-full uppercase ${
+                className={`rounded-full px-2 py-0.5 text-xs font-bold uppercase ${
                   weather.weather === "clear"
                     ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                     : weather.weather === "tight"
@@ -204,16 +215,22 @@ export default function PlanningPanel({
             </div>
             <div className="inline-flex items-center gap-1 rounded-xl border border-zinc-200/80 bg-zinc-100/90 p-1 dark:border-zinc-800 dark:bg-zinc-900">
               {(["day", "week"] as const).map((h) => (
-                <CandyButton variant="ghost" size="unstyled"
+                <CandyButton
+                  variant="ghost"
+                  size="unstyled"
                   key={h}
                   type="button"
                   onClick={() => setWeatherHorizon(h)}
-                  className="relative rounded-lg px-3 py-1 text-xs font-medium capitalize outline-none transition-colors"
+                  className="relative rounded-lg px-3 py-1 text-xs font-medium capitalize transition-colors outline-none"
                 >
                   {weatherHorizon === h && (
                     <motion.div
                       layoutId="weather-horizon-pill"
-                      transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 450,
+                        damping: 32,
+                      }}
                       className="absolute inset-0 rounded-lg border border-zinc-200/90 bg-white shadow-xs dark:border-zinc-700 dark:bg-zinc-800"
                     />
                   )}
@@ -238,11 +255,12 @@ export default function PlanningPanel({
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs font-medium">
               <span>
-                Estimated Effort: {weather.estimatedEffortHours}h / Capacity: {weather.totalCapacityHours}h
+                Estimated Effort: {weather.estimatedEffortHours}h / Capacity:{" "}
+                {weather.totalCapacityHours}h
               </span>
               <span>{(weather.ratio * 100).toFixed(0)}%</span>
             </div>
-            <div className="h-2 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
               <div
                 className={`h-full rounded-full transition-all duration-300 ${
                   weather.weather === "clear"
@@ -257,14 +275,18 @@ export default function PlanningPanel({
           </div>
 
           {weather.missingEstimateCount > 0 && (
-            <div className="text-[11px] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 p-2.5 rounded-lg border border-amber-200 dark:border-amber-900">
-              Note: {weather.missingEstimateCount} eligible task(s) lack duration estimates. A 30m default allocation is assumed.
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-400">
+              Note: {weather.missingEstimateCount} eligible task(s) lack
+              duration estimates. A 30m default allocation is assumed.
             </div>
           )}
         </div>
       )}
 
-      <form onSubmit={handleGeneratePlan} className={`${panelClass} space-y-4 p-5 sm:p-6`}>
+      <form
+        onSubmit={handleGeneratePlan}
+        className={`${panelClass} space-y-4 p-5 sm:p-6`}
+      >
         <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
           Deterministic Daily Plan Generator
         </h3>
@@ -291,7 +313,12 @@ export default function PlanningPanel({
             />
           </Field>
           <div className="flex h-10 items-end">
-            <Button type="submit" variant="primary" disabled={busy} className="h-10 w-full justify-center">
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={busy}
+              className="h-10 w-full justify-center"
+            >
               <Icon name="plan" className="size-4" />
               <span>{busy ? "Calculating..." : "Generate Plan"}</span>
             </Button>
@@ -300,18 +327,29 @@ export default function PlanningPanel({
       </form>
 
       {loading ? (
-        <div className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}>
-          <Orb state="solving" interactive={false} theme="auto" size={64} display={48} />
+        <div
+          className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}
+        >
+          <Orb
+            state="solving"
+            interactive={false}
+            theme="auto"
+            size={64}
+            display={48}
+          />
           <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
             Evaluating deterministic plan constraints...
           </p>
         </div>
       ) : !plan ? (
-        <div className={`${panelClass} p-8 text-center space-y-2`}>
-          <Icon name="plan" className="size-8 mx-auto text-zinc-400" />
-          <h3 className="font-medium text-sm text-zinc-900 dark:text-zinc-100">No plan generated for {selectedDate}</h3>
-          <p className="text-xs text-zinc-500 max-w-sm mx-auto">
-            Click &quot;Generate Plan&quot; to evaluate open tasks, dependency locks, and working hours deterministically.
+        <div className={`${panelClass} space-y-2 p-8 text-center`}>
+          <Icon name="plan" className="mx-auto size-8 text-zinc-400" />
+          <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+            No plan generated for {selectedDate}
+          </h3>
+          <p className="mx-auto max-w-sm text-xs text-zinc-500">
+            Click &quot;Generate Plan&quot; to evaluate open tasks, dependency
+            locks, and working hours deterministically.
           </p>
         </div>
       ) : (
@@ -319,7 +357,7 @@ export default function PlanningPanel({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span
-                className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full ${
+                className={`rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase ${
                   plan.status === "applied"
                     ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                     : "bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200"
@@ -328,22 +366,30 @@ export default function PlanningPanel({
                 {plan.status}
               </span>
               <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                Allocated: {plan.allocatedHours}h / Target: {plan.targetHours}h (v{plan.version})
+                Allocated: {plan.allocatedHours}h / Target: {plan.targetHours}h
+                (v{plan.version})
               </span>
             </div>
             {plan.status !== "applied" && placedBlocks.length > 0 && (
-              <Button type="button" variant="primary" onClick={handleApplyPlan} disabled={busy}>
+              <Button
+                type="button"
+                variant="primary"
+                onClick={handleApplyPlan}
+                disabled={busy}
+              >
                 <span>Commit to Calendar</span>
               </Button>
             )}
           </div>
 
           <div className="space-y-3">
-            <h4 className="text-xs uppercase font-bold tracking-wider text-zinc-500 dark:text-zinc-400">
+            <h4 className="text-xs font-bold tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
               Scheduled Blocks ({placedBlocks.length})
             </h4>
             {placedBlocks.length === 0 ? (
-              <div className={`${panelClass} p-5 text-xs text-zinc-500 dark:text-zinc-400`}>
+              <div
+                className={`${panelClass} p-5 text-xs text-zinc-500 dark:text-zinc-400`}
+              >
                 No tasks placed within available capacity.
               </div>
             ) : (
@@ -361,18 +407,32 @@ export default function PlanningPanel({
                   {placedBlocks.map((block) => (
                     <div
                       key={block.id}
-                      className="p-3 bg-white dark:bg-[#141416] rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs space-y-1 shadow-xs"
+                      className="space-y-1 rounded-xl border border-zinc-200 bg-white p-3 text-xs shadow-xs dark:border-zinc-800 dark:bg-[#141416]"
                     >
                       <div className="flex items-center justify-between font-medium">
-                        <span className="text-xs text-zinc-900 dark:text-zinc-100">{block.title}</span>
-                        <span className="text-zinc-500 font-mono text-[11px]">
-                          {block.startTime ? new Date(block.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}
+                        <span className="text-xs text-zinc-900 dark:text-zinc-100">
+                          {block.title}
+                        </span>
+                        <span className="font-mono text-[11px] text-zinc-500">
+                          {block.startTime
+                            ? new Date(block.startTime).toLocaleTimeString([], {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })
+                            : ""}
                           {" - "}
-                          {block.endTime ? new Date(block.endTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}
-                          {" "}({block.durationMinutes}m)
+                          {block.endTime
+                            ? new Date(block.endTime).toLocaleTimeString([], {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })
+                            : ""}{" "}
+                          ({block.durationMinutes}m)
                         </span>
                       </div>
-                      <div className="text-zinc-500 dark:text-zinc-400 text-[11px]">{block.placementReason}</div>
+                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                        {block.placementReason}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -382,20 +442,20 @@ export default function PlanningPanel({
 
           {unplacedBlocks.length > 0 && (
             <div className="space-y-3">
-              <h4 className="text-xs uppercase font-bold tracking-wider text-amber-700 dark:text-amber-400">
+              <h4 className="text-xs font-bold tracking-wider text-amber-700 uppercase dark:text-amber-400">
                 Unplaced Tasks ({unplacedBlocks.length})
               </h4>
               <div className="grid gap-2">
                 {unplacedBlocks.map((block) => (
                   <div
                     key={block.id}
-                    className="p-3.5 bg-amber-50/50 dark:bg-amber-950/20 rounded-xl border border-amber-200/60 dark:border-amber-900/40 text-xs space-y-1"
+                    className="space-y-1 rounded-xl border border-amber-200/60 bg-amber-50/50 p-3.5 text-xs dark:border-amber-900/40 dark:bg-amber-950/20"
                   >
                     <div className="flex items-center justify-between font-medium text-amber-900 dark:text-amber-200">
                       <span>{block.title}</span>
                       <span>({block.durationMinutes}m)</span>
                     </div>
-                    <div className="text-amber-700 dark:text-amber-400 text-[11px]">
+                    <div className="text-[11px] text-amber-700 dark:text-amber-400">
                       Reason: {block.unplacedReason}
                     </div>
                   </div>
@@ -408,4 +468,3 @@ export default function PlanningPanel({
     </div>
   );
 }
-

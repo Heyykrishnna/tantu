@@ -7,6 +7,7 @@ import { Icon } from "../components/icon";
 import {
   Badge,
   Button,
+  pageTitleClass,
   headingClass,
   mutedClass,
   Notice,
@@ -47,7 +48,9 @@ export default function ActivityPanel({
 }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [slo, setSlo] = useState<SloTelemetry | null>(null);
-  const [readiness, setReadiness] = useState<LaunchReadinessResponse | null>(null);
+  const [readiness, setReadiness] = useState<LaunchReadinessResponse | null>(
+    null,
+  );
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [version, setVersion] = useState(0);
@@ -73,7 +76,9 @@ export default function ActivityPanel({
         .catch((error: unknown) => {
           if (!(error instanceof Error && error.name === "AbortError"))
             setMessage(
-              error instanceof Error ? error.message : "Activity is unavailable.",
+              error instanceof Error
+                ? error.message
+                : "Activity is unavailable.",
             );
         })
         .finally(() => {
@@ -101,7 +106,9 @@ export default function ActivityPanel({
         .catch((error: unknown) => {
           if (!(error instanceof Error && error.name === "AbortError"))
             setMessage(
-              error instanceof Error ? error.message : "Operations are unavailable.",
+              error instanceof Error
+                ? error.message
+                : "Operations are unavailable.",
             );
         })
         .finally(() => {
@@ -126,7 +133,7 @@ export default function ActivityPanel({
     <section className="grid gap-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className={`${headingClass} mb-2 text-[25px]`}>
+          <h1 className={pageTitleClass}>
             {operations ? "Operations" : "Workspace activity"}
           </h1>
           <p className={`max-w-xl text-[12px] ${mutedClass}`}>
@@ -146,7 +153,9 @@ export default function ActivityPanel({
       {operations && slo && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
           <div className={`${panelClass} p-4`}>
-            <span className={`block text-[10px] font-semibold uppercase ${mutedClass}`}>
+            <span
+              className={`block text-[10px] font-semibold uppercase ${mutedClass}`}
+            >
               Service Availability
             </span>
             <span
@@ -163,10 +172,12 @@ export default function ActivityPanel({
             </span>
           </div>
           <div className={`${panelClass} p-4`}>
-            <span className={`block text-[10px] font-semibold uppercase ${mutedClass}`}>
+            <span
+              className={`block text-[10px] font-semibold uppercase ${mutedClass}`}
+            >
               Queue Backlog
             </span>
-            <span className="mt-1 block text-sm font-semibold tabular-nums text-[#283346] dark:text-[#eeeeF0]">
+            <span className="mt-1 block text-sm font-semibold text-[#283346] tabular-nums dark:text-[#eeeeF0]">
               {slo.queueBacklog} active · {slo.failedJobCount} failed
             </span>
             <span className={`text-[10px] tabular-nums ${mutedClass}`}>
@@ -174,7 +185,9 @@ export default function ActivityPanel({
             </span>
           </div>
           <div className={`${panelClass} p-4`}>
-            <span className={`block text-[10px] font-semibold uppercase ${mutedClass}`}>
+            <span
+              className={`block text-[10px] font-semibold uppercase ${mutedClass}`}
+            >
               Database Health
             </span>
             <span
@@ -191,7 +204,9 @@ export default function ActivityPanel({
             </span>
           </div>
           <div className={`${panelClass} p-4`}>
-            <span className={`block text-[10px] font-semibold uppercase ${mutedClass}`}>
+            <span
+              className={`block text-[10px] font-semibold uppercase ${mutedClass}`}
+            >
               Launch Readiness
             </span>
             <span
