@@ -10,7 +10,7 @@ import {
   Button,
   Field,
   Notice,
-  headingClass,
+  pageTitleClass,
   inputClass,
   mutedClass,
   panelClass,
@@ -213,10 +213,10 @@ export default function DecisionPanel({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className={headingClass}>Decision Memory</h2>
-          <p className={mutedClass}>
+          <h1 className={pageTitleClass}>Decision Memory</h1>
+          <p className={`${mutedClass} mt-1.5 text-sm leading-relaxed`}>
             Explicit rationale, context linkage, and auditable supersession
             history.
           </p>
@@ -239,14 +239,16 @@ export default function DecisionPanel({
 
       <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
         {["all", "confirmed", "draft", "superseded", "revoked"].map((st) => (
-          <CandyButton variant="ghost" size="unstyled"
+          <CandyButton
+            variant="ghost"
+            size="unstyled"
             key={st}
             type="button"
             onClick={() => setStatusFilter(st)}
-            className={`px-3 py-1.5 rounded-full border transition-colors ${
+            className={`rounded-full border px-3 py-1.5 transition-colors ${
               statusFilter === st
-                ? "bg-neutral-900 text-white border-neutral-900 dark:bg-neutral-100 dark:text-neutral-900"
-                : "border-neutral-200 hover:bg-neutral-100 dark:border-neutral-800 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400"
+                ? "border-zinc-900 bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                : "border-zinc-200 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800"
             }`}
           >
             {st.charAt(0).toUpperCase() + st.slice(1)}
@@ -255,15 +257,20 @@ export default function DecisionPanel({
       </div>
 
       {isCreating && (
-        <form onSubmit={handleCreate} className={`${panelClass} space-y-4 p-5 sm:p-6`}>
+        <form
+          onSubmit={handleCreate}
+          className={`${panelClass} space-y-4 p-5 sm:p-6`}
+        >
           <div className="flex items-center justify-between">
-            <h3 className="font-medium text-sm">
+            <h3 className="text-sm font-medium">
               New Architectural / Work Decision
             </h3>
-            <CandyButton variant="ghost" size="unstyled"
+            <CandyButton
+              variant="ghost"
+              size="unstyled"
               type="button"
               onClick={() => setIsCreating(false)}
-              className="text-neutral-400 hover:text-neutral-600 text-xs"
+              className="text-xs text-zinc-400 hover:text-zinc-600"
             >
               Cancel
             </CandyButton>
@@ -315,11 +322,11 @@ export default function DecisionPanel({
       {supersedeTarget && (
         <form
           onSubmit={handleSupersede}
-          className={`${panelClass} space-y-4 p-5 sm:p-6 border-amber-300 dark:border-amber-700`}
+          className={`${panelClass} space-y-4 border-amber-300 p-5 sm:p-6 dark:border-amber-700`}
         >
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-medium text-sm text-amber-900 dark:text-amber-200">
+              <h3 className="text-sm font-medium text-amber-900 dark:text-amber-200">
                 Supersede Decision: {supersedeTarget.title}
               </h3>
               <p className="text-xs text-amber-700 dark:text-amber-400">
@@ -327,10 +334,12 @@ export default function DecisionPanel({
                 confirmed successor.
               </p>
             </div>
-            <CandyButton variant="ghost" size="unstyled"
+            <CandyButton
+              variant="ghost"
+              size="unstyled"
               type="button"
               onClick={() => setSupersedeTarget(null)}
-              className="text-neutral-400 hover:text-neutral-600 text-xs"
+              className="text-xs text-zinc-400 hover:text-zinc-600"
             >
               Cancel
             </CandyButton>
@@ -371,15 +380,27 @@ export default function DecisionPanel({
       )}
 
       {loading ? (
-        <div className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}>
-          <Orb state="solving" interactive={false} theme="auto" size={64} display={44} />
-          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Loading decisions...</p>
+        <div
+          className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}
+        >
+          <Orb
+            state="solving"
+            interactive={false}
+            theme="auto"
+            size={64}
+            display={44}
+          />
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            Loading decisions...
+          </p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className={`${panelClass} p-8 text-center space-y-2`}>
-          <Icon name="decision" className="size-8 mx-auto text-zinc-400" />
-          <h3 className="font-medium text-sm text-zinc-900 dark:text-zinc-100">No decisions found</h3>
-          <p className="text-xs text-zinc-500 max-w-sm mx-auto">
+        <div className={`${panelClass} space-y-2 p-8 text-center`}>
+          <Icon name="decision" className="mx-auto size-8 text-zinc-400" />
+          <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+            No decisions found
+          </h3>
+          <p className="mx-auto max-w-sm text-xs text-zinc-500">
             Decisions capture architecture choices, trade-offs, and commitments
             with provenance.
           </p>
@@ -389,41 +410,43 @@ export default function DecisionPanel({
           {filtered.map((item) => (
             <div
               key={item.id}
-              className={`${panelClass} space-y-3 p-5 sm:p-6 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors`}
+              className={`${panelClass} space-y-3 p-5 transition-colors hover:border-zinc-300 sm:p-6 dark:hover:border-zinc-700`}
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                 <div className="flex items-center gap-2">
                   <span
-                    className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full ${
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase ${
                       item.status === "confirmed"
                         ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                         : item.status === "superseded"
                           ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
                           : item.status === "draft"
                             ? "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300"
-                            : "bg-neutral-100 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-300"
+                            : "bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-300"
                     }`}
                   >
                     {item.status}
                   </span>
-                  <h4 className="font-medium text-sm">{item.title}</h4>
+                  <h4 className="text-sm font-medium">{item.title}</h4>
                 </div>
-                <div className="flex items-center gap-2 text-xs text-neutral-500">
+                <div className="flex items-center gap-2 text-xs text-zinc-500">
                   <span>{item.decisionDate}</span>
                   <span>•</span>
                   <span>v{item.version}</span>
                 </div>
               </div>
 
-              <div className="text-xs text-neutral-700 dark:text-neutral-300 whitespace-pre-wrap pl-3 border-l-2 border-neutral-200 dark:border-neutral-800">
+              <div className="border-l-2 border-zinc-200 pl-3 text-xs whitespace-pre-wrap text-zinc-700 dark:border-zinc-800 dark:text-zinc-300">
                 {item.rationale}
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-neutral-100 dark:border-neutral-900 text-xs">
-                <CandyButton variant="ghost" size="unstyled"
+              <div className="flex items-center justify-between border-t border-zinc-100 pt-2 text-xs dark:border-zinc-900">
+                <CandyButton
+                  variant="ghost"
+                  size="unstyled"
                   type="button"
                   onClick={() => viewRevisions(item)}
-                  className="text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 underline"
+                  className="text-zinc-500 underline hover:text-zinc-800 dark:hover:text-zinc-200"
                 >
                   View audit history
                 </CandyButton>
@@ -446,24 +469,28 @@ export default function DecisionPanel({
       )}
 
       {showHistory && selectedDecision && (
-        <Modal open onClose={() => setShowHistory(false)} title={`Decision History: ${selectedDecision.title}`} busy={busy}>
+        <Modal
+          open
+          onClose={() => setShowHistory(false)}
+          title={`Decision History: ${selectedDecision.title}`}
+          busy={busy}
+        >
           <div className="space-y-4">
-            
-            <div className="space-y-3 max-h-80 overflow-y-auto">
+            <div className="max-h-80 space-y-3 overflow-y-auto">
               {revisions.map((rev) => (
                 <div
                   key={rev.id}
-                  className="p-3 bg-neutral-50 dark:bg-neutral-950 rounded border border-neutral-200 dark:border-neutral-800 text-xs space-y-1"
+                  className="space-y-1 rounded border border-zinc-200 bg-zinc-50 p-3 text-xs dark:border-zinc-800 dark:bg-zinc-950"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-bold">
                       v{rev.version} — {rev.status}
                     </span>
-                    <span className="text-neutral-400">
+                    <span className="text-zinc-400">
                       {new Date(rev.createdAt).toLocaleDateString()}
                     </span>
                   </div>
-                  <div className="text-neutral-600 dark:text-neutral-400">
+                  <div className="text-zinc-600 dark:text-zinc-400">
                     {rev.rationale}
                   </div>
                 </div>

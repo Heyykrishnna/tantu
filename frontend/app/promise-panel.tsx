@@ -17,7 +17,7 @@ import {
   Button,
   Field,
   Notice,
-  headingClass,
+  pageTitleClass,
   inputClass,
   mutedClass,
   panelClass,
@@ -215,7 +215,7 @@ export default function PromisePanel({
     <div className="space-y-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className={headingClass}>Promise Tracker</h2>
+          <h1 className={pageTitleClass}>Promise Tracker</h1>
           <p className={`text-xs ${mutedClass}`}>
             Explicit commitments with agreed dates, responsible people, and
             reviewed outcomes. Inferred requests remain tentative until
@@ -329,7 +329,7 @@ export default function PromisePanel({
                     )}
                   </div>
                   {p.notes && (
-                    <p className="text-xs text-[#677287] dark:text-[#a4a4ad] whitespace-pre-line">
+                    <p className="text-xs whitespace-pre-line text-[#677287] dark:text-[#a4a4ad]">
                       {p.notes}
                     </p>
                   )}
@@ -425,7 +425,7 @@ export default function PromisePanel({
               />
             </Field>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-[#e3e6ef] dark:border-[#2d2d31]">
+            <div className="flex justify-end gap-2 border-t border-[#e3e6ef] pt-3 dark:border-[#2d2d31]">
               <Button
                 type="button"
                 variant="ghost"
@@ -457,7 +457,7 @@ export default function PromisePanel({
             {error}
           </Notice>
           <form onSubmit={handleOutcomeSubmit} className="space-y-4">
-            <p className="text-xs text-[#1e2025] dark:text-[#e4e4e7] font-medium">
+            <p className="text-xs font-medium text-[#1e2025] dark:text-[#e4e4e7]">
               {outcomeModal.title}
             </p>
 
@@ -487,7 +487,7 @@ export default function PromisePanel({
               />
             </Field>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-[#e3e6ef] dark:border-[#2d2d31]">
+            <div className="flex justify-end gap-2 border-t border-[#e3e6ef] pt-3 dark:border-[#2d2d31]">
               <Button
                 type="button"
                 variant="ghost"

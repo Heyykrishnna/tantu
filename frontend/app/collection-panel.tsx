@@ -1,4 +1,6 @@
 "use client";
+import { Disclosure } from "@/components/ui/disclosure";
+import { Table } from "@/components/snap-icons";
 import { Select } from "@/components/ui/select";
 import { Modal } from "../components/ui/modal";
 import { LoadingState } from "../components/ui/loading-state";
@@ -27,6 +29,7 @@ import {
   Button,
   Field,
   Notice,
+  pageTitleClass,
   headingClass,
   inputClass,
   mutedClass,
@@ -339,7 +342,7 @@ export default function CollectionPanel({
   return (
     <section className="grid gap-5">
       <header>
-        <h1 className={`${headingClass} text-2xl`}>Collections</h1>
+        <h1 className={pageTitleClass}>Collections</h1>
         <p className={`mt-2 text-[12px] ${mutedClass}`}>
           Give existing tasks and pages a shared structure. Their original
           permissions still apply.
@@ -511,7 +514,7 @@ export default function CollectionPanel({
                       )}
                       {visibleProperties.map((property) => (
                         <th
-                          className="whitespace-nowrap px-4 py-3"
+                          className="px-4 py-3 whitespace-nowrap"
                           key={property.id}
                         >
                           {property.name}
@@ -523,7 +526,7 @@ export default function CollectionPanel({
                   <tbody>
                     {visible.map((row) => (
                       <tr
-                        className="border-t border-[#e1e4ec] dark:border-[#303032]"
+                        className="border-t border-[#e1e4ec]"
                         key={row.record.id}
                       >
                         <td className="max-w-xs px-4 py-3">
@@ -670,10 +673,7 @@ export default function CollectionPanel({
                     </Button>
                   </form>
                 )}
-                <details className={`${panelClass} p-5`}>
-                  <summary className="cursor-pointer text-[12px] font-medium">
-                    Shared collection schema
-                  </summary>
+                <Disclosure icon={Table} label="Shared collection schema">
                   <div className="mt-4 grid gap-4">
                     {definitions.map((property) => (
                       <div
@@ -814,7 +814,7 @@ export default function CollectionPanel({
                       Review schema changes
                     </Button>
                   </div>
-                </details>
+                </Disclosure>
                 {review && (
                   <section
                     aria-label="Schema change review"

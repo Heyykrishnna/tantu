@@ -1,4 +1,6 @@
 "use client";
+import { Disclosure } from "@/components/ui/disclosure";
+import { Folder } from "@/components/snap-icons";
 import { Modal } from "../components/ui/modal";
 import { Select } from "@/components/ui/select";
 import { CandyButton } from "@/components/ui/candy-button";
@@ -17,6 +19,7 @@ import {
   Button,
   Field,
   Notice,
+  pageTitleClass,
   headingClass,
   inputClass,
   mutedClass,
@@ -167,7 +170,7 @@ export default function ProjectPanel({
   return (
     <section className="grid gap-5">
       <header>
-        <h1 className={`${headingClass} text-2xl`}>Projects</h1>
+        <h1 className={pageTitleClass}>Projects</h1>
         <p className={`mt-2 text-[12px] ${mutedClass}`}>
           Connect your work. Every view opens the same canonical task.
         </p>
@@ -386,10 +389,7 @@ export default function ProjectPanel({
               onOpen={onOpenTask}
             />
             {detail.project.canEdit && (
-              <details className={`${panelClass} p-4`}>
-                <summary className="cursor-pointer text-[12px] font-medium">
-                  Manage project and task links
-                </summary>
+              <Disclosure icon={Folder} label="Manage project and task links">
                 <ProjectCoordination
                   workspaceId={workspaceId}
                   projectId={detail.project.id}
@@ -522,7 +522,7 @@ export default function ProjectPanel({
                   {detail.dependencies.length} visible dependencies. Linking a
                   task never changes its permissions.
                 </p>
-              </details>
+              </Disclosure>
             )}
           </div>
         ) : (

@@ -1,4 +1,6 @@
 "use client";
+import { Disclosure } from "@/components/ui/disclosure";
+import { Eye } from "@/components/snap-icons";
 import { Select } from "@/components/ui/select";
 import { useEffect, useState } from "react";
 import { acknowledgment, api, items, record, string } from "../lib/api";
@@ -110,10 +112,7 @@ export default function CollectionViews({
     });
   }
   return (
-    <details className="rounded-lg border border-[#dedfeb] p-3 dark:border-[#303032]">
-      <summary className="cursor-pointer text-xs font-medium">
-        Saved collection views
-      </summary>
+    <Disclosure icon={Eye} label="Saved collection views">
       <div className="mt-3 grid gap-3">
         <Notice>{message}</Notice>
         <div className="flex flex-wrap gap-2">
@@ -252,6 +251,6 @@ export default function CollectionViews({
           Save collection view
         </Button>
       </div>
-    </details>
+    </Disclosure>
   );
 }

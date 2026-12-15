@@ -1,4 +1,6 @@
 "use client";
+import { Disclosure } from "@/components/ui/disclosure";
+import { Layers } from "@/components/snap-icons";
 import { Select } from "@/components/ui/select";
 import { useEffect, useState } from "react";
 import { acknowledgment, api, items, list, record, string } from "../lib/api";
@@ -58,10 +60,7 @@ export default function CollectionTemplates({
     }
   }
   return (
-    <details className="rounded-lg border border-[#dedfeb] p-3 dark:border-[#303032]">
-      <summary className="cursor-pointer text-xs font-medium">
-        Reusable collection templates
-      </summary>
+    <Disclosure icon={Layers} label="Reusable collection templates">
       <div className="mt-3 grid gap-3">
         <Notice>{message}</Notice>
         {canEdit && (
@@ -194,6 +193,6 @@ export default function CollectionTemplates({
           </section>
         )}
       </div>
-    </details>
+    </Disclosure>
   );
 }
