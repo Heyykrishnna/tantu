@@ -12,6 +12,6 @@
   },
   "files": ["index.cjs", "index.mjs"],
   "dependencies": {
-    "minimatch-engine": "npm:minimatch@11.0.3"
+    "minimatch-engine": "npm:minimatch@11.0.13"
   }
 }

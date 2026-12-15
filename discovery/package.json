@@ -40,6 +40,8 @@
     "typescript-eslint": "8.72.1"
   },
   "overrides": {
-    "minimatch": "$minimatch"
+    "cross-spawn": "7.1.2",
+    "minimatch": "$minimatch",
+    "minimatch-engine": "npm:minimatch@11.0.13"
   }
 }
