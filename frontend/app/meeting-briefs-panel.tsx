@@ -9,9 +9,8 @@ import {
   Button,
   Field,
   Notice,
-  pageTitleClass,
+  PageHeading,
   inputClass,
-  mutedClass,
   panelClass,
 } from "../components/ui";
 import { Orb } from "@/components/ui/orb";
@@ -202,17 +201,11 @@ export default function MeetingBriefsPanel({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className={pageTitleClass}>
-            Meeting Preparation & Review Briefs
-          </h1>
-          <p className={`${mutedClass} mt-1.5 text-sm leading-relaxed`}>
-            Source-grounded agenda preparation, decisions review, and action
-            tracking with deterministic fallbacks.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <PageHeading title="Meeting Briefs">
+          Prepare an agenda, review decisions and track follow-ups.
+        </PageHeading>
+        <div className="flex shrink-0 items-center gap-2">
           <Button
             type="button"
             variant="primary"
@@ -223,7 +216,7 @@ export default function MeetingBriefsPanel({
             <span>Prepare Brief</span>
           </Button>
         </div>
-      </div>
+      </header>
 
       {notice && <Notice tone="success">{notice}</Notice>}
       {error && <Notice tone="error">{error}</Notice>}
