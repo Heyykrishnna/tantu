@@ -218,7 +218,7 @@ export default function KitsPanel({
       });
   }
 
-  function handleEvaluateFormula(e: FormEvent) {
+  function evaluateFormula(e: FormEvent) {
     e.preventDefault();
     if (!formulaExpr.trim()) return;
     setEvaluatingFormula(true);
@@ -279,7 +279,7 @@ export default function KitsPanel({
             Rich Formula Sandbox
           </span>
         </div>
-        <form onSubmit={handleEvaluateFormula} className="flex flex-col sm:flex-row gap-3 items-end">
+        <form onSubmit={evaluateFormula} className="flex flex-col sm:flex-row gap-3 items-end">
           <div className="flex-1">
             <Field label="Formula Expression (ROUND, CONCAT, IF, DAYS_BETWEEN, arithmetic)">
               <input
