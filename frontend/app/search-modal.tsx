@@ -101,19 +101,38 @@ export default function SearchModal({
         <SearchInput
           value={query}
           onChange={setQuery}
-          onSubmit={() => {}}
+          onSubmit={(submitted) => {
+            const clean = submitted.trim();
+            if (!clean || !workspaceId) return;
+            setLoading(true);
+            setError("");
+            const typeParam = typeFilter !== "all" ? `&type=${typeFilter}` : "";
+            api(
+              `/workspaces/${workspaceId}/search?q=${encodeURIComponent(clean)}${typeParam}`,
+              searchResults,
+            )
+              .then((res) => {
+                setResults(res.results);
+                setLoading(false);
+              })
+              .catch((err) => {
+                setError(err instanceof Error ? err.message : "Search failed.");
+                setLoading(false);
+              });
+          }}
           onClear={() => setQuery("")}
           busy={loading}
-          placeholder="Search tasks, pages, projects, promises, or archives..."
+          placeholder="Search tasks, pages, projects, mail, promises, or archives..."
         />
 
-        <div className="inline-flex items-center gap-1 rounded-xl border border-zinc-200/80 bg-zinc-100/90 p-1 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-zinc-200/80 bg-zinc-100/90 p-1 dark:border-zinc-800 dark:bg-zinc-900">
           {(
             [
               ["all", "All"],
               ["task", "Tasks"],
               ["page", "Pages"],
               ["project", "Projects"],
+              ["mail", "Mail"],
               ["promise", "Promises"],
             ] as const
           ).map(([val, label]) => (
@@ -163,11 +182,13 @@ export default function SearchModal({
         ) : (
           <div className="space-y-1">
             {results.map((item) => (
-              <CandyButton variant="ghost" size="unstyled"
+              <CandyButton
+                variant="ghost"
+                size="unstyled"
                 key={`${item.targetType}:${item.recordId}`}
                 type="button"
                 onClick={() => handleSelect(item)}
-                className="w-full rounded-lg p-3 text-left transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-850"
+                className="flex w-full flex-col items-stretch rounded-lg p-3 text-left transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-850"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
