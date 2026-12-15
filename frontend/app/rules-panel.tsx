@@ -79,18 +79,27 @@ export default function RulesPanel({
   const [actionValue, setActionValue] = useState("urgent");
 
   const [selectedRuleRuns, setSelectedRuleRuns] = useState<{ rule: AutomationRule; runs: AutomationRun[] } | null>(null);
+  const [sampleTaskId, setSampleTaskId] = useState<string | null>(null);
 
   const [rulesVersion, setRulesVersion] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
-    api<{ rules: AutomationRule[] }>(
-      `/workspaces/${workspaceId}/rules`,
-      (v) => v as { rules: AutomationRule[] },
-      { signal: controller.signal }
-    )
-      .then((res) => {
+    Promise.all([
+      api<{ rules: AutomationRule[] }>(
+        `/workspaces/${workspaceId}/rules`,
+        (v) => v as { rules: AutomationRule[] },
+        { signal: controller.signal }
+      ),
+      api<{ items: Array<{ id: string }> }>(
+        `/workspaces/${workspaceId}/tasks?limit=1`,
+        (v) => v as { items: Array<{ id: string }> },
+        { signal: controller.signal }
+      ).catch(() => ({ items: [] })),
+    ])
+      .then(([res, tasksRes]) => {
         setRules(res.rules);
+        setSampleTaskId(tasksRes.items[0]?.id ?? null);
         setLoading(false);
       })
       .catch((err) => {
@@ -196,6 +205,35 @@ export default function RulesPanel({
     }
   };
 
+  const handleTestRule = async (rule: AutomationRule) => {
+    if (!sampleTaskId) {
+      setError("Create at least one task in this workspace to dry-run an automation rule.");
+      return;
+    }
+    try {
+      setBusy(true);
+      setError("");
+      const res = await api<{ matched: boolean; reason?: string }>(
+        `/workspaces/${workspaceId}/rules/${rule.id}/test`,
+        (v) => v as { matched: boolean; reason?: string },
+        {
+          method: "POST",
+          csrf,
+          body: { targetType: "task", targetId: sampleTaskId },
+        }
+      );
+      setNotice(
+        res.matched
+          ? `Dry run matched rule "${rule.name}" against latest task.`
+          : `Dry run did not match rule "${rule.name}"${res.reason ? `: ${res.reason}` : "."}`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Rule dry run failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -260,6 +298,7 @@ export default function RulesPanel({
                   <Button
                     variant="secondary"
                     size="sm"
+                    aria-label={`${rule.isEnabled ? "Disable" : "Enable"} rule ${rule.name}`}
                     onClick={() => handleToggleRule(rule)}
                     disabled={busy}
                   >
@@ -268,6 +307,16 @@ export default function RulesPanel({
                   <Button
                     variant="ghost"
                     size="sm"
+                    aria-label={`Dry-run rule ${rule.name}`}
+                    onClick={() => void handleTestRule(rule)}
+                    disabled={busy}
+                  >
+                    Test
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`View runs for rule ${rule.name}`}
                     onClick={() => handleViewRuns(rule)}
                     disabled={busy}
                   >
@@ -276,6 +325,7 @@ export default function RulesPanel({
                   <Button
                     variant="ghost"
                     size="sm"
+                    aria-label={`Delete rule ${rule.name}`}
                     onClick={() => handleDeleteRule(rule.id)}
                     disabled={busy}
                   >
@@ -373,6 +423,7 @@ export default function RulesPanel({
                     onChange={(e) => setActionType(e.target.value as RuleAction["type"])}
                   >
                     <option value="set_priority">Set Priority</option>
+                    <option value="assign_user">Assign Owner / Member</option>
                     <option value="create_capture">Create Triage Capture</option>
                     <option value="request_review">Request Manual Review</option>
                   </Select>
