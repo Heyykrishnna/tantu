@@ -681,12 +681,12 @@ export default function WorkspaceSettings({
 
       <header className="border-b border-zinc-200 pb-4 dark:border-zinc-800">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-xl border border-zinc-200 bg-zinc-100 text-xl font-semibold text-zinc-900 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-100">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-zinc-200 bg-zinc-100 text-xl font-semibold text-zinc-900 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-100">
               {workspaceEmoji}
             </span>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <h1 className={pageTitleClass}>{workspace.name}</h1>
                 <Badge tone="neutral">{workspace.role}</Badge>
               </div>
@@ -1136,16 +1136,19 @@ export default function WorkspaceSettings({
                 </header>
 
                 <div className="grid gap-6 sm:grid-cols-2">
-                  <div className="rounded-xl border border-[#e4e6ef] p-4 dark:border-[#303034]">
-                    <h3 className="mb-1 text-[13px] font-semibold">
-                      Export Workspace
-                    </h3>
-                    <p className={`mb-4 text-[11px] ${mutedClass}`}>
-                      Download all tasks, pages, and projects in a compliant
-                      JSON package.
-                    </p>
+                  <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#e4e6ef] p-4 dark:border-[#303034]">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="mb-1 text-[13px] font-semibold">
+                        Export Workspace
+                      </h3>
+                      <p className={`text-[11px] ${mutedClass}`}>
+                        Download all tasks, pages, and projects in a compliant
+                        JSON package.
+                      </p>
+                    </div>
                     <Button
                       variant="secondary"
+                      className="shrink-0"
                       disabled={busy}
                       onClick={() => void exportWorkspace()}
                     >
