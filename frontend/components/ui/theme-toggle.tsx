@@ -1,9 +1,10 @@
 "use client";
 
-import { CandyButton } from "@/components/ui/candy-button";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Moon, SunMoon as Sun } from "@/components/snap-icons";
+import { AnimatePresence, motion } from "motion/react";
 import { flushSync } from "react-dom";
+import { CandyButton } from "@/components/ui/candy-button";
+import { Moon, SunMoon as Sun } from "@/components/snap-icons";
 import { cn } from "@/lib/utils";
 import { useUiMotion } from "@/lib/use-ui-motion";
 import { applyTheme as applyDocumentTheme } from "@/lib/theme";
@@ -31,7 +32,7 @@ function polygonCollapsed(point: string, vertexCount: number): string {
   return `polygon(${pairs})`;
 }
 
-function themeClips(
+function getThemeTransitionClipPaths(
   variant: TransitionVariant,
   cx: number,
   cy: number,
@@ -143,7 +144,7 @@ function themeClips(
 
 export const ThemeToggle = ({
   className,
-  duration = 450,
+  duration = 240,
   variant,
   fromCenter = false,
   candy = false,
@@ -152,12 +153,12 @@ export const ThemeToggle = ({
   ...props
 }: ThemeToggleProps) => {
   const reducedMotion = useUiMotion();
+  const [transitioning, setTransitioning] = useState(false);
   const [saving, setSaving] = useState(false);
   const shape = variant ?? "circle";
   const isControlled = theme !== undefined;
   const [internalIsDark, setInternalIsDark] = useState(true);
   const [preferenceUnavailable, setPreferenceUnavailable] = useState(false);
-  const [transitioning, setTransitioning] = useState(false);
   const isDark = isControlled ? theme === "dark" : internalIsDark;
   const buttonRef = useRef<HTMLButtonElement>(null);
   const isTransitioningRef = useRef(false);
@@ -191,7 +192,7 @@ export const ThemeToggle = ({
     const observer = new MutationObserver(updateTheme);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-theme"],
+      attributeFilter: ["data-theme", "class"],
     });
 
     const handleStorage = (e: StorageEvent) => {
@@ -244,7 +245,7 @@ export const ThemeToggle = ({
       Math.max(cy, viewportHeight - cy),
     );
 
-    const clipPath = themeClips(
+    const clipPath = getThemeTransitionClipPaths(
       shape,
       cx,
       cy,
@@ -253,27 +254,33 @@ export const ThemeToggle = ({
       viewportHeight,
     );
 
-    const applyTheme = () => {
-      const nextIsDark = document.documentElement.dataset.theme === "light";
-      applyDocumentTheme(nextIsDark ? "dark" : "light");
+    const persistTheme = (nextTheme: "light" | "dark") => {
       if (onThemeChange) {
         setSaving(true);
-        Promise.resolve(onThemeChange(nextIsDark ? "dark" : "light"))
+        Promise.resolve(onThemeChange(nextTheme))
           .catch(() => setPreferenceUnavailable(true))
           .finally(() => setSaving(false));
       }
-      if (!isControlled) setInternalIsDark(nextIsDark);
       try {
-        localStorage.setItem("tantu-theme", nextIsDark ? "dark" : "light");
+        localStorage.setItem("tantu-theme", nextTheme);
         setPreferenceUnavailable(false);
       } catch {
         setPreferenceUnavailable(true);
       }
       window.dispatchEvent(
         new CustomEvent("theme-change", {
-          detail: { theme: nextIsDark ? "dark" : "light" },
+          detail: { theme: nextTheme },
         }),
       );
+    };
+
+    const nextTheme: "light" | "dark" =
+      document.documentElement.dataset.theme === "light" ? "dark" : "light";
+
+    const applyTheme = () => {
+      persistTheme(nextTheme);
+      applyDocumentTheme(nextTheme);
+      if (!isControlled) setInternalIsDark(nextTheme === "dark");
     };
 
     if (
@@ -300,13 +307,7 @@ export const ThemeToggle = ({
     })();
 
     if (!canAnimatePseudo) {
-      try {
-        document.startViewTransition(() => {
-          flushSync(applyTheme);
-        });
-      } catch {
-        applyTheme();
-      }
+      applyTheme();
       return;
     }
 
@@ -350,13 +351,7 @@ export const ThemeToggle = ({
       return;
     }
 
-    if (typeof transition?.finished?.finally === "function") {
-      transition.finished.finally(cleanup).catch(() => {
-        cleanup();
-      });
-    } else {
-      cleanup();
-    }
+    transition.finished.then(cleanup, cleanup);
 
     const ready = transition?.ready;
     if (ready && typeof ready.then === "function") {
@@ -368,14 +363,15 @@ export const ThemeToggle = ({
             },
             {
               duration,
-              easing: shape === "star" ? "linear" : "ease-in-out",
+              easing:
+                shape === "star" ? "linear" : "cubic-bezier(0.22, 1, 0.36, 1)",
               fill: "forwards",
               pseudoElement: "::view-transition-new(root)",
             },
           );
           activeAnimRef.current = anim;
         })
-        .catch(() => {});
+        .catch(cleanup);
     }
   }, [
     shape,
@@ -387,26 +383,21 @@ export const ThemeToggle = ({
     reducedMotion,
   ]);
 
-  const candyClasses = candy
-    ? "relative inline-flex items-center justify-center font-medium leading-none tracking-[0.01em] select-none overflow-hidden cursor-pointer transition-all duration-200 ease-out active:scale-[0.98] active:brightness-95 hover:brightness-105 bg-zinc-900 text-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 border border-zinc-800 dark:border-zinc-200 shadow-xs"
-    : "";
-
   return (
     <CandyButton
-      variant="ghost"
-      size="unstyled"
+      variant={candy ? "obsidian" : "pearl"}
+      size="icon"
       type="button"
       ref={buttonRef}
       onClick={toggleTheme}
       className={cn(
-        "focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:ring-offset-2 focus-visible:outline-none dark:focus-visible:ring-zinc-300",
+        "group relative focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:ring-offset-2 focus-visible:outline-none dark:focus-visible:ring-zinc-300",
         className,
-        candyClasses,
       )}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      aria-busy={saving}
       {...props}
       disabled={transitioning || saving || props.disabled}
-      aria-busy={saving}
     >
       {preferenceUnavailable && (
         <span role="status" className="sr-only">
@@ -414,25 +405,51 @@ export const ThemeToggle = ({
         </span>
       )}
       <span className="relative z-10 flex items-center justify-center">
-        {isDark ? (
-          <Sun
-            className={cn(
-              "h-4 w-4 transition-transform duration-300 hover:rotate-45",
-              candy
-                ? "text-zinc-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]"
-                : "text-foreground",
-            )}
-          />
-        ) : (
-          <Moon
-            className={cn(
-              "h-4 w-4 transition-transform duration-300 hover:-rotate-12",
-              candy
-                ? "text-zinc-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]"
-                : "text-foreground",
-            )}
-          />
-        )}
+        <AnimatePresence mode="wait" initial={false}>
+          {isDark ? (
+            <motion.span
+              key="sun"
+              initial={
+                reducedMotion ? false : { opacity: 0, rotate: -90, scale: 0.55 }
+              }
+              animate={{ opacity: 1, rotate: 0, scale: 1 }}
+              exit={
+                reducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, rotate: 90, scale: 0.55 }
+              }
+              transition={
+                reducedMotion
+                  ? { duration: 0 }
+                  : { type: "spring", stiffness: 280, damping: 22 }
+              }
+              className="inline-flex items-center justify-center"
+            >
+              <Sun className="size-4 transition-transform duration-300 group-hover:rotate-45" />
+            </motion.span>
+          ) : (
+            <motion.span
+              key="moon"
+              initial={
+                reducedMotion ? false : { opacity: 0, rotate: 90, scale: 0.55 }
+              }
+              animate={{ opacity: 1, rotate: 0, scale: 1 }}
+              exit={
+                reducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, rotate: -90, scale: 0.55 }
+              }
+              transition={
+                reducedMotion
+                  ? { duration: 0 }
+                  : { type: "spring", stiffness: 280, damping: 22 }
+              }
+              className="inline-flex items-center justify-center"
+            >
+              <Moon className="size-4 transition-transform duration-300 group-hover:-rotate-12" />
+            </motion.span>
+          )}
+        </AnimatePresence>
       </span>
     </CandyButton>
   );
