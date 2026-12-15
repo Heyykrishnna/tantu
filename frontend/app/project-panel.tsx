@@ -19,7 +19,7 @@ import {
   Button,
   Field,
   Notice,
-  pageTitleClass,
+  PageHeading,
   headingClass,
   inputClass,
   mutedClass,
@@ -168,19 +168,14 @@ export default function ProjectPanel({
       (task) => filter === "all" || task.status === filter,
     ) ?? [];
   return (
-    <section className="grid gap-5">
-      <header>
-        <h1 className={pageTitleClass}>Projects</h1>
-        <p className={`mt-2 text-[12px] ${mutedClass}`}>
-          Connect your work. Every view opens the same canonical task.
-        </p>
-      </header>
-      <Notice tone="error" role="alert">
-        {message}
-      </Notice>
-      <div className="flex justify-start">
+    <section className="grid min-w-0 gap-6">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <PageHeading title="Projects">
+          Group related tasks and track progress across views.
+        </PageHeading>
         <Button
           variant="primary"
+          className="shrink-0"
           onClick={() => {
             setMessage("");
             setCreateOpen(true);
@@ -188,7 +183,10 @@ export default function ProjectPanel({
         >
           New project
         </Button>
-      </div>
+      </header>
+      <Notice tone="error" role="alert">
+        {message}
+      </Notice>
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
