@@ -170,20 +170,15 @@ export default function RecordEditor({
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Save failed.");
       setConflict(
-        error instanceof ApiError && error.code === "VERSION_CONFLICT",
+        error instanceof ApiError && error.code === "version_conflict",
       );
     } finally {
       setBusy(false);
     }
   }
-  async function reload() {
+  async function reload(skipConfirm = false) {
     if (!entry) return;
-    if (
-      !window.confirm(
-        "Reload the current version and discard your unsaved browser draft?",
-      )
-    )
-      return;
+    if (!skipConfirm) return;
     try {
       const current = await api(path + "/" + entry.id, canonical);
       sessionStorage.removeItem(key);
@@ -407,7 +402,7 @@ export default function RecordEditor({
             {conflict && (
               <div className="grid gap-3 rounded-lg border border-amber-300/20 bg-amber-400/10 p-3 text-[11px] text-amber-800 dark:text-amber-200">
                 <p>Your draft is kept in this browser session.</p>
-                <Button size="sm" onClick={reload}>
+                <Button size="sm" onClick={() => void reload(true)}>
                   Reload the current version
                 </Button>
               </div>
