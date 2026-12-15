@@ -6,10 +6,7 @@ import dynamic from "next/dynamic";
 import { locationInvitation } from "../lib/invitations";
 import { applyTheme } from "../lib/theme";
 import type { WorkspacePreferences } from "../lib/appearance";
-import {
-  applyPreferences,
-  parsePreferences,
-} from "../lib/appearance";
+import { applyPreferences, parsePreferences } from "../lib/appearance";
 import { pollWhileVisible } from "../lib/visible-polling";
 import type { FormEvent } from "react";
 import {
@@ -31,7 +28,8 @@ import WorkspaceNavigation from "./workspace-navigation";
 import { resolveView } from "../lib/navigation";
 import type { WorkspaceView } from "../lib/navigation";
 import WorkActions from "./work-actions";
-import RecordList, { RecordOverview } from "./record-list";
+import { Columns3, List } from "lucide-react";
+import RecordList from "./record-list";
 import { Icon } from "../components/icon";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { RetainedPanel } from "../components/ui/retained-panel";
@@ -145,6 +143,8 @@ export default function WorkspaceApp({
   const [cursor, setCursor] = useState<string | null>(null);
   const [selected, setSelected] = useState<CanonicalRecord | null>(null);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [board, setBoard] = useState(true);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editorVersion, setEditorVersion] = useState(0);
   const [query, setQuery] = useState("");
@@ -367,6 +367,7 @@ export default function WorkspaceApp({
           scope.role !== workspaceRole
         )
           return;
+        setNotice("");
         setSelected(entry);
         setEditorOpen(true);
         setEditorVersion((value) => value + 1);
@@ -598,7 +599,15 @@ export default function WorkspaceApp({
       setBusy(false);
     }
   }
-  function saved(entry?: CanonicalRecord) {
+  function saved(entry?: CanonicalRecord, active = true) {
+    if (!active) {
+      if (
+        latestScope.current.workspaceId === workspaceId &&
+        latestScope.current.userId === actorId
+      )
+        setListVersion((value) => value + 1);
+      return;
+    }
     setSelected(entry ?? null);
     setEditorOpen(!!entry);
     setEditorVersion((value) => value + 1);
@@ -634,6 +643,8 @@ export default function WorkspaceApp({
   }[view];
   const navigation = user ? (
     <WorkspaceNavigation
+      collapsed={collapsed}
+      onToggleCollapse={() => setCollapsed((value) => !value)}
       user={user}
       workspaces={workspaces}
       workspaceId={workspaceId}
@@ -690,20 +701,22 @@ export default function WorkspaceApp({
       </main>
     );
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
+    <div
+      className={`min-h-dvh lg:grid ${collapsed ? "lg:grid-cols-[68px_minmax(0,1fr)]" : "lg:grid-cols-[248px_minmax(0,1fr)]"}`}
+    >
       <a
         className="fixed -top-20 left-4 z-50 rounded-lg bg-zinc-900 px-4 py-2 text-white shadow-md focus:top-4 dark:bg-zinc-100 dark:text-zinc-900"
         href="#main-content"
       >
         Skip to workspace
       </a>
-      <aside className="sticky top-0 hidden h-dvh border-r border-zinc-200/80 lg:block dark:border-zinc-850">
+      <aside className="sticky top-0 z-30 hidden h-dvh min-w-0 border-r border-zinc-200/80 lg:block dark:border-zinc-850">
         {navigation}
       </aside>
       <dialog
         ref={drawer}
         aria-label="Workspace navigation drawer"
-        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-64 max-w-[88vw] overflow-hidden border-0 bg-[#f8f9fa] p-0 text-inherit backdrop:bg-black/60 backdrop:backdrop-blur-sm dark:bg-[#0c0c0e]"
+        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 max-w-[88vw] overflow-hidden border-0 bg-[#f8f9fa] p-0 text-inherit backdrop:bg-black/60 backdrop:backdrop-blur-sm dark:bg-[#0c0c0e]"
       >
         <WorkspaceNavigation
           user={user}
@@ -723,7 +736,7 @@ export default function WorkspaceApp({
         />
       </dialog>
       <main id="main-content" className="min-w-0">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-zinc-200/80 bg-white/80 px-4 sm:px-6 backdrop-blur-md lg:px-8 dark:border-zinc-850 dark:bg-[#0c0c0e]/80">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-zinc-200/80 bg-white/80 px-4 backdrop-blur-md sm:px-6 lg:px-8 dark:border-zinc-850 dark:bg-[#0c0c0e]/80">
           <div className="flex min-w-0 items-center gap-3">
             <Button
               variant="ghost"
@@ -758,13 +771,10 @@ export default function WorkspaceApp({
               size="unstyled"
               onClick={() => dialog.current?.showModal()}
               aria-label="Open command palette"
-              className="mr-1 hidden h-8.5 w-60 items-center gap-2 rounded-lg border border-zinc-200 bg-[#f4f4f6] px-2.5 text-left text-[11px] text-zinc-500 shadow-xs outline-none transition-colors hover:border-zinc-300 focus-visible:ring-2 focus-visible:ring-zinc-400 xl:flex dark:border-zinc-800 dark:bg-[#141416] dark:text-zinc-400 dark:hover:border-zinc-700"
+              className="mr-1 hidden h-8.5 w-28 items-center gap-2 rounded-lg border border-zinc-200 bg-[#f4f4f6] px-2.5 text-left text-[11px] text-zinc-500 shadow-xs transition-colors outline-none hover:border-zinc-300 focus-visible:ring-2 focus-visible:ring-zinc-400 xl:flex dark:border-zinc-800 dark:bg-[#141416] dark:text-zinc-400 dark:hover:border-zinc-700"
             >
-              <Icon name="search" className="size-3.5" />
-              <span className="flex-1">Search or jump to…</span>
-              <kbd className="rounded border border-zinc-200 px-1 text-[9px] font-medium text-zinc-400 dark:border-zinc-800 dark:text-zinc-500">
-                ⌘K
-              </kbd>
+              <Icon name="panel" className="size-3.5" />
+              <span className="flex-1">Commands</span>
             </CandyButton>
             <Button
               variant="ghost"
@@ -821,13 +831,15 @@ export default function WorkspaceApp({
             </span>
           </div>
         </header>
-        <div className="mx-auto max-w-[1540px] px-4 pb-8 pt-6 sm:px-6 lg:px-8">
-          <div className="mb-5 grid gap-2 empty:hidden">
-            <Notice role="alert" tone="error">
-              {message}
-            </Notice>
-            <Notice tone="success">{notice}</Notice>
-          </div>
+        <div className="mx-auto max-w-[1540px] px-4 pt-6 pb-8 sm:px-6 lg:px-8">
+          {(message || notice) && !(editorOpen && view === "tasks") && (
+            <div className="mb-5 grid gap-2">
+              <Notice role="alert" tone="error">
+                {message}
+              </Notice>
+              <Notice tone="success">{notice}</Notice>
+            </div>
+          )}
           {!currentWorkspace ? (
             <section
               className={`${panelClass} mx-auto my-8 max-w-lg p-7 sm:p-10`}
@@ -1102,23 +1114,18 @@ export default function WorkspaceApp({
                 active={view === "tasks" || view === "pages"}
               >
                 <>
-                  <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                      <div className="mb-2 flex items-center gap-2">
-                        <h1
-                          className={`${headingClass} text-[24px] leading-tight`}
-                        >
-                          {view === "tasks" ? "My tasks" : "Your pages"}
-                        </h1>
-                        <span className="rounded-md border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-700 uppercase dark:border-zinc-800 dark:bg-zinc-850 dark:text-zinc-300">
-                          {currentWorkspace.role}
-                        </span>
-                      </div>
-                      <p className={`text-[12px] ${mutedClass}`}>
-                        {view === "tasks"
-                          ? "A clear view of what’s next. One task at a time."
-                          : "Notes, plans, and the ideas that connect your work."}
-                      </p>
+                  <header className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <div className="flex items-center gap-3">
+                      <h1 className={`${headingClass} text-2xl sm:text-[28px]`}>
+                        {view === "tasks" ? "My tasks" : "Your pages"}
+                      </h1>
+                      <span
+                        title="Loaded records"
+                        className="rounded-md bg-black/5 px-2 text-sm text-zinc-600 tabular-nums dark:bg-white/10 dark:text-zinc-300"
+                      >
+                        {loadingRecords ? "…" : entries.length}
+                        {cursor && !loadingRecords ? "+" : ""}
+                      </span>
                     </div>
                     {currentWorkspace.role !== "guest" && (
                       <Button
@@ -1127,6 +1134,7 @@ export default function WorkspaceApp({
                           view === "tasks" ? "+ New task" : "+ New page"
                         }
                         onClick={() => {
+                          setNotice("");
                           setSelected(null);
                           setEditorOpen(true);
                           setEditorVersion((value) => value + 1);
@@ -1141,32 +1149,35 @@ export default function WorkspaceApp({
                       </Button>
                     )}
                   </header>
-                  {view === "tasks" && (
-                    <WorkActions
-                      workspaceId={workspaceId}
-                      csrf={csrf}
-                      targets={entries.filter((entry) => entry.canEdit)}
-                      onApplied={() => setListVersion((value) => value + 1)}
-                    />
-                  )}
-                  <RecordOverview
-                    entries={entries}
-                    kind={view === "tasks" ? "task" : "page"}
-                    loading={loadingRecords}
-                  />
-                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                    <div className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900/80">
-                      <span className="inline-flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-900 shadow-xs dark:bg-zinc-800 dark:text-zinc-100">
-                        <Icon
-                          name={view === "tasks" ? "tasks" : "pages"}
-                          className="size-3.5"
-                        />
-                        All {view}
-                      </span>
-                      <span className={`px-2 text-[10px] ${mutedClass}`}>
-                        Current view
-                      </span>
-                    </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+                    {view === "tasks" ? (
+                      <div
+                        role="group"
+                        aria-label="Task layout"
+                        className="flex gap-1"
+                      >
+                        {(
+                          [
+                            ["Board", Columns3, true],
+                            ["List", List, false],
+                          ] as const
+                        ).map(([label, Symbol, active]) => (
+                          <Button
+                            key={label}
+                            variant="ghost"
+                            size="sm"
+                            aria-pressed={board === active}
+                            onClick={() => setBoard(active)}
+                            className="rounded-lg px-3 aria-pressed:bg-zinc-200/75 aria-pressed:text-zinc-950 dark:aria-pressed:bg-white/10 dark:aria-pressed:text-white"
+                          >
+                            <Symbol />
+                            {label}
+                          </Button>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className={mutedClass}>All pages</span>
+                    )}
                     <form
                       className="flex w-full min-w-0 items-center gap-2 sm:w-auto"
                       onSubmit={(event) => {
@@ -1191,7 +1202,7 @@ export default function WorkspaceApp({
                           type="search"
                           placeholder={`Search ${view}…`}
                           maxLength={100}
-                          className={`${inputClass} py-1.5 pl-8`}
+                          className={`${inputClass} py-1.5 pl-8 max-sm:text-base`}
                         />
                       </div>
                       <Button type="submit" size="sm">
@@ -1213,17 +1224,20 @@ export default function WorkspaceApp({
                   </div>
                   <div
                     className={
-                      editorOpen
-                        ? "grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_390px]"
+                      editorOpen && view === "pages"
+                        ? "grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_420px]"
                         : "min-w-0"
                     }
                   >
                     <div
                       className={
-                        editorOpen ? "order-2 min-w-0 xl:order-1" : "min-w-0"
+                        editorOpen && view === "pages"
+                          ? "order-2 min-w-0 xl:order-1"
+                          : "min-w-0"
                       }
                     >
                       <RecordList
+                        board={view === "tasks" && board}
                         entries={entries}
                         kind={view === "tasks" ? "task" : "page"}
                         loading={loadingRecords}
@@ -1238,6 +1252,8 @@ export default function WorkspaceApp({
                     </div>
                     {editorOpen && (view === "tasks" || view === "pages") && (
                       <RecordEditor
+                        notice={notice}
+                        workspaceError={message}
                         key={`${workspaceId}:${selected?.id ?? "new"}:${editorVersion}`}
                         entry={selected}
                         kind={view === "tasks" ? "task" : "page"}
@@ -1262,6 +1278,7 @@ export default function WorkspaceApp({
                         }}
                         onClose={() => {
                           setEditorOpen(false);
+                          setNotice("");
                           setSelected(null);
                           window.history.replaceState(
                             null,
@@ -1272,17 +1289,14 @@ export default function WorkspaceApp({
                       />
                     )}
                   </div>
-                  <div
-                    className={`mt-4 flex items-center justify-between gap-3 text-[10px] ${mutedClass}`}
-                  >
-                    <span className="inline-flex items-center gap-1.5">
-                      <Icon name="shield" className="size-3" />
-                      Only records you can access are shown
-                    </span>
-                    <span className="hidden sm:inline">
-                      ⌘ K to find your way
-                    </span>
-                  </div>
+                  {view === "tasks" && (
+                    <WorkActions
+                      workspaceId={workspaceId}
+                      csrf={csrf}
+                      targets={entries.filter((entry) => entry.canEdit)}
+                      onApplied={() => setListVersion((value) => value + 1)}
+                    />
+                  )}
                 </>
               </RetainedPanel>
             </div>
@@ -1292,7 +1306,7 @@ export default function WorkspaceApp({
       <dialog
         ref={dialog}
         aria-label="Command palette"
-        className={`${panelClass} m-auto w-120 max-w-[calc(100vw-32px)] p-0 text-inherit shadow-2xl dark:shadow-black/70 backdrop:bg-black/60 backdrop:backdrop-blur-sm`}
+        className={`${panelClass} m-auto w-120 max-w-[calc(100vw-32px)] p-0 text-inherit shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm dark:shadow-black/70`}
       >
         <header className="flex items-center justify-between border-b border-zinc-200 px-5 py-3.5 dark:border-zinc-800">
           <h2 className="flex items-center gap-2.5 text-[13px] font-medium text-zinc-900 dark:text-zinc-100">

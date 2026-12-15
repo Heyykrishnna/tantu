@@ -7,6 +7,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
+    "format:check": "prettier --check app/{coordination-panel,file-panel,layout,record-context,record-editor,record-list,task-board,task-drawer,work-actions,workspace-app,workspace-navigation}.tsx app/globals.css components/ui.tsx",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --experimental-strip-types --test test/*.test.mts"
   },
@@ -28,15 +29,17 @@
     "yjs": "13.6.33"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "4.3.3",
-    "@tailwindcss/turbopack": "^4",
+    "@tailwindcss/postcss": "4.3.4",
+    "@tailwindcss/turbopack": "4.3.4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "minimatch": "file:../tooling/minimatch-compat",
-    "tailwindcss": "^4",
+    "prettier": "3.10.3",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "tailwindcss": "4.3.4",
     "typescript": "^5"
   },
   "overrides": {

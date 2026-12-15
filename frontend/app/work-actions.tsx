@@ -16,7 +16,6 @@ import {
   Field,
   Notice,
   inputClass,
-  panelClass,
   mutedClass,
 } from "../components/ui";
 interface Target {
@@ -84,7 +83,7 @@ export default function WorkActions({
     }
   }
   return (
-    <details className={`${panelClass} my-4 p-4`}>
+    <details className="min-w-0 border-t border-line pt-4 text-zinc-600 dark:text-zinc-400">
       <summary className="cursor-pointer text-[12px] font-medium">
         Reviewed work actions and recovery
       </summary>

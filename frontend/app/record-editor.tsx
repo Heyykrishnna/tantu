@@ -1,9 +1,20 @@
 "use client";
 
+import {
+  CalendarDays,
+  CalendarPlus,
+  CircleDashed,
+  Clock3,
+  Flag,
+  LockKeyhole,
+  type LucideIcon,
+} from "lucide-react";
+import { cn } from "../lib/utils";
+import TaskDrawer from "./task-drawer";
 import { Select } from "@/components/ui/select";
 import { Orb } from "../components/ui/orb";
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import type { CanonicalRecord, Document } from "../lib/contracts";
 import {
   acknowledgment,
@@ -33,6 +44,31 @@ import {
   panelClass,
 } from "../components/ui";
 
+const propertyClass = cn(
+  inputClass,
+  "border-transparent bg-transparent px-2 text-[13px] shadow-none hover:bg-zinc-100 max-sm:text-base dark:border-transparent dark:bg-transparent dark:shadow-none dark:hover:bg-white/5",
+);
+
+function Property({
+  icon: Mark,
+  label,
+  children,
+}: {
+  icon: LucideIcon;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <label className="grid min-w-0 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-2 text-[13px]">
+      <span className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
+        <Mark className="size-4 shrink-0" aria-hidden />
+        {label}
+      </span>
+      {children}
+    </label>
+  );
+}
+
 function toDocument(value: string): Document {
   return {
     type: "doc",
@@ -44,6 +80,8 @@ function toDocument(value: string): Document {
 }
 
 export default function RecordEditor({
+  notice,
+  workspaceError,
   entry,
   kind,
   workspaceId,
@@ -53,15 +91,20 @@ export default function RecordEditor({
   onClose,
   onNavigatePage,
 }: {
+  notice: string;
+  workspaceError: string;
   entry: CanonicalRecord | null;
   kind: "task" | "page";
   workspaceId: string;
   userId: string;
   csrf: string;
-  onSaved: (entry?: CanonicalRecord) => void;
+  onSaved: (entry?: CanonicalRecord, active?: boolean) => void;
   onClose: () => void;
   onNavigatePage: (recordId?: string, parentId?: string) => void;
 }) {
+  const [section, setSection] = useState(
+    entry?.canEdit ? "Subtasks" : "Comments",
+  );
   const form = useRef<HTMLFormElement>(null);
   const operation = useRef<{ fingerprint: string; id: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -166,7 +209,7 @@ export default function RecordEditor({
       });
       sessionStorage.removeItem(key);
       operation.current = null;
-      onSaved(saved);
+      onSaved(saved, !!form.current);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Save failed.");
       setConflict(
@@ -182,7 +225,7 @@ export default function RecordEditor({
     try {
       const current = await api(path + "/" + entry.id, canonical);
       sessionStorage.removeItem(key);
-      onSaved(current);
+      onSaved(current, !!form.current);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Reload failed.");
     }
@@ -207,7 +250,7 @@ export default function RecordEditor({
         },
       });
       sessionStorage.removeItem(key);
-      onSaved();
+      onSaved(undefined, !!form.current);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Delete failed.");
     } finally {
@@ -233,19 +276,26 @@ export default function RecordEditor({
       setMessage(error instanceof Error ? error.message : "History failed.");
     }
   }
-  return (
+  const task = kind === "task";
+  const content = (
     <section
-      aria-label={entry ? "Record details" : `New ${kind}`}
-      className={`${panelClass} order-1 overflow-hidden xl:sticky xl:top-21.25 xl:order-2 xl:max-h-[calc(100dvh-110px)] xl:overflow-y-auto`}
+      aria-label={
+        entry ? (task ? "Task details" : "Page details") : `New ${kind}`
+      }
+      className={
+        task
+          ? "min-w-0"
+          : `${panelClass} order-1 overflow-hidden xl:sticky xl:top-21.25 xl:order-2 xl:max-h-[calc(100dvh-110px)] xl:overflow-y-auto`
+      }
     >
-      <header className="flex min-h-14 items-center justify-between gap-3 border-b border-zinc-200 px-5 dark:border-zinc-800">
+      <header className="sticky top-0 z-10 flex min-h-14 items-center justify-between gap-3 border-b border-line bg-white px-5 dark:bg-[#121214]">
         <div className="flex items-center gap-2.5">
           <Icon
             name={kind === "task" ? "tasks" : "pages"}
             className="size-4 text-zinc-500 dark:text-zinc-400"
           />
           <h2 className="text-[12px] font-medium">
-            {entry ? "Record details" : `New ${kind}`}
+            {entry ? (task ? "Task details" : "Page details") : `New ${kind}`}
           </h2>
           {entry && <Badge>v{entry.version}</Badge>}
         </div>
@@ -258,7 +308,13 @@ export default function RecordEditor({
           <Icon name="close" className="size-4" />
         </Button>
       </header>
-      <div className="grid gap-5 p-5">
+      <div className="grid min-w-0 gap-5 p-5 sm:p-7">
+        {task && notice && <Notice tone="success">{notice}</Notice>}
+        {task && workspaceError && (
+          <Notice role="alert" tone="error">
+            {workspaceError}
+          </Notice>
+        )}
         <p
           ref={draftNotice}
           hidden
@@ -275,7 +331,10 @@ export default function RecordEditor({
             disabled={busy || (entry !== null && !entry.canEdit)}
             className="grid min-w-0 gap-4 disabled:opacity-65"
           >
-            <Field label="Title">
+            <label className="grid min-w-0 gap-1.5">
+              <span className={task ? "sr-only" : "text-xs font-medium"}>
+                Title
+              </span>
               <input
                 name="title"
                 defaultValue={entry?.title ?? ""}
@@ -286,72 +345,98 @@ export default function RecordEditor({
                 }
                 required
                 maxLength={200}
-                autoFocus
-                className={inputClass}
+                autoFocus={!entry}
+                className={
+                  task
+                    ? `${headingClass} w-full min-w-0 rounded-md bg-transparent py-1 text-2xl outline-none placeholder:text-zinc-500 focus-visible:ring-2 focus-visible:ring-blue-400/60 sm:text-[28px]`
+                    : inputClass
+                }
               />
-            </Field>
-            <Field label="Visibility">
-              <Select
-                aria-label="Visibility"
-                name="visibility"
-                disabled={entry !== null && entry.ownerId !== userId}
-                defaultValue={entry?.visibility ?? "private"}
-                className={inputClass}
-              >
-                <option value="private">Private — invited people only</option>
-                <option value="workspace">Workspace — members can edit</option>
-              </Select>
-            </Field>
-            {kind === "task" ? (
-              <>
-                <div className="grid grid-cols-2 gap-3">
-                  <Field label="Status">
+            </label>
+            <div className="grid min-w-0 gap-1.5">
+              <Property icon={LockKeyhole} label="Visibility">
+                <Select
+                  aria-label="Visibility"
+                  name="visibility"
+                  disabled={entry !== null && entry.ownerId !== userId}
+                  defaultValue={entry?.visibility ?? "private"}
+                  className={task ? propertyClass : inputClass}
+                >
+                  <option value="private">Private — invited people only</option>
+                  <option value="workspace">
+                    Workspace — members can edit
+                  </option>
+                </Select>
+              </Property>
+              {task && (
+                <>
+                  <Property icon={CircleDashed} label="Status">
                     <Select
                       aria-label="Status"
                       name="status"
                       defaultValue={entry?.status ?? "open"}
-                      className={inputClass}
+                      className={`${propertyClass} [&[data-value=done]]:text-emerald-600 dark:[&[data-value=done]]:text-emerald-300 [&[data-value=open]]:text-blue-600 dark:[&[data-value=open]]:text-blue-300`}
                     >
                       <option value="open">Open</option>
                       <option value="done">Complete</option>
                     </Select>
-                  </Field>
-                  <Field label="Priority">
+                  </Property>
+                  <Property icon={Flag} label="Priority">
                     <Select
                       aria-label="Priority"
                       name="priority"
                       defaultValue={entry?.priority ?? "normal"}
-                      className={inputClass}
+                      className={`${propertyClass} capitalize [&[data-value=high]]:text-amber-700 dark:[&[data-value=high]]:text-amber-300 [&[data-value=urgent]]:text-rose-600 dark:[&[data-value=urgent]]:text-rose-300`}
                     >
                       {["low", "normal", "high", "urgent"].map((value) => (
                         <option key={value}>{value}</option>
                       ))}
                     </Select>
-                  </Field>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <Field label="Deadline">
+                  </Property>
+
+                  {entry && (
+                    <div className="grid min-w-0 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-2 text-[13px]">
+                      <span className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
+                        <CalendarPlus className="size-4 shrink-0" aria-hidden />
+                        Created
+                      </span>
+                      <time dateTime={entry.createdAt} className="px-2 py-1.5">
+                        {new Date(entry.createdAt).toLocaleDateString(
+                          undefined,
+                          {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                            hour: "numeric",
+                            minute: "2-digit",
+                          },
+                        )}
+                      </time>
+                    </div>
+                  )}
+                  <Property icon={CalendarDays} label="Deadline">
                     <input
                       name="deadline"
                       type="date"
                       defaultValue={entry?.deadline ?? ""}
-                      className={inputClass}
+                      className={task ? propertyClass : inputClass}
                     />
-                  </Field>
-                  <Field label="Estimate (minutes)">
+                  </Property>
+                  <Property icon={Clock3} label="Estimate (minutes)">
                     <input
                       name="estimate"
                       type="number"
                       min={1}
                       max={10080}
                       defaultValue={entry?.estimateMinutes ?? ""}
-                      placeholder="e.g. 30"
-                      className={inputClass}
+                      placeholder="No estimate"
+                      className={task ? propertyClass : inputClass}
                     />
-                  </Field>
-                </div>
-              </>
-            ) : (
+                  </Property>
+                </>
+              )}
+            </div>
+            {!task && (
               <>
                 {!entry && (
                   <Field
@@ -413,7 +498,17 @@ export default function RecordEditor({
                 variant="primary"
                 disabled={busy || conflict}
               >
-                {busy ? <Orb state="solving" size={20} display={16} theme="auto" interactive={false} /> : <Icon name="check" className="size-3.5" />}
+                {busy ? (
+                  <Orb
+                    state="solving"
+                    size={20}
+                    display={16}
+                    theme="auto"
+                    interactive={false}
+                  />
+                ) : (
+                  <Icon name="check" className="size-3.5" />
+                )}
                 {busy ? "Saving…" : entry ? "Save changes" : `Create ${kind}`}
               </Button>
               {entry && (
@@ -440,100 +535,137 @@ export default function RecordEditor({
         )}
         {entry && (
           <>
-            <section className="grid gap-3 border-t border-zinc-200 pt-5 dark:border-zinc-800">
-              <h3 className={`${headingClass} text-[12px]`}>
-                Record information
-              </h3>
-              <dl className="grid grid-cols-[70px_minmax(0,1fr)] gap-x-3 gap-y-2 text-[10px]">
-                <dt className={mutedClass}>Source</dt>
-                <dd className="inline-flex items-center gap-1.5">
-                  <span className="size-1.5 rounded-full bg-zinc-900 dark:bg-zinc-100" />
-                  tantu
-                </dd>
-                <dt className={mutedClass}>Record ID</dt>
-                <dd
-                  className={`break-all font-mono leading-relaxed ${mutedClass}`}
-                >
-                  {entry.id}
-                </dd>
-              </dl>
-              <div className="flex flex-wrap gap-2">
-                {entry.parentId && (
-                  <Button
-                    size="sm"
-                    onClick={() => onNavigatePage(entry.parentId ?? undefined)}
-                  >
-                    <Icon name="folder" className="size-3.5" />
-                    Open parent page
-                  </Button>
-                )}
-                {entry.kind === "page" && entry.canEdit && (
-                  <Button
-                    size="sm"
-                    onClick={() => onNavigatePage(undefined, entry.id)}
-                  >
-                    <Icon name="plus" className="size-3.5" />
-                    Add nested page
-                  </Button>
-                )}
-                <Button size="sm" onClick={loadHistory}>
-                  <Icon name="history" className="size-3.5" />
-                  View history
-                </Button>
-              </div>
-              {history.length > 0 && (
-                <ol
-                  className={`grid gap-2 rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-[10px] dark:border-zinc-800 dark:bg-zinc-900/60 ${mutedClass}`}
-                >
-                  {history.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ol>
-              )}
-            </section>
-            {entry.kind === "task" && (
-              <RecurrencePanel
-                workspaceId={workspaceId}
-                taskId={entry.id}
-                canEdit={entry.canEdit}
-                csrf={csrf}
-              />
-            )}
-            {entry.kind === "task" && entry.canEdit && (
-              <>
-                <TaskCoordination
-                  workspaceId={workspaceId}
-                  taskId={entry.id}
-                  csrf={csrf}
-                />
-                <WorkActions
-                  workspaceId={workspaceId}
-                  csrf={csrf}
-                  targets={[entry]}
-                  onApplied={onClose}
-                />
-              </>
-            )}
-            <RecordContext
-              entry={entry}
-              workspaceId={workspaceId}
-              csrf={csrf}
-              onReload={() => {
-                api(path + "/" + entry.id, canonical)
-                  .then(onSaved)
-                  .catch((error: unknown) =>
-                    setMessage(
-                      error instanceof Error ? error.message : "Reload failed.",
-                    ),
-                  );
-              }}
-            />
             <FilePanel
               workspaceId={workspaceId}
               recordId={entry.id}
               csrf={csrf}
               canEdit={entry.canEdit}
             />
+            {task && (
+              <div
+                role="group"
+                aria-label="Task sections"
+                className="flex flex-wrap gap-4 border-b border-line"
+              >
+                {(entry.canEdit
+                  ? ["Subtasks", "Comments", "Activity", "More"]
+                  : ["Comments", "Activity", "More"]
+                ).map((label) => (
+                  <Button
+                    key={label}
+                    size="sm"
+                    variant="ghost"
+                    aria-pressed={section === label}
+                    onClick={() => setSection(label)}
+                    className="rounded-none px-0 pb-2 aria-pressed:text-blue-600 aria-pressed:shadow-[inset_0_-2px_0_currentColor] dark:aria-pressed:text-blue-400"
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+            )}
+            <div hidden={task && section !== "Activity"}>
+              <section className="grid gap-3 border-t border-zinc-200 pt-5 dark:border-zinc-800">
+                <h3 className={`${headingClass} text-[12px]`}>
+                  Record information
+                </h3>
+                <dl className="grid grid-cols-[70px_minmax(0,1fr)] gap-x-3 gap-y-2 text-[10px]">
+                  <dt className={mutedClass}>Created</dt>
+                  <dd>{new Date(entry.createdAt).toLocaleString()}</dd>
+                  <dt className={mutedClass}>Source</dt>
+                  <dd className="inline-flex items-center gap-1.5">
+                    <span className="size-1.5 rounded-full bg-zinc-900 dark:bg-zinc-100" />
+                    tantu
+                  </dd>
+                  <dt className={mutedClass}>Record ID</dt>
+                  <dd
+                    className={`font-mono leading-relaxed break-all ${mutedClass}`}
+                  >
+                    {entry.id}
+                  </dd>
+                </dl>
+                <div className="flex flex-wrap gap-2">
+                  {entry.parentId && (
+                    <Button
+                      size="sm"
+                      onClick={() =>
+                        onNavigatePage(entry.parentId ?? undefined)
+                      }
+                    >
+                      <Icon name="folder" className="size-3.5" />
+                      Open parent page
+                    </Button>
+                  )}
+                  {entry.kind === "page" && entry.canEdit && (
+                    <Button
+                      size="sm"
+                      onClick={() => onNavigatePage(undefined, entry.id)}
+                    >
+                      <Icon name="plus" className="size-3.5" />
+                      Add nested page
+                    </Button>
+                  )}
+                  <Button size="sm" onClick={loadHistory}>
+                    <Icon name="history" className="size-3.5" />
+                    View history
+                  </Button>
+                </div>
+                {history.length > 0 && (
+                  <ol
+                    className={`grid gap-2 rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-[10px] dark:border-zinc-800 dark:bg-zinc-900/60 ${mutedClass}`}
+                  >
+                    {history.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ol>
+                )}
+              </section>
+            </div>
+            <div hidden={task && section !== "Comments"}>
+              <RecordContext
+                entry={entry}
+                workspaceId={workspaceId}
+                csrf={csrf}
+                onReload={() => {
+                  api(path + "/" + entry.id, canonical)
+                    .then((value) => onSaved(value, !!form.current))
+                    .catch((error: unknown) =>
+                      setMessage(
+                        error instanceof Error
+                          ? error.message
+                          : "Reload failed.",
+                      ),
+                    );
+                }}
+              />
+            </div>
+            {entry.kind === "task" && entry.canEdit && (
+              <div hidden={section !== "Subtasks"}>
+                <TaskCoordination
+                  workspaceId={workspaceId}
+                  taskId={entry.id}
+                  csrf={csrf}
+                />
+              </div>
+            )}
+            {task && (
+              <div hidden={section !== "More"} className="space-y-4">
+                <RecurrencePanel
+                  workspaceId={workspaceId}
+                  taskId={entry.id}
+                  canEdit={entry.canEdit}
+                  csrf={csrf}
+                />
+                {entry.canEdit && (
+                  <WorkActions
+                    workspaceId={workspaceId}
+                    csrf={csrf}
+                    targets={[entry]}
+                    onApplied={onClose}
+                  />
+                )}
+              </div>
+            )}
             <p
               className={`flex items-start gap-2 text-[10px] leading-relaxed ${mutedClass}`}
             >
@@ -546,4 +678,5 @@ export default function RecordEditor({
       </div>
     </section>
   );
+  return task ? <TaskDrawer onClose={onClose}>{content}</TaskDrawer> : content;
 }

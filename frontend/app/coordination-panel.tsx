@@ -314,98 +314,141 @@ export function TaskCoordination({
       setBusy(false);
     }
   }
+  const subtasks = data ? list(data.subtasks, record) : [];
+  const completed = subtasks.filter((task) => task.status === "done").length;
   return (
-    <details className="border-t border-[#dedfeb] pt-4 dark:border-[#303032]">
-      <summary
-        className="cursor-pointer text-[12px] font-medium"
-        onClick={() => {
-          api(`/workspaces/${workspaceId}/tasks?limit=50`, page)
-            .then((value) => setTasks(value.items))
-            .catch((error: unknown) =>
-              setMessage(
-                error instanceof Error ? error.message : "Tasks unavailable.",
-              ),
-            );
-        }}
-      >
-        Assignment and subtasks
-      </summary>
-      <div className="mt-4 grid gap-3">
-        <Notice>{message}</Notice>
-        {data && (
-          <>
-            <form
-              key={integer(record(data.details).version)}
-              onSubmit={(event) => void save(event)}
-              className="grid gap-3"
-            >
-              <Field label="Parent task">
-                <Select
-                  aria-label="Parent task"
-                  name="parentTaskId"
-                  defaultValue={String(record(data.details).parentTaskId ?? "")}
-                  className={inputClass}
+    <div className="grid min-w-0 gap-4">
+      <Notice>{message}</Notice>
+      {data && (
+        <div className="grid gap-3">
+          {subtasks.length ? (
+            <>
+              <label className="flex items-center gap-3 text-xs text-zinc-500 dark:text-zinc-400">
+                <progress
+                  aria-label="Subtask progress"
+                  className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full accent-blue-500"
+                  value={completed}
+                  max={subtasks.length}
+                />
+                {completed} of {subtasks.length} complete
+              </label>
+              {subtasks.map((task) => (
+                <p
+                  key={string(task.id)}
+                  className="flex items-center gap-3 text-[13px] wrap-anywhere"
                 >
-                  <option value="">No parent</option>
-                  {tasks
-                    .filter((task) => task.id !== taskId)
-                    .map((task) => (
-                      <option key={task.id} value={task.id}>
-                        {task.title}
+                  <span
+                    aria-label={string(task.status)}
+                    role="img"
+                    className={
+                      task.status === "done"
+                        ? "grid size-4 shrink-0 place-items-center rounded bg-blue-500 text-xs text-white"
+                        : "size-4 shrink-0 rounded border border-zinc-500"
+                    }
+                  >
+                    {task.status === "done" ? "✓" : ""}
+                  </span>
+                  {string(task.title)}
+                </p>
+              ))}
+            </>
+          ) : (
+            <p className="text-[13px] text-zinc-600 dark:text-zinc-400">
+              No subtasks yet. Set this task as a parent to link another task.
+            </p>
+          )}
+          {list(data.prerequisites, record).map((task) => (
+            <p key={string(task.id)} className="text-[11px]">
+              Prerequisite: {string(task.title)} · {string(task.status)}
+            </p>
+          ))}
+        </div>
+      )}
+      <details className="border-t border-[#dedfeb] pt-4 dark:border-[#303032]">
+        <summary
+          className="cursor-pointer text-[12px] font-medium"
+          onClick={() => {
+            api(`/workspaces/${workspaceId}/tasks?limit=50`, page)
+              .then((value) => setTasks(value.items))
+              .catch((error: unknown) =>
+                setMessage(
+                  error instanceof Error ? error.message : "Tasks unavailable.",
+                ),
+              );
+          }}
+        >
+          Assignment and subtasks
+        </summary>
+        <div className="mt-4 grid gap-3">
+          {data && (
+            <>
+              <form
+                key={integer(record(data.details).version)}
+                onSubmit={(event) => void save(event)}
+                className="grid gap-3"
+              >
+                <Field label="Parent task">
+                  <Select
+                    aria-label="Parent task"
+                    name="parentTaskId"
+                    defaultValue={String(
+                      record(data.details).parentTaskId ?? "",
+                    )}
+                    className={inputClass}
+                  >
+                    <option value="">No parent</option>
+                    {tasks
+                      .filter((task) => task.id !== taskId)
+                      .map((task) => (
+                        <option key={task.id} value={task.id}>
+                          {task.title}
+                        </option>
+                      ))}
+                  </Select>
+                </Field>
+                <Field label="Assignee">
+                  <Select
+                    aria-label="Assignee"
+                    name="assigneeId"
+                    defaultValue={String(record(data.details).assigneeId ?? "")}
+                    className={inputClass}
+                  >
+                    <option value="">Unassigned</option>
+                    {list(data.candidates, record).map((member) => (
+                      <option key={string(member.id)} value={string(member.id)}>
+                        {string(member.name)}
                       </option>
                     ))}
-                </Select>
-              </Field>
-              <Field label="Assignee">
-                <Select
-                  aria-label="Assignee"
-                  name="assigneeId"
-                  defaultValue={String(record(data.details).assigneeId ?? "")}
-                  className={inputClass}
-                >
-                  <option value="">Unassigned</option>
-                  {list(data.candidates, record).map((member) => (
-                    <option key={string(member.id)} value={string(member.id)}>
-                      {string(member.name)}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field label="Milestone">
-                <Select
-                  aria-label="Milestone"
-                  name="milestoneId"
-                  defaultValue={String(record(data.details).milestoneId ?? "")}
-                  className={inputClass}
-                >
-                  <option value="">No milestone</option>
-                  {list(data.milestones, record).map((milestone) => (
-                    <option
-                      key={string(milestone.id)}
-                      value={string(milestone.id)}
-                    >
-                      {string(milestone.title)}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Button type="submit" disabled={busy}>
-                Save assignment and parent
-              </Button>
-            </form>
-            {list(data.subtasks, record).map((task) => (
-              <p key={string(task.id)} className="text-[11px]">
-                Subtask: {string(task.title)} · {string(task.status)}
-              </p>
-            ))}
-            {list(data.prerequisites, record).map((task) => (
-              <p key={string(task.id)} className="text-[11px]">
-                Prerequisite: {string(task.title)} · {string(task.status)}
-              </p>
-            ))}
-          </>
-        )}
-      </div>
-    </details>
+                  </Select>
+                </Field>
+                <Field label="Milestone">
+                  <Select
+                    aria-label="Milestone"
+                    name="milestoneId"
+                    defaultValue={String(
+                      record(data.details).milestoneId ?? "",
+                    )}
+                    className={inputClass}
+                  >
+                    <option value="">No milestone</option>
+                    {list(data.milestones, record).map((milestone) => (
+                      <option
+                        key={string(milestone.id)}
+                        value={string(milestone.id)}
+                      >
+                        {string(milestone.title)}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Button type="submit" disabled={busy}>
+                  Save assignment and parent
+                </Button>
+              </form>
+            </>
+          )}
+        </div>
+      </details>
+    </div>
   );
 }

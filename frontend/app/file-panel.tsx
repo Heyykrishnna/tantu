@@ -43,7 +43,10 @@ export default function FilePanel({
   useEffect(() => {
     return pollWhileVisible(
       refresh,
-      error => setMessage(error instanceof Error ? error.message : "Files are unavailable."),
+      (error) =>
+        setMessage(
+          error instanceof Error ? error.message : "Files are unavailable.",
+        ),
       document,
     );
   }, [refresh]);
@@ -133,10 +136,10 @@ export default function FilePanel({
   return (
     <section
       aria-label="Attachments"
-      className="border-t border-[#e6e8ef] pt-5 dark:border-[#303034]"
+      className="min-w-0 border-t border-line pt-4"
     >
       <div className="mb-1 flex items-center gap-2">
-        <Icon name="file" className="size-3.5 text-[#9690d2]" />
+        <Icon name="file" className="size-3.5 text-zinc-500" />
         <h3 className="text-[12px] font-medium">Attachments</h3>
         <span className={`ml-auto text-[10px] ${mutedClass}`}>
           {files.length} files
@@ -227,29 +230,23 @@ export default function FilePanel({
             </li>
           ))}
         </ul>
-      ) : (
-        <div
-          className={`mb-4 rounded-lg border border-dashed border-[#dfe2ec] px-3 py-5 text-center text-[11px] dark:border-[#39393e] ${mutedClass}`}
-        >
-          No files attached to this record.
-        </div>
-      )}
+      ) : null}
       {canEdit && (
-        <form onSubmit={upload} className="grid gap-3">
-          <Field label="Add a file">
-            <input
-              name="file"
-              type="file"
-              required
-              className={`${inputClass} py-2 text-[10px] file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-[#ecebf7] file:px-2 file:py-1 file:text-[10px] file:text-[#7366a8] dark:file:bg-[#343044] dark:file:text-[#c2b7ee]`}
-            />
-          </Field>
-          <Button
-            type="submit"
-            size="sm"
-            className="justify-self-start"
-            disabled={busy}
-          >
+        <form
+          onSubmit={upload}
+          className="flex min-w-0 flex-wrap items-end gap-2"
+        >
+          <div className="min-w-0 flex-1">
+            <Field label="Add a file">
+              <input
+                name="file"
+                type="file"
+                required
+                className={`${inputClass} py-2 text-[10px] file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-zinc-100 file:px-2 file:py-1 file:text-[10px] file:text-zinc-700 dark:file:bg-zinc-800 dark:file:text-zinc-200`}
+              />
+            </Field>
+          </div>
+          <Button type="submit" size="sm" className="mb-1" disabled={busy}>
             <Icon name="plus" className="size-3.5" />
             {busy ? "Please wait…" : "Upload file"}
           </Button>

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import MotionBoundary from "../components/ui/motion-boundary";
@@ -17,6 +17,14 @@ const poppins = localFont({
   variable: "--font-poppins",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f8f9fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0c0e" },
+  ],
+};
 
 export const metadata: Metadata = {
   title: "tantu — Your work, considered",
