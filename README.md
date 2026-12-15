@@ -20,7 +20,7 @@ tantu is a private workspace for tasks and pages, designed to grow into connecte
 - Upload bounded private files into quarantine. Downloads require a clean scan, a current session, live record access and a short-lived signed token.
 - Inspect authorized activity and internal jobs, cancel pending work and retry failed internal processing.
 
-The interface includes a keyboard command palette, title search, light/dark themes and responsive layouts. Native form controls and automated keyboard/mobile tests support the local accessibility baseline; manual assistive-technology qualification remains open.
+On Tasks, switch between Board and List. The board groups loaded tasks into To do, High priority (high or urgent), and Completed. Open a card to edit it in the side panel. Escape returns to the board. The desktop sidebar collapses to icons, and mobile navigation opens in a drawer. The workspace also includes a keyboard command palette, title search and light/dark themes. Native form controls and automated keyboard/mobile tests support the local accessibility baseline; manual assistive-technology qualification remains open.
 
 ## Run locally
 

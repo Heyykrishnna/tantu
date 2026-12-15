@@ -1,6 +1,6 @@
 # Tantu architecture atlas
 
-Reviewed on 2 November 2026 against repository revision `4739adf6a360658bf57fb3e792b685dea42f9d2c`. CI configuration and frontend dependencies refreshed at `b69a7b815eb3d2c984957f5d41a0c6bc1317d9d8`. This atlas documents the implemented system; it does not certify a deployed environment. The interactive diagrams include searchable nodes, source links, live/still motion, light/dark themes and export controls. Each HTML file is standalone and can be opened locally without installing a frontend application.
+Reviewed on 2 November 2026 against repository revision `4739adf6a360658bf57fb3e792b685dea42f9d2c`. CI configuration and frontend dependencies refreshed at `76e131143491763c1a96d76285bee5e1e1bbc57c`. This atlas documents the implemented system; it does not certify a deployed environment. The interactive diagrams include searchable nodes, source links, live/still motion, light/dark themes and export controls. Each HTML file is standalone and can be opened locally without installing a frontend application.
 
 - [Runtime architecture](diagrams/runtime/tantu-architecture.html): user entry, frontend proxy, backend, database/queue, worker, private files, scanner and external systems.
 - [Canonical save workflow](diagrams/workflow/canonical-save.html): authorization, operation replay, version conflicts, atomic persistence, asynchronous processing and bounded recovery.
@@ -24,7 +24,7 @@ The API and worker share a private filesystem directory. API code writes uploads
 | --- | --- | --- |
 | Runtime / package manager | Node.js 24, npm 11; package manager `npm@11.8.0` | Three independent locked npm packages; no new application dependency was added for this atlas |
 | Frontend | Next.js 16.4.6, React / React DOM 19.3.0 | App Router, server delivery and browser workspace; `/api/v1` proxy |
-| UI | Tailwind CSS 4.3.3, Lucide React, Motion, GSAP | Styling, icons and interaction animation; resolved versions in technology inventory |
+| UI | Tailwind CSS 4.3.4, Lucide React, Motion, GSAP | Styling, icons and interaction animation; resolved versions in technology inventory |
 | Rich text / collaboration | Tiptap 3.32.2, Yjs 13.6.33 | Collaborative updates and presence over HTTP polling; no WebSocket server is configured |
 | Backend | Fastify 5.12.7, TypeScript 5.9.3 | Schema validation, sanitized failures and registered feature modules |
 | PostgreSQL client / jobs | pg 8.23.1, pg-boss 12.30.0 | Scoped transactions, durable queues and job fencing |

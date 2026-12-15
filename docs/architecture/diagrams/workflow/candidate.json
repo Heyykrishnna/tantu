@@ -9,7 +9,7 @@
     "output": "docs/architecture/diagrams/workflow/canonical-save.html",
     "repository": {
       "url": "https://github.com/Heyykrishnna/tantu.git",
-      "revision": "b69a7b815eb3d2c984957f5d41a0c6bc1317d9d8",
+      "revision": "76e131143491763c1a96d76285bee5e1e1bbc57c",
       "provider": "github",
       "link_mode": "web"
     },
@@ -394,7 +394,7 @@
       "dot": "slate",
       "title": "Repository evidence",
       "items": [
-        "Source links are pinned to Git revision b69a7b815eb3d2c984957f5d41a0c6bc1317d9d8.",
+        "Source links are pinned to Git revision 76e131143491763c1a96d76285bee5e1e1bbc57c.",
         "No network calls, real provider sends, deployment or production certification are implied by this diagram."
       ]
     }

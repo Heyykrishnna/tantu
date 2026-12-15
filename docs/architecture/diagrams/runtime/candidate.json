@@ -8,7 +8,7 @@
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/Heyykrishnna/tantu.git",
-      "revision": "b69a7b815eb3d2c984957f5d41a0c6bc1317d9d8",
+      "revision": "76e131143491763c1a96d76285bee5e1e1bbc57c",
       "provider": "github",
       "link_mode": "web"
     }
@@ -58,7 +58,7 @@
         {
           "path": "frontend/package.json",
           "line": 1,
-          "end_line": 51
+          "end_line": 54
         }
       ],
       "tag": "HTTP :3000"
@@ -347,7 +347,7 @@
       "title": "Browser and frontend",
       "items": [
         "Next.js App Router serves the workspace; /api/v1 rewrites to BACKEND_ORIGIN. No separate frontend database connection.",
-        "React 19.3.0, Next.js 16.4.6, Tailwind CSS 4.3.3, Tiptap 3.32.2 and Yjs 13.6.33 are lockfile versions.",
+        "React 19.3.0, Next.js 16.4.6, Tailwind CSS 4.3.4, Tiptap 3.32.2 and Yjs 13.6.33 are lockfile versions.",
         "Yjs updates and presence use HTTP polling; this is not a WebSocket deployment."
       ]
     },
@@ -400,7 +400,7 @@
       "dot": "slate",
       "title": "Evidence and scope",
       "items": [
-        "Source links are pinned to Git revision b69a7b815eb3d2c984957f5d41a0c6bc1317d9d8.",
+        "Source links are pinned to Git revision 76e131143491763c1a96d76285bee5e1e1bbc57c.",
         "This is a runtime overview; module details, schema families, contracts, recovery and synchronization commands are documented alongside the diagrams.",
         "Source inspection establishes implementation structure, not production certification or the outcome of every application test."
       ]

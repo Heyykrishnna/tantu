@@ -96,9 +96,21 @@ test("real task/page persistence, conflict recovery, keyboard and responsive she
   await page.reload();
   await expect(page.getByLabel("Title", { exact: true })).toHaveValue("Prepare a considered release");
   await chooseOption(page.getByLabel("Status", { exact: true }), "done");
+  let releaseSave: () => void = () => { throw new Error("Save gate unavailable"); };
+  const pending = new Promise<void>(resolve => { releaseSave = resolve; });
+  await page.route(`**/tasks/${id}`, async route => {
+    if (route.request().method() === "PATCH") await pending;
+    await route.continue();
+  });
   await page.getByRole("button", { name: "Save changes", exact: true }).click();
-  await expect(page.getByRole("button", { name: /Prepare a considered release/ })).toContainText("Complete");
-  expect(new URL(page.url()).searchParams.get("r")).toBe(id);
+  await expect(page.getByRole("combobox", { name: "Status", exact: true })).toContainText("Complete");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Task details" })).toHaveCount(0);
+  releaseSave();
+  const completed = page.getByRole("button", { name: /Prepare a considered release/ });
+  await expect(completed).toContainText("Complete");
+  await completed.click();
+  await expect(page).toHaveURL(new RegExp("r=" + id + "$"));
   await page.getByLabel("Title", { exact: true }).fill("My unsaved draft");
   const concurrent = await environment.app.inject({ method: "PATCH", url: `/api/v1/workspaces/${owner.workspaceId}/tasks/${id}`, headers: owner.headers, payload: { title: "Concurrent change", expectedVersion: 2, operationId: randomUUID() } });
   expect(concurrent.statusCode).toBe(200);
@@ -382,4 +394,47 @@ test("settings retain drafts, requests and navigation when revisiting sections",
   await page.getByRole("link", { name: "Workspace settings", exact: true }).click();
   await expect(page.getByLabel("Timezone", { exact: true })).toHaveValue("Europe/London");
   await expect(navigation).toHaveAttribute("data-continuity", "retained");
+});
+
+test("task board, sidebar rail and task drawer preserve the current workspace", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const title = "Finalize the launch brief";
+  const task = await environment.app.inject({
+    method: "POST",
+    url: `/api/v1/workspaces/${owner.workspaceId}/tasks`,
+    headers: owner.headers,
+    payload: { title, priority: "high", estimateMinutes: 45, operationId: randomUUID() },
+  });
+  expect(task.statusCode).toBe(201);
+  await login(page);
+  const card = page.getByRole("button", { name: new RegExp(title) });
+  await expect(card).toContainText("45 min");
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  await expect(page.getByRole("link", { name: "Tasks", exact: true })).toHaveAttribute("aria-current", "page");
+  await page.screenshot({ path: ".artifacts/l1a-browser/sidebar-rail.png", animations: "disabled" });
+  await page.getByRole("button", { name: "Expand sidebar" }).press("Enter");
+  await page.getByRole("button", { name: "List", exact: true }).click();
+  await expect(card).toContainText("Open task");
+  await page.getByRole("button", { name: "Board", exact: true }).click();
+  await card.press("Enter");
+  const drawer = page.getByRole("dialog", { name: "Task details" });
+  await expect(drawer.getByLabel("Title", { exact: true })).toHaveValue(title);
+  await expect(drawer.getByText(/No subtasks yet/)).toBeVisible();
+  await page.screenshot({ path: ".artifacts/l1a-browser/task-details.png", animations: "disabled" });
+  await drawer.getByRole("button", { name: "Comments", exact: true }).click();
+  await drawer.getByLabel("Add a comment").fill("Keep this draft");
+  await drawer.getByRole("button", { name: "Activity", exact: true }).click();
+  await expect(drawer.getByRole("button", { name: "View history" })).toBeVisible();
+  await drawer.getByRole("button", { name: "Comments", exact: true }).click();
+  await expect(drawer.getByLabel("Add a comment")).toHaveValue("Keep this draft");
+  await page.keyboard.press("Escape");
+  await expect(card).toBeFocused();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await card.click();
+  await expect(drawer).toBeVisible();
+  expect(await drawer.evaluate(node => Array.from(node.children).every(child => child.scrollWidth <= child.clientWidth))).toBe(true);
+  await page.screenshot({ path: ".artifacts/l1a-browser/mobile-task.png", animations: "disabled" });
+  await drawer.getByRole("button", { name: "Close record details" }).click();
+  await expect(drawer).toHaveCount(0);
 });

@@ -535,3 +535,50 @@ test("collection creation opens a focus-managed dialog", async ({ page }) => {
   await page.getByText("Create a collection on a page", { exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Create a collection on a page", exact: true })).toBeVisible();
 });
+
+for (const width of [390, 1440]) {
+  test(`task layouts keep long titles within a ${width}px viewport`, async ({ page }) => {
+    const title = "A".repeat(200);
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const session = await page.context().newCDPSession(page);
+    await session.send("Network.enable");
+    await session.send("Network.setCacheDisabled", { cacheDisabled: true });
+    await session.send("Network.emulateNetworkConditions", {
+      offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 93750,
+    });
+    await page.addInitScript(() => {
+      const observer = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if ("hadRecentInput" in entry && !entry.hadRecentInput && "value" in entry) {
+            const data = document.documentElement.dataset;
+            data.shift = String(Number(data.shift ?? 0) + Number(entry.value));
+          }
+        }
+      });
+      observer.observe({ type: "layout-shift", buffered: true });
+    });
+    await page.route("**/workspaces/*/tasks?*", route => route.fulfill({
+      json: {
+        items: [{
+          id: "00000000-0000-4000-8000-000000000003", workspaceId, ownerId: userId,
+          kind: "task", title, visibility: "private", parentId: null, body: { type: "doc", content: [] },
+          status: "open", priority: "urgent", deadline: null, estimateMinutes: null,
+          version: 1, canEdit: true, createdAt: preferences.updatedAt, updatedAt: preferences.updatedAt,
+        }],
+        nextCursor: null,
+      },
+    }));
+    await page.goto(`/tasks?w=${workspaceId}`);
+    const item = page.getByRole("region", { name: "Task list" }).getByText(title, { exact: true });
+    await expect(item).toBeVisible({ timeout: 15000 });
+    await page.evaluate(() => document.fonts.ready);
+    const shift = await page.evaluate(() => Number(document.documentElement.dataset.shift ?? 0));
+    expect(shift).toBeLessThanOrEqual(0.1);
+    for (const layout of ["Board", "List"]) {
+      await page.getByRole("button", { name: layout, exact: true }).click();
+      await expect(item).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    }
+  });
+}
