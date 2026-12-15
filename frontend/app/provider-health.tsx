@@ -1,7 +1,9 @@
 "use client";
+import { Disclosure } from "@/components/ui/disclosure";
+import { Activity } from "@/components/snap-icons";
 import { useEffect, useState } from "react";
 import { api, list, record, string } from "../lib/api";
-import { Button, Notice, panelClass } from "../components/ui";
+import { Button, Notice } from "../components/ui";
 function health(value: unknown) {
   const data = record(value);
   return {
@@ -47,10 +49,10 @@ export default function ProviderHealth({
     return () => controller.abort();
   }, [path]);
   return (
-    <details className={`${panelClass} p-4 text-xs`}>
-      <summary className="cursor-pointer font-medium">
-        Connection health and synchronization coverage
-      </summary>
+    <Disclosure
+      icon={Activity}
+      label="Connection health and synchronization coverage"
+    >
       {error && <Notice>{error}</Notice>}
       {value && (
         <div className="mt-3 grid gap-2">
@@ -103,6 +105,6 @@ export default function ProviderHealth({
       >
         Refresh connection health
       </Button>
-    </details>
+    </Disclosure>
   );
 }

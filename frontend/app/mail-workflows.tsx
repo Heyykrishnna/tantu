@@ -1,4 +1,6 @@
 "use client";
+import { Disclosure } from "@/components/ui/disclosure";
+import { Mail } from "@/components/snap-icons";
 import { Select } from "@/components/ui/select";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -10,7 +12,6 @@ import {
   Field,
   Notice,
   inputClass,
-  panelClass,
   mutedClass,
 } from "../components/ui";
 export default function MailWorkflows({
@@ -177,10 +178,10 @@ export default function MailWorkflows({
     });
   }
   return (
-    <details className={`${panelClass} p-5`}>
-      <summary className="cursor-pointer text-[12px] font-medium">
-        Reply, forward, edit drafts and manage personal mail
-      </summary>
+    <Disclosure
+      icon={Mail}
+      label="Reply, forward, edit drafts and manage personal mail"
+    >
       <div className="mt-4 grid gap-4">
         <Notice role="alert" tone="error">
           {message}
@@ -384,6 +385,6 @@ export default function MailWorkflows({
             </div>
           ))}
       </div>
-    </details>
+    </Disclosure>
   );
 }

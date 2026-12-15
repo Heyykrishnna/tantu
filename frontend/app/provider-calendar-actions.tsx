@@ -1,4 +1,6 @@
 "use client";
+import { Disclosure } from "@/components/ui/disclosure";
+import { Calendar } from "@/components/snap-icons";
 import { Select } from "@/components/ui/select";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -8,7 +10,6 @@ import {
   Field,
   Notice,
   inputClass,
-  panelClass,
   mutedClass,
   Badge,
 } from "../components/ui";
@@ -116,10 +117,7 @@ export default function CalendarActions({
     }
   }
   return (
-    <details className={`${panelClass} p-5`}>
-      <summary className="cursor-pointer text-[12px] font-medium">
-        Reviewed provider calendar actions
-      </summary>
+    <Disclosure icon={Calendar} label="Reviewed provider calendar actions">
       <div className="mt-4 grid gap-4">
         <Notice role="alert" tone="error">
           {message}
@@ -376,6 +374,6 @@ export default function CalendarActions({
           delivery.
         </p>
       </div>
-    </details>
+    </Disclosure>
   );
 }

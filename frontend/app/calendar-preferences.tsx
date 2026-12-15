@@ -1,17 +1,13 @@
 "use client";
+import { Disclosure } from "@/components/ui/disclosure";
+import { SlidersHorizontal } from "@/components/snap-icons";
 import { Select } from "@/components/ui/select";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { acknowledgment, api, choice, list, record, string } from "../lib/api";
 import { integer } from "../lib/projects";
 import { connections } from "../lib/providers";
-import {
-  Button,
-  Field,
-  Notice,
-  inputClass,
-  panelClass,
-} from "../components/ui";
+import { Button, Field, Notice, inputClass } from "../components/ui";
 export function preferences(value: unknown) {
   const row = record(value);
   return {
@@ -100,10 +96,10 @@ export default function CalendarPreferences({
     }
   }
   return (
-    <details className={`${panelClass} p-4`}>
-      <summary className="cursor-pointer text-[12px] font-medium">
-        Working hours, buffers and calendar overlays
-      </summary>
+    <Disclosure
+      icon={SlidersHorizontal}
+      label="Working hours, buffers and calendar overlays"
+    >
       <Notice>{message}</Notice>
       {data && (
         <form
@@ -220,6 +216,6 @@ export default function CalendarPreferences({
           </Button>
         </form>
       )}
-    </details>
+    </Disclosure>
   );
 }

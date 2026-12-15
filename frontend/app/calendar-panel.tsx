@@ -1,5 +1,7 @@
 "use client";
 
+import { Disclosure } from "@/components/ui/disclosure";
+import { CalendarDays } from "@/components/snap-icons";
 import { Select } from "@/components/ui/select";
 import { CandyButton } from "@/components/ui/candy-button";
 import CalendarPreferences, { preferences } from "./calendar-preferences";
@@ -18,6 +20,7 @@ import {
   Button,
   Field,
   Notice,
+  pageTitleClass,
   headingClass,
   inputClass,
   mutedClass,
@@ -278,7 +281,7 @@ export default function CalendarPanel({
     <section className="grid gap-5">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className={`${headingClass} text-2xl`}>Calendar</h1>
+          <h1 className={pageTitleClass}>Calendar</h1>
           <p className={`mt-2 text-[12px] ${mutedClass}`}>
             Plan focused work without moving task deadlines.
           </p>
@@ -359,9 +362,19 @@ export default function CalendarPanel({
       </div>
       {overlayCoverage && <Notice>{overlayCoverage}</Notice>}
       {loading ? (
-        <div className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}>
-          <Orb state="solving" interactive={false} theme="auto" size={64} display={44} />
-          <p className={`text-xs font-medium ${mutedClass}`}>Loading schedule…</p>
+        <div
+          className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}
+        >
+          <Orb
+            state="solving"
+            interactive={false}
+            theme="auto"
+            size={64}
+            display={44}
+          />
+          <p className={`text-xs font-medium ${mutedClass}`}>
+            Loading schedule…
+          </p>
         </div>
       ) : (
         <div
@@ -438,7 +451,9 @@ export default function CalendarPanel({
                       key={block.id}
                       className="grid gap-2 rounded-lg border border-zinc-200 bg-zinc-50 p-2.5 dark:border-zinc-800 dark:bg-zinc-850"
                     >
-                      <CandyButton variant="ghost" size="unstyled"
+                      <CandyButton
+                        variant="ghost"
+                        size="unstyled"
                         onClick={() => onOpenTask(block.taskId)}
                         className="truncate rounded text-left text-[11px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-zinc-400"
                       >
@@ -488,10 +503,11 @@ export default function CalendarPanel({
       {truncated && (
         <Notice>First 500 blocks shown. Select a smaller date window.</Notice>
       )}
-      <details open={selected !== null} className={`${panelClass} p-5`}>
-        <summary className="cursor-pointer text-[12px] font-medium">
-          {selected ? "Review work-block changes" : "Schedule a task"}
-        </summary>
+      <Disclosure
+        open={selected !== null}
+        icon={CalendarDays}
+        label={selected ? "Review work-block changes" : "Schedule a task"}
+      >
         <form
           key={`${selected?.id ?? "new"}:${movedDate ?? ""}`}
           onSubmit={(event) => void preview(event)}
@@ -599,7 +615,7 @@ export default function CalendarPanel({
             )}
           </div>
         </form>
-      </details>
+      </Disclosure>
       {review && (
         <section
           aria-label="Schedule review"

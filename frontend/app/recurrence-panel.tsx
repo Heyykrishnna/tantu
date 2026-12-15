@@ -1,5 +1,7 @@
 "use client";
 
+import { Disclosure } from "@/components/ui/disclosure";
+import { Repeat } from "@/components/snap-icons";
 import { Select } from "@/components/ui/select";
 import { LoadingState } from "../components/ui/loading-state";
 import { useCallback, useEffect, useState } from "react";
@@ -90,10 +92,7 @@ export default function RecurrencePanel({
     }
   }
   return (
-    <details className="border-t border-[#e6e8ef] pt-4 dark:border-[#303034]">
-      <summary className="cursor-pointer text-[12px] font-medium">
-        Recurring task
-      </summary>
+    <Disclosure icon={Repeat} label="Recurring task">
       <div className="mt-4 grid gap-3">
         <Notice tone="error" role="alert">
           {message}
@@ -105,7 +104,7 @@ export default function RecurrencePanel({
             {canEdit && (
               <form
                 key={data.version}
-                className="grid gap-3 rounded-lg border border-[#dedfeb] p-3 dark:border-[#303032]"
+                className="grid gap-3 rounded-lg border border-line-strong p-3"
                 onSubmit={(event) => {
                   event.preventDefault();
                   const form = new FormData(event.currentTarget);
@@ -258,6 +257,6 @@ export default function RecurrencePanel({
           </p>
         )}
       </div>
-    </details>
+    </Disclosure>
   );
 }

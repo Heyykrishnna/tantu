@@ -1,4 +1,6 @@
 "use client";
+import { Disclosure } from "@/components/ui/disclosure";
+import { Edit } from "@/components/snap-icons";
 import { CandyButton } from "@/components/ui/candy-button";
 import ProviderHealth from "./provider-health";
 import MailboxActions from "./mailbox-actions";
@@ -20,6 +22,7 @@ import {
   Button,
   Field,
   Notice,
+  pageTitleClass,
   headingClass,
   inputClass,
   mutedClass,
@@ -157,7 +160,7 @@ export default function MailPanel({
   return (
     <section className="grid gap-5">
       <header>
-        <h1 className={`${headingClass} text-2xl`}>Connected accounts</h1>
+        <h1 className={pageTitleClass}>Connected accounts</h1>
         <p className={`mt-2 text-[12px] ${mutedClass}`}>
           Your private mail and calendar projections stay scoped to your
           account.
@@ -200,9 +203,19 @@ export default function MailPanel({
           </Notice>
         )}
       {!accounts ? (
-        <div className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}>
-          <Orb state="solving" interactive={false} theme="auto" size={64} display={44} />
-          <p className={`text-xs font-medium ${mutedClass}`}>Loading connected accounts…</p>
+        <div
+          className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}
+        >
+          <Orb
+            state="solving"
+            interactive={false}
+            theme="auto"
+            size={64}
+            display={44}
+          />
+          <p className={`text-xs font-medium ${mutedClass}`}>
+            Loading connected accounts…
+          </p>
         </div>
       ) : !accounts.items.length ? (
         <p className={`${panelClass} p-8 text-[12px]`}>
@@ -215,7 +228,9 @@ export default function MailPanel({
             aria-label="Connected accounts"
           >
             {accounts.items.map((item) => (
-              <CandyButton variant="ghost" size="unstyled"
+              <CandyButton
+                variant="ghost"
+                size="unstyled"
                 key={item.id}
                 className="grid gap-2 rounded-lg p-3 text-left text-[12px] outline-none hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:hover:bg-zinc-800"
                 onClick={() => void run(() => select(item.id))}
@@ -309,7 +324,9 @@ export default function MailPanel({
                 ) : (
                   entries.items.map((entry) => (
                     <article className="p-4" key={entry.id}>
-                      <CandyButton variant="ghost" size="unstyled"
+                      <CandyButton
+                        variant="ghost"
+                        size="unstyled"
                         onClick={() =>
                           setSelected(selected === entry.id ? "" : entry.id)
                         }
@@ -334,7 +351,7 @@ export default function MailPanel({
                       </CandyButton>
                       {selected === entry.id && (
                         <div className="mt-4 grid gap-2">
-                          <p className="whitespace-pre-wrap wrap-break-word text-[12px] leading-relaxed">
+                          <p className="text-[12px] leading-relaxed wrap-break-word whitespace-pre-wrap">
                             {entry.body ||
                               (kind === "mail"
                                 ? "This message has no plain-text body. Active HTML and remote images are not rendered."
@@ -400,10 +417,7 @@ export default function MailPanel({
               )}
               {kind === "mail" && (
                 <>
-                  <details className={`${panelClass} p-5`}>
-                    <summary className="cursor-pointer text-[12px] font-medium">
-                      Compose a plain-text draft
-                    </summary>
+                  <Disclosure icon={Edit} label="Compose a plain-text draft">
                     <form
                       onSubmit={(event) => void compose(event)}
                       className="mt-4 grid gap-4"
@@ -440,7 +454,7 @@ export default function MailPanel({
                         Save draft
                       </Button>
                     </form>
-                  </details>
+                  </Disclosure>
                   <div className={`${panelClass} grid gap-3 p-5`}>
                     <h2 className="text-[13px] font-medium">
                       Saved drafts (first 50)
@@ -448,7 +462,7 @@ export default function MailPanel({
                     {drafts.map((item) => (
                       <div
                         key={item.id}
-                        className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e0e3ed] py-3 text-[12px] dark:border-[#303032]"
+                        className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e0e3ed] py-3 text-[12px]"
                       >
                         <span>{item.subject}</span>
                         <Button
@@ -493,7 +507,7 @@ export default function MailPanel({
                     <dt className={mutedClass}>Subject</dt>
                     <dd>{review.subject}</dd>
                   </dl>
-                  <p className="whitespace-pre-wrap wrap-break-word text-[12px]">
+                  <p className="text-[12px] wrap-break-word whitespace-pre-wrap">
                     {review.body}
                   </p>
                   <p className={`text-[11px] ${mutedClass}`}>
