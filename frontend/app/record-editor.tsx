@@ -8,10 +8,12 @@ import {
   Lock as LockKeyhole,
 } from "@/components/snap-icons";
 import { cn } from "../lib/utils";
+import { motion } from "motion/react";
+import { useUiMotion } from "../lib/use-ui-motion";
 import TaskDrawer from "./task-drawer";
 import { Select } from "@/components/ui/select";
 import { Orb } from "../components/ui/orb";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import type { CanonicalRecord, Document } from "../lib/contracts";
 import {
@@ -78,6 +80,8 @@ function toDocument(value: string): Document {
 }
 
 export default function RecordEditor({
+  open = true,
+  instant = false,
   notice,
   workspaceError,
   entry,
@@ -87,8 +91,11 @@ export default function RecordEditor({
   csrf,
   onSaved,
   onClose,
+  onExited,
   onNavigatePage,
 }: {
+  open?: boolean;
+  instant?: boolean;
   notice: string;
   workspaceError: string;
   entry: CanonicalRecord | null;
@@ -97,9 +104,15 @@ export default function RecordEditor({
   userId: string;
   csrf: string;
   onSaved: (entry?: CanonicalRecord, active?: boolean) => void;
-  onClose: () => void;
+  onClose: (instant?: boolean) => void;
+  onExited?: () => void;
   onNavigatePage: (recordId?: string, parentId?: string) => void;
 }) {
+  const reduced = useUiMotion() || instant;
+  const visible = useRef(open);
+  useLayoutEffect(() => {
+    visible.current = open;
+  }, [open]);
   const [section, setSection] = useState(
     entry?.canEdit ? "Subtasks" : "Comments",
   );
@@ -207,7 +220,7 @@ export default function RecordEditor({
       });
       sessionStorage.removeItem(key);
       operation.current = null;
-      onSaved(saved, !!form.current);
+      onSaved(saved, !!form.current && visible.current);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Save failed.");
       setConflict(
@@ -223,7 +236,7 @@ export default function RecordEditor({
     try {
       const current = await api(path + "/" + entry.id, canonical);
       sessionStorage.removeItem(key);
-      onSaved(current, !!form.current);
+      onSaved(current, !!form.current && visible.current);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Reload failed.");
     }
@@ -248,7 +261,7 @@ export default function RecordEditor({
         },
       });
       sessionStorage.removeItem(key);
-      onSaved(undefined, !!form.current);
+      onSaved(undefined, !!form.current && visible.current);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Delete failed.");
     } finally {
@@ -283,7 +296,7 @@ export default function RecordEditor({
       className={
         task
           ? "min-w-0"
-          : `${panelClass} order-1 overflow-hidden xl:sticky xl:top-21.25 xl:order-2 xl:max-h-[calc(100dvh-110px)] xl:overflow-y-auto`
+          : `${panelClass} overflow-hidden xl:max-h-[calc(100dvh-110px)] xl:overflow-y-auto`
       }
     >
       <header className="sticky top-0 z-10 flex min-h-14 items-center justify-between gap-3 border-b border-line bg-white px-5 dark:bg-[#121214]">
@@ -300,7 +313,7 @@ export default function RecordEditor({
         <Button
           variant="ghost"
           size="icon"
-          onClick={onClose}
+          onClick={(event) => onClose(event.detail === 0)}
           aria-label="Close record details"
         >
           <Icon name="close" className="size-4" />
@@ -626,7 +639,9 @@ export default function RecordEditor({
                 csrf={csrf}
                 onReload={() => {
                   api(path + "/" + entry.id, canonical)
-                    .then((value) => onSaved(value, !!form.current))
+                    .then((value) =>
+                      onSaved(value, !!form.current && visible.current),
+                    )
                     .catch((error: unknown) =>
                       setMessage(
                         error instanceof Error
@@ -659,7 +674,7 @@ export default function RecordEditor({
                     workspaceId={workspaceId}
                     csrf={csrf}
                     targets={[entry]}
-                    onApplied={onClose}
+                    onApplied={() => onClose()}
                   />
                 )}
               </div>
@@ -676,5 +691,25 @@ export default function RecordEditor({
       </div>
     </section>
   );
-  return task ? <TaskDrawer onClose={onClose}>{content}</TaskDrawer> : content;
+  return task ? (
+    <TaskDrawer
+      open={open}
+      instant={instant}
+      onClose={onClose}
+      onExited={onExited}
+    >
+      {content}
+    </TaskDrawer>
+  ) : (
+    <motion.div
+      initial={reduced ? false : { opacity: 0, x: 8 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={
+        reduced ? { duration: 0 } : { duration: 0.18, ease: "easeOut" }
+      }
+      className="order-1 min-w-0 xl:sticky xl:top-21.25 xl:order-2"
+    >
+      {content}
+    </motion.div>
+  );
 }
