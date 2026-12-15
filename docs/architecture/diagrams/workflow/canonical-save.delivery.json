@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "bc8f40d4-694d-4318-897f-260ba98f234a",
+  "receiptId": "a45d72c6-0f79-476a-96ff-2e74099a72e2",
   "status": "current",
   "command": "deliver",
   "type": "workflow",
   "input": "/Users/Yatharth/Documents/Project-Code/tantu/docs/architecture/diagrams/workflow/candidate.json",
   "output": "/Users/Yatharth/Documents/Project-Code/tantu/docs/architecture/diagrams/workflow/canonical-save.html",
   "specification": {
-    "sha256": "89891c0f54d8247106ca3e5ef1da90f27e5f33b28f98525cbd85ad516784852a",
+    "sha256": "0aba8e4364f74556307d107e97c0ff44ec1a151fc56b9fcd344c6f01a60eccc9",
     "bytes": 9781
   },
   "artifact": {
-    "sha256": "64830540ed7ae76765123a39854fedcdcb86ea8c465a7a35a28f2159f135f0c8",
+    "sha256": "e15cd191a64d14778bdd9192664427e7803ab22465d097d786e9143b2b33f788",
     "bytes": 855101
   }
 }
