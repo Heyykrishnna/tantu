@@ -22,7 +22,7 @@ import {
   Button,
   Field,
   Notice,
-  pageTitleClass,
+  PageHeading,
   headingClass,
   inputClass,
   mutedClass,
@@ -158,40 +158,49 @@ export default function MailPanel({
     });
   }
   return (
-    <section className="grid gap-5">
-      <header>
-        <h1 className={pageTitleClass}>Connected accounts</h1>
-        <p className={`mt-2 text-[12px] ${mutedClass}`}>
-          Your private mail and calendar projections stay scoped to your
-          account.
-        </p>
+    <section className="grid min-w-0 gap-6">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <PageHeading title="Connected accounts">
+          Mail and calendar details are private to your account.
+        </PageHeading>
+        <Button
+          className="shrink-0"
+          disabled={busy}
+          onClick={() => void run(refresh)}
+        >
+          Refresh
+        </Button>
       </header>
       <Notice role="alert" tone="error">
         {message}
       </Notice>
       <Notice tone="success">{notice}</Notice>
-      <div className={`${panelClass} flex flex-wrap items-center gap-3 p-4`}>
-        {(["google", "microsoft"] as const).map((provider) => (
-          <Button
-            key={provider}
-            disabled={busy || !accounts?.configured[provider]}
-            onClick={() =>
-              void run(async () => {
-                const url = await api(
-                  base + `/${provider}/connect`,
-                  (value) => string(record(value).url),
-                  { method: "POST", csrf },
-                );
-                window.location.assign(url);
-              })
-            }
-          >
-            Connect {provider === "google" ? "Google" : "Microsoft"}
-          </Button>
-        ))}
-        <Button disabled={busy} onClick={() => void run(refresh)}>
-          Refresh
-        </Button>
+      <div
+        className={`${panelClass} flex flex-wrap items-center justify-between gap-3 p-4`}
+      >
+        <p className={`min-w-0 flex-[1_1_16rem] text-[13px] ${mutedClass}`}>
+          Authorize a provider account to sync private mail and calendar items.
+        </p>
+        <div className="flex max-w-full flex-wrap items-center gap-2.5">
+          {(["google", "microsoft"] as const).map((provider) => (
+            <Button
+              key={provider}
+              disabled={busy || !accounts?.configured[provider]}
+              onClick={() =>
+                void run(async () => {
+                  const url = await api(
+                    base + `/${provider}/connect`,
+                    (value) => string(record(value).url),
+                    { method: "POST", csrf },
+                  );
+                  window.location.assign(url);
+                })
+              }
+            >
+              Connect {provider === "google" ? "Google" : "Microsoft"}
+            </Button>
+          ))}
+        </div>
       </div>
       {accounts &&
         !accounts.configured.google &&
