@@ -15,10 +15,14 @@ export function digest(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
+export function fingerprint(bytes) {
+  return `sha256:${digest(bytes)}`;
+}
+
 export function snapshot(root) {
   const paths = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ...sourcePaths], { cwd: root, encoding: "utf8" });
   const unique = [...new Set(paths.split("\0").filter(Boolean))].filter((path) => path !== "docs/architecture/sources.json").sort();
-  return Object.fromEntries(unique.filter((path) => existsSync(new URL(path, root))).map((path) => [path, digest(readFileSync(new URL(path, root)))]));
+  return Object.fromEntries(unique.filter((path) => existsSync(new URL(path, root))).map((path) => [path, fingerprint(readFileSync(new URL(path, root)))]));
 }
 
 export function assertDelivery(candidate, html, receipt) {
