@@ -4,7 +4,8 @@ import { CandyButton } from "@/components/ui/candy-button";
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, FileSpreadsheet, FileText, Minus, Trash2 } from "lucide-react";
+import { FileSpreadsheet } from "lucide-react";
+import { Check, FileText, Minus, Trash2 } from "@/components/snap-icons";
 import { ConfirmMorph } from "./confirm-morph";
 import { cn } from "@/lib/utils";
 
@@ -192,13 +193,15 @@ export function DeleteDemo() {
     selectedIds.length > 0 && selectedIds.length < files.length;
 
   return (
-    <div className="flex flex-col items-center justify-center w-full max-w-lg mx-auto p-4 select-none">
-      <div className="w-full rounded-[26px] bg-[#161618] border border-white/8 p-5 shadow-2xl transition-all">
+    <div className="mx-auto flex w-full max-w-lg flex-col items-center justify-center p-4 select-none">
+      <div className="w-full rounded-[26px] border border-white/8 bg-[#161618] p-5 shadow-2xl transition-all">
         <div className="flex items-center justify-between pb-4">
           <div className="flex items-center gap-3">
             <AnimatePresence mode="popLayout" initial={false}>
               {files.length > 0 && (
-                <MotionCandyButton variant="ghost" size="unstyled"
+                <MotionCandyButton
+                  variant="ghost"
+                  size="unstyled"
                   key="select-all-btn"
                   type="button"
                   role="checkbox"
@@ -213,7 +216,7 @@ export function DeleteDemo() {
                   exit={{ scale: 0, opacity: 0, width: 0 }}
                   transition={{ type: "spring", stiffness: 450, damping: 32 }}
                   onClick={toggleAll}
-                  className="size-7 shrink-0 rounded-lg bg-zinc-800 border border-zinc-700/60 flex items-center justify-center cursor-pointer transition-colors hover:bg-zinc-700/70 outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 overflow-hidden"
+                  className="flex size-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-zinc-700/60 bg-zinc-800 transition-colors outline-none hover:bg-zinc-700/70 focus-visible:ring-1 focus-visible:ring-zinc-400"
                 >
                   <AnimatePresence mode="wait">
                     {isAllSelected ? (
@@ -251,10 +254,10 @@ export function DeleteDemo() {
             </AnimatePresence>
 
             <div className="flex flex-col text-left">
-              <span className="text-sm font-medium text-zinc-100 leading-tight">
+              <span className="text-sm leading-tight font-medium text-zinc-100">
                 pookie virat
               </span>
-              <span className="text-xs text-zinc-400 leading-normal">
+              <span className="text-xs leading-normal text-zinc-400">
                 {files.length === 0
                   ? "No files remaining"
                   : `${selectedIds.length} of ${files.length} selected`}
@@ -271,13 +274,13 @@ export function DeleteDemo() {
 
         <div
           onMouseLeave={handleMouseLeave}
-          className="relative flex flex-col gap-1 mt-1 min-h-10"
+          className="relative mt-1 flex min-h-10 flex-col gap-1"
         >
           {files.length > 0 && (
             <div
               ref={highlightRef}
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-0 rounded-2xl bg-white/[0.07] dark:bg-white/[0.07] border border-white/5 z-0 opacity-0 transition-[transform,width,height,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+              className="pointer-events-none absolute top-0 left-0 z-0 rounded-2xl border border-white/5 bg-white/[0.07] opacity-0 transition-[transform,width,height,opacity] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] dark:bg-white/[0.07]"
             />
           )}
 
@@ -306,18 +309,18 @@ export function DeleteDemo() {
                   onMouseEnter={() => handleMouseEnter(idx)}
                   onClick={() => toggleSelect(file.id)}
                   className={cn(
-                    "group relative z-10 flex items-center justify-between px-3 py-2.5 rounded-2xl cursor-pointer transition-colors duration-150",
+                    "group relative z-10 flex cursor-pointer items-center justify-between rounded-2xl px-3 py-2.5 transition-colors duration-150",
                     isSelected
-                      ? "bg-zinc-800/80 border border-white/5 shadow-xs"
+                      ? "border border-white/5 bg-zinc-800/80 shadow-xs"
                       : "border border-transparent",
                   )}
                 >
-                  <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="flex min-w-0 items-center gap-3.5">
                     <div
                       className={cn(
-                        "size-5 rounded-md border flex items-center justify-center shrink-0 transition-colors",
+                        "flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors",
                         isSelected
-                          ? "bg-zinc-200 border-zinc-200 text-zinc-950"
+                          ? "border-zinc-200 bg-zinc-200 text-zinc-950"
                           : "border-zinc-700 bg-zinc-800/40 group-hover:border-zinc-600",
                       )}
                     >
@@ -330,7 +333,7 @@ export function DeleteDemo() {
                       )}
                     </div>
 
-                    <div className="size-10 rounded-xl overflow-hidden shrink-0 border border-white/10 flex items-center justify-center bg-zinc-800/90 text-zinc-400">
+                    <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-zinc-800/90 text-zinc-400">
                       {file.type === "image" && file.thumbnail ? (
                         <Image
                           src={file.thumbnail}
@@ -347,22 +350,22 @@ export function DeleteDemo() {
                       )}
                     </div>
 
-                    <div className="flex flex-col text-left min-w-0 truncate">
+                    <div className="flex min-w-0 flex-col truncate text-left">
                       <span
                         className={cn(
-                          "text-sm font-medium leading-snug truncate",
+                          "truncate text-sm leading-snug font-medium",
                           isSelected ? "text-zinc-100" : "text-zinc-200",
                         )}
                       >
                         {file.name}
                       </span>
-                      <span className="text-xs text-zinc-400 truncate">
+                      <span className="truncate text-xs text-zinc-400">
                         {file.author} · {file.date}
                       </span>
                     </div>
                   </div>
 
-                  <div className="text-xs text-zinc-400 font-mono shrink-0 pl-3">
+                  <div className="shrink-0 pl-3 font-mono text-xs text-zinc-400">
                     {file.size}
                   </div>
                 </motion.div>
@@ -377,9 +380,9 @@ export function DeleteDemo() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: -6 }}
               transition={{ type: "spring", stiffness: 420, damping: 32 }}
-              className="flex flex-col items-center justify-center py-8 px-4 text-center select-none"
+              className="flex flex-col items-center justify-center px-4 py-8 text-center select-none"
             >
-              <div className="size-10 rounded-2xl bg-zinc-800/60 border border-white/10 flex items-center justify-center text-zinc-400 mb-2.5">
+              <div className="mb-2.5 flex size-10 items-center justify-center rounded-2xl border border-white/10 bg-zinc-800/60 text-zinc-400">
                 <Trash2 size={18} strokeWidth={1.75} />
               </div>
               <span className="text-sm font-medium text-zinc-200">
@@ -391,12 +394,14 @@ export function DeleteDemo() {
       </div>
 
       <div className="mt-6 flex items-center justify-center">
-        <div className="relative inline-flex items-center p-1 rounded-full bg-[#161618] border border-white/8 shadow-lg">
-          <CandyButton variant="ghost" size="unstyled"
+        <div className="relative inline-flex items-center rounded-full border border-white/8 bg-[#161618] p-1 shadow-lg">
+          <CandyButton
+            variant="ghost"
+            size="unstyled"
             type="button"
             onClick={() => setOutcome("succeeds")}
             className={cn(
-              "relative z-10 px-4 py-1 text-xs font-medium rounded-full cursor-pointer transition-colors duration-200 outline-none focus-visible:ring-1 focus-visible:ring-zinc-400",
+              "relative z-10 cursor-pointer rounded-full px-4 py-1 text-xs font-medium transition-colors duration-200 outline-none focus-visible:ring-1 focus-visible:ring-zinc-400",
               outcome === "succeeds"
                 ? "text-white"
                 : "text-zinc-400 hover:text-zinc-200",
@@ -405,7 +410,7 @@ export function DeleteDemo() {
             {outcome === "succeeds" && (
               <motion.div
                 layoutId="outcome-slider"
-                className="absolute inset-0 rounded-full bg-zinc-800 border border-white/10 shadow-xs -z-10"
+                className="absolute inset-0 -z-10 rounded-full border border-white/10 bg-zinc-800 shadow-xs"
                 transition={{
                   type: "spring",
                   stiffness: 480,
@@ -416,11 +421,13 @@ export function DeleteDemo() {
             )}
             Succeeds
           </CandyButton>
-          <CandyButton variant="ghost" size="unstyled"
+          <CandyButton
+            variant="ghost"
+            size="unstyled"
             type="button"
             onClick={() => setOutcome("fails")}
             className={cn(
-              "relative z-10 px-4 py-1 text-xs font-medium rounded-full cursor-pointer transition-colors duration-200 outline-none focus-visible:ring-1 focus-visible:ring-zinc-400",
+              "relative z-10 cursor-pointer rounded-full px-4 py-1 text-xs font-medium transition-colors duration-200 outline-none focus-visible:ring-1 focus-visible:ring-zinc-400",
               outcome === "fails"
                 ? "text-white"
                 : "text-zinc-400 hover:text-zinc-200",
@@ -429,7 +436,7 @@ export function DeleteDemo() {
             {outcome === "fails" && (
               <motion.div
                 layoutId="outcome-slider"
-                className="absolute inset-0 rounded-full bg-zinc-800 border border-white/10 shadow-xs -z-10"
+                className="absolute inset-0 -z-10 rounded-full border border-white/10 bg-zinc-800 shadow-xs"
                 transition={{
                   type: "spring",
                   stiffness: 480,

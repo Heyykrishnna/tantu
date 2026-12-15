@@ -3,7 +3,8 @@
 import { CandyButton } from "@/components/ui/candy-button";
 import { useRef } from "react";
 import { useGSAP, gsap } from "@/lib/use-gsap";
-import { Check, LoaderCircle, X } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
+import { Check, Close as X } from "@/components/snap-icons";
 import { cn } from "@/lib/utils";
 import type {
   AccessDecision,
@@ -136,7 +137,9 @@ export function AccessRequestRow({
         ) : (
           <div className="flex items-center gap-1.5">
             {(["approved", "declined"] as const).map((value) => (
-              <CandyButton variant="ghost" size="unstyled"
+              <CandyButton
+                variant="ghost"
+                size="unstyled"
                 key={value}
                 type="button"
                 disabled={busy || disabled || leaving}

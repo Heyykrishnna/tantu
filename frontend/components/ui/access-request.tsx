@@ -10,7 +10,12 @@ import {
   type Ref,
 } from "react";
 import { useGSAP, gsap } from "@/lib/use-gsap";
-import { Check, ChevronDown, ShieldCheck, X } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  ShieldCheck,
+  Close as X,
+} from "@/components/snap-icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
@@ -366,7 +371,7 @@ export function AccessRequest({
           inert={isOpen || dismissing}
           tabIndex={isOpen ? -1 : 0}
           onClick={() => changeExpanded(true)}
-          className="absolute inset-y-0 left-0 right-20 cursor-pointer rounded-l-[20px] text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-400"
+          className="absolute inset-y-0 right-20 left-0 cursor-pointer rounded-l-[20px] text-left outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-inset"
           style={{ opacity: initialExpanded ? 0 : 1 }}
         >
           <span

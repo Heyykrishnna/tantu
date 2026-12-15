@@ -11,7 +11,8 @@ import {
 } from "react";
 import { useGSAP, gsap, type Timeline } from "@/lib/use-gsap";
 import { calcGeneratorDuration, spring } from "motion/react";
-import { Check, LoaderCircle, Mail, Plus } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
+import { Check, Mail, Plus } from "@/components/snap-icons";
 import { cn } from "@/lib/utils";
 
 export interface MorphInviteMember {
@@ -387,7 +388,9 @@ export function MorphInvite({
             </span>
           ))}
         </div>
-        <CandyButton variant="ghost" size="unstyled"
+        <CandyButton
+          variant="ghost"
+          size="unstyled"
           ref={triggerRef}
           type="button"
           disabled={disabled}
@@ -414,7 +417,7 @@ export function MorphInvite({
           inert={!expanded}
           noValidate
           onSubmit={submit}
-          className="invisible absolute top-[5px] right-[5px] flex h-9 min-w-0 items-center gap-2 rounded-full bg-[#efeee8] pl-3 pr-1 opacity-0 dark:bg-white/8"
+          className="invisible absolute top-[5px] right-[5px] flex h-9 min-w-0 items-center gap-2 rounded-full bg-[#efeee8] pr-1 pl-3 opacity-0 dark:bg-white/8"
           style={{ left: compactWidth + (compactWidth ? 15 : 5) }}
         >
           <Mail
@@ -446,7 +449,9 @@ export function MorphInvite({
               state === "sent" && "text-zinc-500 dark:text-zinc-400",
             )}
           />
-          <CandyButton variant="ghost" size="unstyled"
+          <CandyButton
+            variant="ghost"
+            size="unstyled"
             type="submit"
             disabled={disabled || busy}
             aria-label={
@@ -457,7 +462,7 @@ export function MorphInvite({
                   : "Send invitation"
             }
             className={cn(
-              "relative flex h-7 min-w-[56px] shrink-0 cursor-pointer items-center before:absolute before:inset-x-0 before:-inset-y-1.5 justify-center gap-1 rounded-full px-2.5 text-[11px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500 disabled:cursor-default",
+              "relative flex h-7 min-w-[56px] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full px-2.5 text-[11px] font-medium before:absolute before:inset-x-0 before:-inset-y-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500 disabled:cursor-default",
               state === "sent"
                 ? "bg-emerald-600 text-white"
                 : validEmail
