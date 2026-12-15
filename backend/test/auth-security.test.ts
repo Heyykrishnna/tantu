@@ -6,15 +6,15 @@ import { readRuntimeSettings } from "../src/config/runtime.js";
 import type { SmtpSettings } from "../src/config/runtime.js";
 import { digest, hashPassword, secret, validatePassword, verifyPassword } from "../src/modules/workspace-access/credentials.js";
 import { cookies } from "../src/modules/workspace-access/service.js";
-import { generateVerificationCode, normalizeVerificationCode, buildVerificationEmail } from "../src/modules/mail/verification.js";
+import { newCode, parseCode, verificationEmail } from "../src/modules/mail/verification.js";
 import { sendMail, testOutbox } from "../src/modules/mail/smtp.js";
 import { Failure } from "../src/platform/failure.js";
 
 test("password policy validates minimum length, maximum byte length and character boundaries", () => {
   assert.doesNotThrow(() => validatePassword("correct horse battery staple"));
   assert.doesNotThrow(() => validatePassword("123456789012"));
-  assert.throws(() => validatePassword("short"), (err) => err instanceof Failure && err.statusCode === 400 && err.code === "PASSWORD_POLICY");
-  assert.throws(() => validatePassword(""), (err) => err instanceof Failure && err.statusCode === 400 && err.code === "PASSWORD_POLICY");
+  assert.throws(() => validatePassword("short"), (err) => err instanceof Failure && err.statusCode === 400 && err.code === "password_policy");
+  assert.throws(() => validatePassword(""), (err) => err instanceof Failure && err.statusCode === 400 && err.code === "password_policy");
   assert.throws(() => validatePassword("a".repeat(11)), (err) => err instanceof Failure && err.statusCode === 400);
   assert.throws(() => validatePassword("x".repeat(257)), (err) => err instanceof Failure && err.statusCode === 400);
 });
@@ -124,7 +124,7 @@ test("cookie parser extracts secure session identifiers and rejects duplicates",
   assert.equal(cookies(reqEmpty).size, 0);
 
   const reqDuplicate = { headers: { cookie: "tantu_session=first; tantu_session=second" } } as unknown as FastifyRequest;
-  assert.throws(() => cookies(reqDuplicate), (err) => err instanceof Failure && err.statusCode === 400 && err.code === "INVALID_COOKIE");
+  assert.throws(() => cookies(reqDuplicate), (err) => err instanceof Failure && err.statusCode === 400 && err.code === "invalid_cookie");
 });
 
 test("csrf validation enforces double-submit token match against session hash", () => {
@@ -158,8 +158,8 @@ test("origin verification enforces strict equality with configured origin", () =
 });
 
 test("email verification code generates 6-character random alphanumeric tokens", () => {
-  const codeOne = generateVerificationCode();
-  const codeTwo = generateVerificationCode();
+  const codeOne = newCode();
+  const codeTwo = newCode();
 
   assert.equal(codeOne.length, 6);
   assert.equal(codeTwo.length, 6);
@@ -169,17 +169,17 @@ test("email verification code generates 6-character random alphanumeric tokens",
 });
 
 test("verification code normalizer enforces 6-character alphanumeric bounds and trims casing", () => {
-  assert.equal(normalizeVerificationCode("  abc123  "), "ABC123");
-  assert.equal(normalizeVerificationCode("xy9z8w"), "XY9Z8W");
+  assert.equal(parseCode("  abc123  "), "ABC123");
+  assert.equal(parseCode("xy9z8w"), "XY9Z8W");
 
-  assert.throws(() => normalizeVerificationCode("12345"), (err) => err instanceof Failure && err.statusCode === 400 && err.code === "INVALID_CODE");
-  assert.throws(() => normalizeVerificationCode("1234567"), (err) => err instanceof Failure && err.statusCode === 400 && err.code === "INVALID_CODE");
-  assert.throws(() => normalizeVerificationCode(""), (err) => err instanceof Failure && err.statusCode === 400);
-  assert.throws(() => normalizeVerificationCode("!@#$%^"), (err) => err instanceof Failure && err.statusCode === 400);
+  assert.throws(() => parseCode("12345"), (err) => err instanceof Failure && err.statusCode === 400 && err.code === "invalid_code");
+  assert.throws(() => parseCode("1234567"), (err) => err instanceof Failure && err.statusCode === 400 && err.code === "invalid_code");
+  assert.throws(() => parseCode(""), (err) => err instanceof Failure && err.statusCode === 400);
+  assert.throws(() => parseCode("!@#$%^"), (err) => err instanceof Failure && err.statusCode === 400);
 });
 
-test("buildVerificationEmail produces plaintext and html representations containing code", () => {
-  const email = buildVerificationEmail("Test User", "K9P4M2");
+test("verificationEmail produces plaintext and html representations containing code", () => {
+  const email = verificationEmail("Test User", "K9P4M2");
   assert.ok(email.subject.includes("K9P4M2"));
   assert.ok(email.text.includes("K9P4M2"));
   assert.ok(email.text.includes("Test User"));
@@ -262,7 +262,7 @@ test("sendMail rejects Gmail configuration when credentials are missing", async 
 
     await assert.rejects(
       sendMail(invalidSettings, message),
-      (err) => err instanceof Failure && err.statusCode === 503 && err.code === "SMTP_AUTH_REQUIRED",
+      (err) => err instanceof Failure && err.statusCode === 503 && err.code === "smtp_auth_required",
     );
   } finally {
     process.env.NODE_ENV = previousEnv;

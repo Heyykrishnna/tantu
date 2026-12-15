@@ -1,13 +1,25 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync, sign, randomBytes } from "node:crypto";
 import { test } from "node:test";
-import { allowedUrl, ProviderHttp, retrySeconds } from "../src/modules/providers/http.js";
+import { allowedUrl, ProviderFailure, ProviderHttp, retrySeconds } from "../src/modules/providers/http.js";
 import { readProviderSettings } from "../src/modules/providers/config.js";
 import { open, seal } from "../src/modules/providers/vault.js";
 import { discover, exchange } from "../src/modules/providers/oauth.js";
 import { projectionPage } from "../src/modules/providers/projections.js";
 
 const json = (value: unknown) => new Response(JSON.stringify(value), { headers: { "content-type": "application/json" } });
+
+for (const [status, code, httpStatus] of [[429, "provider_throttled", 429], [503, "provider_failed", 502]] as const) {
+  test(`provider status ${status} exposes the lowercase ${code} code`, () => {
+    const error = new ProviderFailure(status, 30);
+    assert.equal(error.code, code);
+    assert.equal(error.statusCode, httpStatus);
+    assert.equal(error.providerStatus, status);
+    assert.equal(error.retrySeconds, 30);
+    assert.equal(error.retryable, true);
+  });
+}
+
 test("token vault authenticates its resource binding and provider URLs reject credential exfiltration", async () => {
   const key = randomBytes(32); const envelope = seal({ access_token: "synthetic" }, key, "connection:one");
   assert.deepEqual(open(envelope, key, "connection:one"), { access_token: "synthetic" }); assert.throws(() => open(envelope, key, "connection:two")); assert.throws(() => open(envelope, randomBytes(32), "connection:one"));
