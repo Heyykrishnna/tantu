@@ -19,8 +19,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -28,9 +28,9 @@ jobs:
             frontend/package-lock.json
             backend/package-lock.json
             discovery/package-lock.json
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
-          go-version: 1.24.0
+          go-version: 1.26.12
           cache-dependency-path: archive/qualification/go.sum
       - name: Resolve installed PostgreSQL binaries
         run: |
@@ -54,7 +54,7 @@ jobs:
         run: npm run check:l0
       - name: Run connected-work synthetic qualification
         run: npm run check:l1b
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: ci-pipeline-artifacts

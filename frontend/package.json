@@ -19,7 +19,7 @@
     "gsap": "^3.15.0",
     "lucide-react": "^1.66.0",
     "motion": "^14.9.0",
-    "next": "^16.4.3",
+    "next": "^16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "tailwind-merge": "^3.7.0",
@@ -34,7 +34,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.4.6",
     "minimatch": "file:../tooling/minimatch-compat",
     "tailwindcss": "^4",
     "typescript": "^5"
