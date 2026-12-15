@@ -194,7 +194,7 @@ export function DeleteDemo() {
 
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col items-center justify-center p-4 select-none">
-      <div className="w-full rounded-[26px] border border-white/8 bg-[#161618] p-5 shadow-2xl transition-all">
+      <div className="w-full rounded-[26px] border border-white/8 bg-[#161618] p-5 shadow-2xl transition-[color,background-color,border-color,scale,opacity] duration-150 motion-reduce:transition-none [[data-reduce-motion=true]_&]:transition-none">
         <div className="flex items-center justify-between pb-4">
           <div className="flex items-center gap-3">
             <AnimatePresence mode="popLayout" initial={false}>
