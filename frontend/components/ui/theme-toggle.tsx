@@ -144,7 +144,7 @@ function getThemeTransitionClipPaths(
 
 export const ThemeToggle = ({
   className,
-  duration = 240,
+  duration = 1050,
   variant,
   fromCenter = false,
   candy = false,
@@ -153,7 +153,6 @@ export const ThemeToggle = ({
   ...props
 }: ThemeToggleProps) => {
   const reducedMotion = useUiMotion();
-  const [transitioning, setTransitioning] = useState(false);
   const [saving, setSaving] = useState(false);
   const shape = variant ?? "circle";
   const isControlled = theme !== undefined;
@@ -278,7 +277,6 @@ export const ThemeToggle = ({
       document.documentElement.dataset.theme === "light" ? "dark" : "light";
 
     const applyTheme = () => {
-      persistTheme(nextTheme);
       applyDocumentTheme(nextTheme);
       if (!isControlled) setInternalIsDark(nextTheme === "dark");
     };
@@ -290,6 +288,7 @@ export const ThemeToggle = ({
       reducedMotion
     ) {
       applyTheme();
+      persistTheme(nextTheme);
       return;
     }
 
@@ -307,7 +306,17 @@ export const ThemeToggle = ({
     })();
 
     if (!canAnimatePseudo) {
-      applyTheme();
+      try {
+        const fallback = document.startViewTransition(() => {
+          flushSync(applyTheme);
+        });
+        fallback.finished
+          .finally(() => persistTheme(nextTheme))
+          .catch(() => {});
+      } catch {
+        applyTheme();
+        persistTheme(nextTheme);
+      }
       return;
     }
 
@@ -329,7 +338,6 @@ export const ThemeToggle = ({
         safetyTimer = undefined;
       }
       isTransitioningRef.current = false;
-      setTransitioning(false);
       delete root.dataset.magicuiThemeVt;
       root.style.removeProperty("--magicui-theme-toggle-vt-duration");
       root.style.removeProperty("--magicui-theme-vt-clip-from");
@@ -337,7 +345,6 @@ export const ThemeToggle = ({
     };
 
     isTransitioningRef.current = true;
-    setTransitioning(true);
     safetyTimer = setTimeout(cleanup, duration + 250);
 
     let transition: ViewTransition | undefined;
@@ -348,10 +355,23 @@ export const ThemeToggle = ({
     } catch {
       cleanup();
       applyTheme();
+      persistTheme(nextTheme);
       return;
     }
 
-    transition.finished.then(cleanup, cleanup);
+    if (typeof transition?.finished?.finally === "function") {
+      transition.finished
+        .finally(() => {
+          cleanup();
+          persistTheme(nextTheme);
+        })
+        .catch(() => {
+          cleanup();
+        });
+    } else {
+      cleanup();
+      persistTheme(nextTheme);
+    }
 
     const ready = transition?.ready;
     if (ready && typeof ready.then === "function") {
@@ -371,7 +391,7 @@ export const ThemeToggle = ({
           );
           activeAnimRef.current = anim;
         })
-        .catch(cleanup);
+        .catch(() => {});
     }
   }, [
     shape,
@@ -397,7 +417,6 @@ export const ThemeToggle = ({
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
       aria-busy={saving}
       {...props}
-      disabled={transitioning || saving || props.disabled}
     >
       {preferenceUnavailable && (
         <span role="status" className="sr-only">
