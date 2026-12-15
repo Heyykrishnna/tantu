@@ -112,11 +112,17 @@ export default function FutureDiscoveryPanel({
   const [notice, setNotice] = useState("");
 
   const [previews, setPreviews] = useState<SharingExposureItem[]>([]);
-  const [targetId, setTargetId] = useState("page-q3-roadmap");
+  const [workspaceRecords, setWorkspaceRecords] = useState<{
+    page: Array<{ id: string; title: string }>;
+    task: Array<{ id: string; title: string }>;
+    project: Array<{ id: string; title: string }>;
+    collection: Array<{ id: string; title: string }>;
+  }>({ page: [], task: [], project: [], collection: [] });
+  const [targetId, setTargetId] = useState("");
   const [targetType, setTargetType] = useState<
     "page" | "task" | "project" | "collection"
   >("page");
-  const [recipientEmail, setRecipientEmail] = useState("alex@example.com");
+  const [recipientEmail, setRecipientEmail] = useState("");
   const [accessLevel, setAccessLevel] = useState<
     "view" | "comment" | "edit" | "admin"
   >("view");
@@ -127,10 +133,12 @@ export default function FutureDiscoveryPanel({
   const [handoverTitle, setHandoverTitle] = useState("");
   const [handoverEmail, setHandoverEmail] = useState("");
   const [handoverNotes, setHandoverNotes] = useState("");
+  const [selectedHandoverIds, setSelectedHandoverIds] = useState<string[]>([]);
 
   const [freshnessList, setFreshnessList] = useState<KnowledgeFreshnessItem[]>(
     [],
   );
+  const [verifyPageId, setVerifyPageId] = useState("");
 
   const [scenarios, setScenarios] = useState<ScenarioPlanItem[]>([]);
   const [scenarioName, setScenarioName] = useState("");
@@ -171,12 +179,45 @@ export default function FutureDiscoveryPanel({
         (v) => v as { budget: AttentionBudgetItem },
         { signal: controller.signal },
       ),
+      api<{ items: Array<{ id: string; title: string }> }>(
+        `/workspaces/${workspaceId}/pages?limit=25`,
+        (v) => v as { items: Array<{ id: string; title: string }> },
+        { signal: controller.signal },
+      ).catch(() => ({ items: [] })),
+      api<{ items: Array<{ id: string; title: string }> }>(
+        `/workspaces/${workspaceId}/tasks?limit=25`,
+        (v) => v as { items: Array<{ id: string; title: string }> },
+        { signal: controller.signal },
+      ).catch(() => ({ items: [] })),
+      api<{ items: Array<{ id: string; title?: string; name?: string }> }>(
+        `/workspaces/${workspaceId}/projects?limit=25`,
+        (v) => v as { items: Array<{ id: string; title?: string; name?: string }> },
+        { signal: controller.signal },
+      ).catch(() => ({ items: [] })),
+      api<{ items: Array<{ id: string; title: string }> }>(
+        `/workspaces/${workspaceId}/collections`,
+        (v) => v as { items: Array<{ id: string; title: string }> },
+        { signal: controller.signal },
+      ).catch(() => ({ items: [] })),
     ])
-      .then(([prevRes, handRes, freshRes, scenRes, attRes]) => {
+      .then(([prevRes, handRes, freshRes, scenRes, attRes, pagesRes, tasksRes, projectsRes, collectionsRes]) => {
         setPreviews(prevRes.previews ?? []);
         setHandovers(handRes.packs ?? []);
         setFreshnessList(freshRes.reviews ?? []);
         setScenarios(scenRes.scenarios ?? []);
+        const pages = pagesRes.items ?? [];
+        const tasks = tasksRes.items ?? [];
+        const projects = (projectsRes.items ?? []).map((p) => ({
+          id: p.id,
+          title: p.title ?? p.name ?? p.id,
+        }));
+        const collections = collectionsRes.items ?? [];
+        setWorkspaceRecords({ page: pages, task: tasks, project: projects, collection: collections });
+        setTargetId(pages[0]?.id ?? tasks[0]?.id ?? "");
+        setVerifyPageId(pages[0]?.id ?? "");
+        setSelectedHandoverIds(
+          [...tasks.slice(0, 1), ...pages.slice(0, 1)].map((item) => item.id),
+        );
         const b = attRes.budget;
         setAttention(b);
         setFocusStart(b.focusWindowStart);
@@ -199,7 +240,7 @@ export default function FutureDiscoveryPanel({
     return () => controller.abort();
   }, [workspaceId]);
 
-  function handleEvaluateExposure(e: FormEvent) {
+  function previewExposure(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError("");
@@ -237,7 +278,7 @@ export default function FutureDiscoveryPanel({
 
   function handleCreateHandover(e: FormEvent) {
     e.preventDefault();
-    if (!handoverTitle.trim() || !handoverEmail.trim()) return;
+    if (!handoverTitle.trim() || !handoverEmail.trim() || selectedHandoverIds.length === 0) return;
     setBusy(true);
     setError("");
     setNotice("");
@@ -251,7 +292,7 @@ export default function FutureDiscoveryPanel({
         body: {
           title: handoverTitle.trim(),
           toUserEmail: handoverEmail.trim(),
-          recordIds: ["task-project-alpha", "doc-system-spec"],
+          recordIds: selectedHandoverIds,
           notes: handoverNotes.trim() || undefined,
           expiryDays: 14,
         },
@@ -299,7 +340,7 @@ export default function FutureDiscoveryPanel({
       });
   }
 
-  function handleVerifyFreshness(pageId: string) {
+  function markFresh(pageId: string) {
     setBusy(true);
     setError("");
     api<{ review: KnowledgeFreshnessItem }>(
@@ -335,7 +376,7 @@ export default function FutureDiscoveryPanel({
 
     const simulatedModifications = [
       {
-        entityId: "task-release-candidate",
+        entityId: workspaceRecords.task[0]?.id ?? "baseline-schedule",
         field: "deadline",
         baselineValue: new Date().toISOString().slice(0, 10),
         simulatedValue: new Date(Date.now() + deadlineShiftInput * 86_400_000)
@@ -343,7 +384,7 @@ export default function FutureDiscoveryPanel({
           .slice(0, 10),
       },
       {
-        entityId: "task-integration-review",
+        entityId: workspaceRecords.task[1]?.id ?? workspaceRecords.task[0]?.id ?? "baseline-effort",
         field: "estimateMinutes",
         baselineValue: 120,
         simulatedValue: 120 + workloadDeltaInput * 60,
@@ -358,6 +399,7 @@ export default function FutureDiscoveryPanel({
         csrf,
         body: {
           name: scenarioName.trim(),
+          baselineProjectId: workspaceRecords.project[0]?.id,
           description: "Simulated schedule shift and estimate revision impact",
           modifications: simulatedModifications,
         },
@@ -500,34 +542,49 @@ export default function FutureDiscoveryPanel({
       {activeTab === "exposure" && (
         <div className="space-y-6 pt-4">
           <form
-            onSubmit={handleEvaluateExposure}
+            onSubmit={previewExposure}
             className="p-4 bg-stone-50 dark:bg-stone-900/40 rounded-lg border border-stone-200 dark:border-stone-800 space-y-4"
           >
             <h3 className="text-base font-semibold">
               Evaluate Sharing Preview & Exposure Map (F-05)
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <Field label="Record ID">
-                <input
-                  type="text"
-                  value={targetId}
-                  onChange={(e) => setTargetId(e.target.value)}
-                  className={inputClass}
-                  required
-                />
+              <Field label="Target Record">
+                {workspaceRecords[targetType].length > 0 ? (
+                  <Select
+                    value={targetId}
+                    onChange={(e) => setTargetId(e.target.value)}
+                    className={inputClass}
+                  >
+                    {workspaceRecords[targetType].map((rec) => (
+                      <option key={rec.id} value={rec.id}>
+                        {rec.title}
+                      </option>
+                    ))}
+                  </Select>
+                ) : (
+                  <input
+                    type="text"
+                    placeholder="Record UUID"
+                    value={targetId}
+                    onChange={(e) => setTargetId(e.target.value)}
+                    className={inputClass}
+                    required
+                  />
+                )}
               </Field>
               <Field label="Record Type">
                 <Select
                   value={targetType}
-                  onChange={(e) =>
-                    setTargetType(
-                      e.target.value as
-                        | "page"
-                        | "task"
-                        | "project"
-                        | "collection",
-                    )
-                  }
+                  onChange={(e) => {
+                    const nextType = e.target.value as
+                      | "page"
+                      | "task"
+                      | "project"
+                      | "collection";
+                    setTargetType(nextType);
+                    setTargetId(workspaceRecords[nextType][0]?.id ?? "");
+                  }}
                   className={inputClass}
                 >
                   <option value="page">Page</option>
@@ -666,9 +723,48 @@ export default function FutureDiscoveryPanel({
                 className={inputClass}
               />
             </Field>
+            <Field label="Records to Include">
+              {workspaceRecords.task.length + workspaceRecords.page.length === 0 ? (
+                <p className={`text-xs ${mutedClass}`}>
+                  Create at least one task or page to bundle into a handover pack.
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {[...workspaceRecords.task.slice(0, 6), ...workspaceRecords.page.slice(0, 6)].map(
+                    (rec) => {
+                      const checked = selectedHandoverIds.includes(rec.id);
+                      return (
+                        <label
+                          key={rec.id}
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-stone-200 bg-white px-2.5 py-1 text-xs dark:border-stone-700 dark:bg-stone-900"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() =>
+                              setSelectedHandoverIds((curr) =>
+                                checked
+                                  ? curr.filter((id) => id !== rec.id)
+                                  : [...curr, rec.id],
+                              )
+                            }
+                          />
+                          <span className="max-w-44 truncate">{rec.title}</span>
+                        </label>
+                      );
+                    },
+                  )}
+                </div>
+              )}
+            </Field>
             <Button
               type="submit"
-              disabled={busy || !handoverTitle.trim() || !handoverEmail.trim()}
+              disabled={
+                busy ||
+                !handoverTitle.trim() ||
+                !handoverEmail.trim() ||
+                selectedHandoverIds.length === 0
+              }
             >
               Create Handover Pack
             </Button>
@@ -751,18 +847,36 @@ export default function FutureDiscoveryPanel({
           <div className="space-y-3">
             <h4 className="text-base font-semibold">Audited Workspace Pages</h4>
             {freshnessList.length === 0 ? (
-              <div className="p-4 border border-stone-200 dark:border-stone-800 rounded-lg text-center space-y-2">
+              <div className="p-4 border border-stone-200 dark:border-stone-800 rounded-lg text-center space-y-3">
                 <p className={mutedClass}>
-                  No page freshness schedules registered yet.
+                  {workspaceRecords.page.length > 0
+                    ? "Select a page below to register a 90-day freshness verification schedule."
+                    : "No pages exist yet. Create a page first to track its freshness schedule."}
                 </p>
-                <Button
-                  variant="secondary"
-                  onClick={() => handleVerifyFreshness("architecture-manifest")}
-                  disabled={busy}
-                  className="text-xs"
-                >
-                  Register Architecture Manifest Schedule
-                </Button>
+                {workspaceRecords.page.length > 0 && (
+                  <div className="mx-auto flex max-w-md flex-wrap items-center justify-center gap-2">
+                    <Select
+                      aria-label="Select page for freshness check"
+                      value={verifyPageId}
+                      onChange={(e) => setVerifyPageId(e.target.value)}
+                      className={inputClass}
+                    >
+                      {workspaceRecords.page.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.title}
+                        </option>
+                      ))}
+                    </Select>
+                    <Button
+                      variant="secondary"
+                      onClick={() => verifyPageId && markFresh(verifyPageId)}
+                      disabled={busy || !verifyPageId}
+                      className="text-xs"
+                    >
+                      Register Freshness Schedule
+                    </Button>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="divide-y divide-stone-200 dark:divide-stone-800 border border-stone-200 dark:border-stone-800 rounded-lg overflow-hidden">
@@ -795,7 +909,7 @@ export default function FutureDiscoveryPanel({
                     </div>
                     <Button
                       variant="secondary"
-                      onClick={() => handleVerifyFreshness(item.pageId)}
+                      onClick={() => markFresh(item.pageId)}
                       disabled={busy}
                       className="text-xs"
                     >
