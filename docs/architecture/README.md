@@ -1,6 +1,6 @@
 # Tantu architecture atlas
 
-Reviewed on 2 November 2026 against repository revision `4739adf6a360658bf57fb3e792b685dea42f9d2c`. This atlas documents the implemented system; it does not certify a deployed environment. The interactive diagrams include searchable nodes, source links, live/still motion, light/dark themes and export controls. Each HTML file is standalone and can be opened locally without installing a frontend application.
+Reviewed on 2 November 2026 against repository revision `4739adf6a360658bf57fb3e792b685dea42f9d2c`. CI configuration and frontend dependencies refreshed at `b69a7b815eb3d2c984957f5d41a0c6bc1317d9d8`. This atlas documents the implemented system; it does not certify a deployed environment. The interactive diagrams include searchable nodes, source links, live/still motion, light/dark themes and export controls. Each HTML file is standalone and can be opened locally without installing a frontend application.
 
 - [Runtime architecture](diagrams/runtime/tantu-architecture.html): user entry, frontend proxy, backend, database/queue, worker, private files, scanner and external systems.
 - [Canonical save workflow](diagrams/workflow/canonical-save.html): authorization, operation replay, version conflicts, atomic persistence, asynchronous processing and bounded recovery.
@@ -23,7 +23,7 @@ The API and worker share a private filesystem directory. API code writes uploads
 | Concern | Implementation | Responsibility / qualification |
 | --- | --- | --- |
 | Runtime / package manager | Node.js 24, npm 11; package manager `npm@11.8.0` | Three independent locked npm packages; no new application dependency was added for this atlas |
-| Frontend | Next.js 16.4.3, React / React DOM 19.3.0 | App Router, server delivery and browser workspace; `/api/v1` proxy |
+| Frontend | Next.js 16.4.6, React / React DOM 19.3.0 | App Router, server delivery and browser workspace; `/api/v1` proxy |
 | UI | Tailwind CSS 4.3.3, Lucide React, Motion, GSAP | Styling, icons and interaction animation; resolved versions in technology inventory |
 | Rich text / collaboration | Tiptap 3.32.2, Yjs 13.6.33 | Collaborative updates and presence over HTTP polling; no WebSocket server is configured |
 | Backend | Fastify 5.12.7, TypeScript 5.9.3 | Schema validation, sanitized failures and registered feature modules |
@@ -34,7 +34,7 @@ The API and worker share a private filesystem directory. API code writes uploads
 | Tests | Node test runner, tsx, Playwright 1.64.1 | Unit, PostgreSQL integration and browser journeys; not all were run as part of authoring these diagrams |
 | Packaging | Multi-stage Node 24 Alpine Dockerfile; Docker Compose | Container build plus local development topology; Compose uses watch commands |
 | Architecture tooling | Archify 3.2.0 in `.agents/skills/archify` | Project-only Codex installation; no global installation or copied mirror |
-| Isolated archive experiment | Go 1.24 qualification with MinLZ | Not connected to the normal API/worker runtime |
+| Isolated archive experiment | Go 1.24 module with MinLZ, CI toolchain Go 1.26.12 | Not connected to the normal API/worker runtime |
 
 The inventory is generated from lockfiles rather than inferred from version ranges. A dependency being installed does not establish that every capability it offers is enabled.
 

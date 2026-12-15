@@ -9,7 +9,7 @@
     "output": "docs/architecture/diagrams/workflow/canonical-save.html",
     "repository": {
       "url": "https://github.com/Heyykrishnna/tantu.git",
-      "revision": "8c45045ba2da56e824e692973649f8230d6a965d",
+      "revision": "b69a7b815eb3d2c984957f5d41a0c6bc1317d9d8",
       "provider": "github",
       "link_mode": "web"
     },
@@ -394,7 +394,7 @@
       "dot": "slate",
       "title": "Repository evidence",
       "items": [
-        "Source links are pinned to 4739adf6a360658bf57fb3e792b685dea42f9d2c. Working-tree UI and invitation changes are outside this committed canonical-save slice.",
+        "Source links are pinned to Git revision b69a7b815eb3d2c984957f5d41a0c6bc1317d9d8.",
         "No network calls, real provider sends, deployment or production certification are implied by this diagram."
       ]
     }

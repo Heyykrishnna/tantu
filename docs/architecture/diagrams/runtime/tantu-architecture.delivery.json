@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "da4db96c-6727-4f5b-90c0-a212f8f0812b",
+  "receiptId": "ff2e07cc-f0ff-4a4c-ab80-c116eeab8efe",
   "status": "current",
   "command": "deliver",
   "type": "architecture",
   "input": "/Users/Yatharth/Documents/Project-Code/tantu/docs/architecture/diagrams/runtime/candidate.json",
   "output": "/Users/Yatharth/Documents/Project-Code/tantu/docs/architecture/diagrams/runtime/tantu-architecture.html",
   "specification": {
-    "sha256": "78bbc90b44d3f6bf95e74711227f08f306d48589be49402cc7bd8d1ad9fb0426",
-    "bytes": 11319
+    "sha256": "21e4d21941cc938ae2e6dd7f5a1e01928df3edb6ccecbaa797731acdb8a0a5fa",
+    "bytes": 11237
   },
   "artifact": {
-    "sha256": "9b48dd59d0ff62b6e9ed581eb11688889454580d402c13dae2d9c1c34d89ccad",
-    "bytes": 857255
+    "sha256": "d37d501a413280eb8fa22b37340d84c53e334e8198daa3bac58e89425cde8441",
+    "bytes": 857173
   }
 }
