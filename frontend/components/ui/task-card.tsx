@@ -3,7 +3,11 @@
 import { CandyButton } from "@/components/ui/candy-button";
 import { useId, useRef, type CSSProperties } from "react";
 import { useGSAP, gsap } from "@/lib/use-gsap";
-import { FolderClosed, Link2, MessagesSquare } from "lucide-react";
+import {
+  Folder as FolderClosed,
+  Link as Link2,
+  MessageSquare as MessagesSquare,
+} from "@/components/snap-icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 
@@ -151,7 +155,10 @@ export function TaskCard({
       aria-labelledby={titleId}
       data-slot="task-card"
       data-priority={priority}
-      className={cn("relative isolate w-full min-w-0 font-[family-name:var(--font-inter)]", className)}
+      className={cn(
+        "relative isolate w-full min-w-0 font-[family-name:var(--font-inter)]",
+        className,
+      )}
       style={
         {
           "--task-radius": `${curve}px`,
@@ -171,7 +178,7 @@ export function TaskCard({
     >
       <div
         data-slot="task-card-priority"
-        className="flex items-start justify-center overflow-hidden px-3 pt-1.5 pb-3 text-center text-[13px] font-semibold uppercase tracking-[0.045em] text-white"
+        className="flex items-start justify-center overflow-hidden px-3 pt-1.5 pb-3 text-center text-[13px] font-semibold tracking-[0.045em] text-white uppercase"
         style={{
           minHeight: bounded(bandHeight, 38, 38, 60),
           borderRadius: `${curve - 1}px ${curve - 1}px 0 0`,
@@ -179,7 +186,7 @@ export function TaskCard({
           textShadow: "0 1px 2px rgb(0 0 0 / 0.15)",
         }}
       >
-        <span className="min-w-0 line-clamp-2 wrap-anywhere">
+        <span className="line-clamp-2 min-w-0 wrap-anywhere">
           {priorityLabel ?? base.label}
         </span>
       </div>
@@ -200,10 +207,12 @@ export function TaskCard({
           className="text-[19px] leading-snug font-medium tracking-[-0.04em] wrap-anywhere"
         >
           {onOpen ? (
-            <CandyButton variant="ghost" size="unstyled"
+            <CandyButton
+              variant="ghost"
+              size="unstyled"
               type="button"
               onClick={onOpen}
-              className="cursor-pointer rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
+              className="cursor-pointer rounded-sm text-left focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none"
               aria-label={`Open ${title || "Untitled task"}`}
             >
               {title || "Untitled task"}
@@ -213,7 +222,7 @@ export function TaskCard({
           )}
         </h3>
         {description && (
-          <p className="mt-2.5 line-clamp-2 text-[15px] leading-[1.45] tracking-[-0.025em] text-(--task-muted) wrap-anywhere">
+          <p className="mt-2.5 line-clamp-2 text-[15px] leading-[1.45] tracking-[-0.025em] wrap-anywhere text-(--task-muted)">
             {description}
           </p>
         )}

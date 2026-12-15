@@ -4,7 +4,8 @@ import { CandyButton } from "@/components/ui/candy-button";
 import { useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useGSAP, gsap, type Timeline, type Tween } from "@/lib/use-gsap";
 import { spring, useReducedMotion } from "motion/react";
-import { ArrowRight, Check, CircleDashed, CircleDot, Eye } from "lucide-react";
+import { CircleDashed, CircleDot } from "lucide-react";
+import { ArrowRight, Check, Eye } from "@/components/snap-icons";
 import { cn } from "@/lib/utils";
 
 export const workflowStatuses = {
@@ -177,7 +178,9 @@ function WorkflowRow({
   );
 
   return (
-    <CandyButton variant="ghost" size="unstyled"
+    <CandyButton
+      variant="ghost"
+      size="unstyled"
       ref={rootRef}
       type="button"
       role="checkbox"
@@ -187,7 +190,7 @@ function WorkflowRow({
       data-slot="workflow-task"
       data-done={!!task.done}
       className={cn(
-        "group/task relative z-10 flex w-full cursor-pointer pointer-coarse:[--wf-touch-height:44px] items-center gap-2.5 rounded-md px-2 text-left",
+        "group/task relative z-10 flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 text-left pointer-coarse:[--wf-touch-height:44px]",
         focusClass,
       )}
       style={{
@@ -204,16 +207,16 @@ function WorkflowRow({
           style={{ transform: `scale(${initialDone ? 1 : 0})` }}
         />
         <svg
-          viewBox="0 0 14 14"
+          viewBox="0 0 24 24"
           className="relative size-3.5 text-(--wf-surface)"
           fill="none"
         >
           <path
             data-tick
-            d="m4 7 2 2 4-4"
+            d="M 4 12.5 L 9.5 18 L 20 6"
             pathLength="1"
             stroke="currentColor"
-            strokeWidth="1.65"
+            strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
             strokeDasharray="1"
@@ -616,7 +619,10 @@ export function WorkflowCard({
       data-picker-open={pickerOpen}
       data-theme={theme}
       aria-labelledby={`${id}-title`}
-      className={cn("relative isolate w-full max-w-full font-[family-name:var(--font-inter)]", className)}
+      className={cn(
+        "relative isolate w-full max-w-full font-[family-name:var(--font-inter)]",
+        className,
+      )}
       style={
         {
           width: bounded(width, 260, 480, 320),
@@ -704,7 +710,9 @@ export function WorkflowCard({
         }}
       >
         <header className="flex items-center gap-2.5 px-3 py-3">
-          <CandyButton variant="ghost" size="unstyled"
+          <CandyButton
+            variant="ghost"
+            size="unstyled"
             ref={triggerRef}
             type="button"
             aria-expanded={isOpen}
@@ -712,7 +720,7 @@ export function WorkflowCard({
             aria-label={`${isOpen ? "Collapse" : "Expand"} ${title}`}
             onClick={() => changeExpanded(!isOpen)}
             className={cn(
-              "relative flex size-8 shrink-0 cursor-pointer pointer-coarse:size-10 items-center justify-center rounded-full",
+              "relative flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full pointer-coarse:size-10",
               focusClass,
             )}
           >
@@ -754,7 +762,9 @@ export function WorkflowCard({
               id={`${id}-title`}
               className="text-[13px] leading-5 font-semibold tracking-tight"
             >
-              <CandyButton variant="ghost" size="unstyled"
+              <CandyButton
+                variant="ghost"
+                size="unstyled"
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={`${id}-panel`}
@@ -768,7 +778,9 @@ export function WorkflowCard({
               </CandyButton>
             </h3>
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[10px] leading-4">
-              <CandyButton variant="ghost" size="unstyled"
+              <CandyButton
+                variant="ghost"
+                size="unstyled"
                 ref={statusRef}
                 type="button"
                 aria-expanded={pickerOpen && isOpen}
@@ -801,7 +813,9 @@ export function WorkflowCard({
               aria-label="Filter by teammate"
             >
               {assignees.slice(0, 5).map((person) => (
-                <CandyButton variant="ghost" size="unstyled"
+                <CandyButton
+                  variant="ghost"
+                  size="unstyled"
                   key={person.id}
                   data-assignee={person.id}
                   type="button"
@@ -813,7 +827,7 @@ export function WorkflowCard({
                     setFilter(filter === person.id ? null : person.id);
                   }}
                   className={cn(
-                    "relative flex size-6 cursor-pointer pointer-coarse:size-8 items-center justify-center rounded-full border-2 border-(--wf-surface) text-[9px] font-semibold hover:z-10",
+                    "relative flex size-6 cursor-pointer items-center justify-center rounded-full border-2 border-(--wf-surface) text-[9px] font-semibold hover:z-10 pointer-coarse:size-8",
                     focusClass,
                   )}
                   style={{
@@ -851,7 +865,7 @@ export function WorkflowCard({
             <fieldset
               ref={pickerContentRef}
               id={`${id}-status`}
-              className="mx-3 flex flex-wrap gap-1.5 border-b border-(--wf-line) pb-3 pt-1"
+              className="mx-3 flex flex-wrap gap-1.5 border-b border-(--wf-line) pt-1 pb-3"
             >
               <legend className="sr-only">Workflow status</legend>
               {(
@@ -911,7 +925,7 @@ export function WorkflowCard({
             />
             <div className="relative px-2 pb-2">
               {description && (
-                <p className="px-2 pb-3 text-[11px] leading-relaxed text-(--wf-muted) wrap-anywhere">
+                <p className="px-2 pb-3 text-[11px] leading-relaxed wrap-anywhere text-(--wf-muted)">
                   {description}
                 </p>
               )}
@@ -959,7 +973,9 @@ export function WorkflowCard({
             {showFooter && (
               <footer className="flex min-h-10 items-center justify-between gap-2 rounded-b-[inherit] bg-[var(--wf-hover)] px-4 py-2 text-[10px] text-[var(--wf-muted)]">
                 <span className="min-w-0 wrap-anywhere">{footerLabel}</span>
-                <CandyButton variant="ghost" size="unstyled"
+                <CandyButton
+                  variant="ghost"
+                  size="unstyled"
                   type="button"
                   aria-label={onOpen ? `Open ${title}` : `Collapse ${title}`}
                   onClick={() => (onOpen ? onOpen() : changeExpanded(false))}
