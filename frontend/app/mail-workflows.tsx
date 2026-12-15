@@ -36,6 +36,7 @@ export default function MailWorkflows({
     null,
   );
   const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const base = `/workspaces/${workspaceId}/providers/${connectionId}`;
   const current = drafts.find((item) => item.id === selected);
@@ -79,6 +80,7 @@ export default function MailWorkflows({
   async function run(action: () => Promise<void>) {
     setBusy(true);
     setMessage("");
+    setNotice("");
     try {
       await action();
     } catch (error) {
@@ -119,7 +121,7 @@ export default function MailWorkflows({
       setDrafts(await api(base + "/drafts", items(draft)));
       await onSaved();
       setSelected("");
-      setMessage(
+      setNotice(
         "Draft saved. Review its exact recipients, content and attachments before sending.",
       );
     });
@@ -146,7 +148,7 @@ export default function MailWorkflows({
       });
       setPersonal(await api(base + "/mail-preferences", record));
       await onSaved();
-      setMessage("Personal snooze saved; the provider mailbox is unchanged.");
+      setNotice("Personal snooze saved; the provider mailbox is unchanged.");
     });
   }
   async function rule(event: FormEvent<HTMLFormElement>) {
@@ -169,7 +171,7 @@ export default function MailWorkflows({
       });
       setPersonal(await api(base + "/mail-preferences", record));
       form.reset();
-      setMessage(
+      setNotice(
         "Personal tagging rule saved. It runs for synchronized messages and never sends mail.",
       );
     });
@@ -183,6 +185,7 @@ export default function MailWorkflows({
         <Notice role="alert" tone="error">
           {message}
         </Notice>
+        <Notice tone="success">{notice}</Notice>
         <Field label="Draft to edit">
           <Select
             aria-label="Draft to edit"
