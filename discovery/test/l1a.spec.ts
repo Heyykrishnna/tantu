@@ -59,7 +59,7 @@ test("closed search discards private results and performs no background requests
   page.on("request", request => { if (new URL(request.url()).pathname.endsWith("/search")) requests.push(request.url()); });
   await page.keyboard.press("ControlOrMeta+k");
   const search = page.getByRole("dialog", { name: "Unified live search" });
-  const input = search.getByPlaceholder("Search tasks, pages, projects, promises, or archives...");
+  const input = search.getByRole("textbox", { name: /^Search tasks/ });
   await input.fill("release");
   await expect.poll(() => requests.length).toBe(1);
   await search.getByRole("button", { name: "Close search" }).click();
@@ -239,9 +239,10 @@ test("reference UI uses local fonts, aligned surfaces and working mobile navigat
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.getByRole("button", { name: "Open navigation", exact: true }).click();
   await page.getByRole("button", { name: /Search or jump to/ }).click();
-  await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
+  const search = page.getByRole("dialog", { name: "Unified live search" });
+  await expect(search).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog", { name: "Command palette" })).not.toBeVisible();
+  await expect(search).not.toBeVisible();
   expect(remoteRequests).toEqual([]);
   await page.getByRole("button", { name: "Open navigation", exact: true }).click();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
