@@ -14,9 +14,9 @@ test("decision validation rejects empty titles and missing rationale", () => {
   assert.equal(emptyRationale.trim().length === 0, true);
   assert.equal(validRationale.length > 0, true);
 
-  const failure = new Failure(400, "INVALID_INPUT", "Decision title must be between 1 and 200 characters.");
+  const failure = new Failure(400, "invalid_input", "Decision title must be between 1 and 200 characters.");
   assert.equal(failure.statusCode, 400);
-  assert.equal(failure.code, "INVALID_INPUT");
+  assert.equal(failure.code, "invalid_input");
 });
 
 test("decision status transitions follow confirmed to superseded lifecycle", () => {

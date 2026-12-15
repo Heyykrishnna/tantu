@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import test from "node:test";
 import {
-  getIntegrationProviders,
+  integrationProviders,
   signWebhookPayload,
-  verifyWebhookSignature
+  verifyWebhook
 } from "../src/modules/integrations-webhooks/service.js";
 
 test("signed webhook payload creates valid HMAC-SHA256 signature header", () => {
@@ -23,7 +23,7 @@ test("webhook signature verification validates authentic payloads within toleran
   const payload = { event: "calendar.event_created", id: "evt-42" };
 
   const header = signWebhookPayload(secret, timestamp, payload);
-  const valid = verifyWebhookSignature(secret, header, payload, 300);
+  const valid = verifyWebhook(secret, header, payload, 300);
   assert.equal(valid, true);
 });
 
@@ -34,10 +34,10 @@ test("webhook signature verification rejects tampered payload or invalid secret"
   const tampered = { amount: 999 };
 
   const header = signWebhookPayload(secret, timestamp, payload);
-  const tamperedValid = verifyWebhookSignature(secret, header, tampered, 300);
+  const tamperedValid = verifyWebhook(secret, header, tampered, 300);
   assert.equal(tamperedValid, false);
 
-  const wrongSecretValid = verifyWebhookSignature("whsec_wrong_secret", header, payload, 300);
+  const wrongSecretValid = verifyWebhook("whsec_wrong_secret", header, payload, 300);
   assert.equal(wrongSecretValid, false);
 });
 
@@ -47,12 +47,12 @@ test("webhook signature verification rejects replayed headers exceeding toleranc
   const payload = { action: "sync" };
 
   const header = signWebhookPayload(secret, expiredTimestamp, payload);
-  const valid = verifyWebhookSignature(secret, header, payload, 300);
+  const valid = verifyWebhook(secret, header, payload, 300);
   assert.equal(valid, false);
 });
 
 test("provider capability matrix accurately reflects supported and evaluated integrations", () => {
-  const providers = getIntegrationProviders();
+  const providers = integrationProviders();
   assert.ok(providers.length >= 4);
 
   const google = providers.find((p) => p.id === "google-workspace");

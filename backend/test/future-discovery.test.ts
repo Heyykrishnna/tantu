@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { calculateScenarioImpact } from "../src/modules/future-discovery/service.js";
+import { scenarioImpact } from "../src/modules/future-discovery/service.js";
 import type { ScenarioModification } from "../src/modules/future-discovery/service.js";
 
 test("scenario impact calculator computes deadline shift and workload delta accurately", () => {
@@ -19,7 +19,7 @@ test("scenario impact calculator computes deadline shift and workload delta accu
     }
   ];
 
-  const impact = calculateScenarioImpact(modifications);
+  const impact = scenarioImpact(modifications);
   assert.equal(impact.deadlineShiftDays, 4);
   assert.equal(impact.workloadDeltaHours, 2);
   assert.equal(impact.impactedCommitmentCount, 2);
@@ -36,7 +36,7 @@ test("scenario impact calculator flags tight schedule compression", () => {
     }
   ];
 
-  const impact = calculateScenarioImpact(modifications);
+  const impact = scenarioImpact(modifications);
   assert.equal(impact.deadlineShiftDays, -2);
   assert.equal(impact.feasibility, "tight");
 });
@@ -51,7 +51,7 @@ test("scenario impact calculator identifies infeasible workload overload", () =>
     }
   ];
 
-  const impact = calculateScenarioImpact(modifications);
+  const impact = scenarioImpact(modifications);
   assert.equal(impact.workloadDeltaHours, 24);
   assert.equal(impact.feasibility, "infeasible");
 });
