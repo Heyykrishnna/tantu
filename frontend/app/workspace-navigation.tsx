@@ -292,7 +292,10 @@ export default function WorkspaceNavigation({
                     {name}
                     <ChevronDown
                       size={13}
-                      className={expanded ? "" : "-rotate-90"}
+                      className={cn(
+                        "motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-in-out [[data-reduce-motion=true]_&]:transition-none [button:focus-visible_&]:transition-none",
+                        !expanded && "-rotate-90",
+                      )}
                     />
                   </CandyButton>
                 )}
@@ -360,7 +363,7 @@ export default function WorkspaceNavigation({
             {!collapsed && (
               <ChevronDown
                 size={16}
-                className="ms-auto [details[open]_&]:rotate-180"
+                className="ms-auto motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-in-out [[data-reduce-motion=true]_&]:transition-none [details[open]_&]:rotate-180 [summary:focus-visible_&]:transition-none"
               />
             )}
           </summary>
