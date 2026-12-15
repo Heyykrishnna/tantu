@@ -162,7 +162,7 @@ export function createTestApp(options: {
     origin: TEST_ORIGIN,
     secureCookies: false,
     storagePath: options.storagePath ?? defaultStorageDir,
-    signingSecret: "test-signing-secret-1234567890",
+    signingSecret: "test".repeat(8),
     scannerHost: "127.0.0.1",
     scannerPort: 3310,
     smtp: {

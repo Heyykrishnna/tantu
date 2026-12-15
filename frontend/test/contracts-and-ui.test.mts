@@ -376,7 +376,7 @@ test("moveOption returns -1 when all options are disabled and selectValues norma
   assert.deepEqual(selectValues(["a", "b"]), ["a", "b"]);
 });
 
-const sampleToken43 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklm0123";
+const sampleToken43 = "a".repeat(43);
 const validTokens = [
   sampleToken43,
   `/settings#invite=${sampleToken43}`,
