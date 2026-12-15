@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { motion } from "motion/react";
-import { X } from "lucide-react";
+import { Close as X } from "@/components/snap-icons";
 import { CandyButton } from "./candy-button";
 import { usePanelVisible } from "./retained-panel";
 import { useUiMotion } from "../../lib/use-ui-motion";

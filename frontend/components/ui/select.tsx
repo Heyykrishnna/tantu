@@ -11,7 +11,7 @@ import {
 import type { ChangeEvent, KeyboardEvent, SelectHTMLAttributes } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "@/components/snap-icons";
 import { CandyButton } from "./candy-button";
 import { usePanelVisible } from "./retained-panel";
 import { useUiMotion } from "../../lib/use-ui-motion";
@@ -75,7 +75,8 @@ export const Select = forwardRef<
   const [invalid, setInvalid] = useState(false);
   const typeahead = useRef({ text: "", time: 0 });
   const visible = usePanelVisible();
-  const reduced = useUiMotion();
+  const [keyboard, setKeyboard] = useState(false);
+  const reduced = useUiMotion() || keyboard;
   const expanded = open && visible && !disabled;
   const placement = useAnchoredMenu(expanded, trigger, options.length);
   const selected = value === undefined ? localValues : selectValues(value);
@@ -210,6 +211,7 @@ export const Select = forwardRef<
     onChange?.(event);
   }
   function keydown(event: KeyboardEvent<HTMLElement>) {
+    setKeyboard(true);
     if (event.key === "Tab") {
       setOpen(false);
       return;
@@ -331,7 +333,11 @@ export const Select = forwardRef<
         aria-required={props.required}
         aria-invalid={missing || props["aria-invalid"]}
         disabled={disabled}
-        onClick={() => (expanded ? setOpen(false) : show())}
+        onClick={(event) => {
+          setKeyboard(event.detail === 0);
+          if (expanded) setOpen(false);
+          else show();
+        }}
         onKeyDown={keydown}
         onBlur={(event) => {
           if (
@@ -343,7 +349,7 @@ export const Select = forwardRef<
         style={style}
         data-value={selected.join(",")}
         className={cn(
-          "inline-flex min-h-9 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-left text-xs font-normal text-zinc-900 shadow-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:opacity-50 dark:border-zinc-800 dark:bg-[#141416] dark:text-zinc-100 [&>span]:contents",
+          "inline-flex min-h-9 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-line-strong bg-panel px-3 py-2 text-start text-[13px] font-normal text-text shadow-xs outline-none hover:border-zinc-400 focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50 aria-expanded:border-zinc-400 dark:hover:border-zinc-600 dark:aria-expanded:border-zinc-500 [&>span]:contents",
           missing && "ring-2 ring-rose-500",
           className,
         )}
@@ -352,13 +358,11 @@ export const Select = forwardRef<
         <motion.span
           animate={{ rotate: expanded ? 180 : 0 }}
           transition={
-            reduced
-              ? { duration: 0 }
-              : { type: "spring", stiffness: 400, damping: 30 }
+            reduced ? { duration: 0 } : { duration: 0.15, ease: "easeInOut" }
           }
-          className="shrink-0 text-zinc-400"
+          className="shrink-0 text-zinc-500 dark:text-zinc-400"
         >
-          <ChevronDown className="size-3.5" />
+          <ChevronDown className="size-4" />
         </motion.span>
       </CandyButton>
       {missing && (
@@ -386,17 +390,20 @@ export const Select = forwardRef<
                 transition={
                   reduced
                     ? { duration: 0 }
-                    : { type: "spring", stiffness: 420, damping: 34, mass: 0.8 }
+                    : { duration: 0.16, ease: "easeOut" }
                 }
                 style={{
                   position: "fixed",
+                  transformOrigin: placement.above
+                    ? "bottom center"
+                    : "top center",
                   left: placement.left,
                   top: placement.above ? undefined : placement.top,
                   bottom: placement.above ? placement.bottom : undefined,
                   width: placement.width,
                   maxHeight: placement.maxHeight,
                 }}
-                className="z-[100] overflow-y-auto overscroll-contain rounded-xl border border-zinc-200 bg-white p-1.5 text-zinc-900 shadow-[0_12px_40px_rgba(0,0,0,0.14)] dark:border-zinc-700 dark:bg-[#1b1b1f] dark:text-zinc-100"
+                className="z-[100] overflow-y-auto overscroll-contain rounded-xl border border-line-strong bg-panel p-1 text-text shadow-xl dark:shadow-black/40"
                 onKeyDown={keydown}
               >
                 <div
@@ -409,7 +416,7 @@ export const Select = forwardRef<
                     <div key={`${option.value}:${index}`}>
                       {option.group &&
                         options[index - 1]?.group !== option.group && (
-                          <p className="px-2.5 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wide text-zinc-400">
+                          <p className="px-2.5 pt-2 pb-1 text-[10px] font-semibold tracking-wide text-zinc-400 uppercase">
                             {option.group}
                           </p>
                         )}
@@ -432,16 +439,16 @@ export const Select = forwardRef<
                         }}
                         onClick={() => choose(index)}
                         className={cn(
-                          "flex min-h-9 w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-xs font-normal [&>span]:contents",
-                          active === index && "bg-zinc-100 dark:bg-zinc-800",
+                          "flex min-h-9 w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-start text-[13px] leading-5 font-normal [&>span]:contents",
+                          active === index && "bg-black/5 dark:bg-white/10",
                           selected.includes(option.value) && "font-medium",
                         )}
                       >
-                        <span className="min-w-0 flex-1 break-words">
+                        <span className="min-w-0 flex-1 wrap-anywhere">
                           {option.label}
                         </span>
                         {selected.includes(option.value) && (
-                          <Check className="size-3.5 shrink-0 text-zinc-700 dark:text-zinc-200 [[data-accent=indigo]_&]:text-indigo-500 [[data-accent=sage]_&]:text-emerald-600" />
+                          <Check className="size-4 shrink-0 text-blue-600 dark:text-blue-400 [[data-accent=indigo]_&]:text-indigo-500 [[data-accent=sage]_&]:text-emerald-600" />
                         )}
                       </CandyButton>
                     </div>
