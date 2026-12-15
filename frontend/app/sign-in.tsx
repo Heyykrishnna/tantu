@@ -4,7 +4,7 @@ import { CandyButton } from "@/components/ui/candy-button";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { invitationAccepted, invitationDestination, invitationPreview, invitationToken, locationInvitation } from "../lib/invitations";
+import { invitationAccepted, invitationPath, invitationPreview, invitationToken, locationInvitation } from "../lib/invitations";
 import { api, record, string } from "../lib/api";
 import { Icon } from "../components/icon";
 import { Stepper } from "@/components/ui/stepper";
@@ -78,7 +78,7 @@ export default function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
           method: "POST", ...(csrf ? { csrf } : {}),
           body: { token, ...(mode === "register" ? { name: String(data.get("name")).trim(), password: String(data.get("password")) } : {}) },
         });
-        window.history.replaceState(null, "", invitationDestination(accepted.workspaceId));
+        window.history.replaceState(null, "", invitationPath(accepted.workspaceId));
         onSignedIn();
       } else if (mode === "register") {
         const emailVal = String(data.get("email")).toLowerCase().trim();
