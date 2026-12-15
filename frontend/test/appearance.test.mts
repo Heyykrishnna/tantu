@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseWorkspacePreferences, resolveTheme } from "../lib/appearance.ts";
+import { parsePreferences, resolveTheme } from "../lib/appearance.ts";
 
 test("appearance preferences validate server data instead of inventing settings", () => {
   const preferences = {
@@ -13,7 +13,7 @@ test("appearance preferences validate server data instead of inventing settings"
     reduceMotion: true,
     updatedAt: "2026-11-01T00:00:00Z",
   };
-  assert.deepEqual(parseWorkspacePreferences({ preferences }), preferences);
+  assert.deepEqual(parsePreferences({ preferences }), preferences);
   for (const invalid of [
     null,
     {},
@@ -21,7 +21,7 @@ test("appearance preferences validate server data instead of inventing settings"
     { ...preferences, reduceMotion: "false" },
     { ...preferences, theme: "custom" },
   ])
-    assert.throws(() => parseWorkspacePreferences({ preferences: invalid }));
+    assert.throws(() => parsePreferences({ preferences: invalid }));
 });
 
 test("system theme follows the device while explicit choices stay stable", () => {
