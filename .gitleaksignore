@@ -10,3 +10,4 @@ f5e3cd3fe783e2041e88798afb34cd8c6b7598c2:AUTH_SPECIFICATION.md:generic-api-key:2
 907828f8dc06a20b4fb983dd308a90158f81d803:AUTH_SPECIFICATION.md:generic-api-key:170
 d130d88cebede279f888053a11b2ef9ebbdb4d7e:frontend/test/contracts-and-ui.test.mts:generic-api-key:379
 3cb96ebffaaae9413aa4e3feabc7f61726fb13f3:backend/test/helpers/mock-app.ts:generic-api-key:165
+610aecf87e4b2ff3d65116647e9286d4cd8a2c02:docs/architecture/sources.json:generic-api-key:18

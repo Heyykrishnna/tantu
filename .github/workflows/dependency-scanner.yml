@@ -31,6 +31,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
+          package-manager-cache: false
       - name: Audit frontend dependencies
         run: npm --prefix frontend audit --audit-level=high
       - name: Audit backend dependencies

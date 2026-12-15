@@ -21,6 +21,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
+          package-manager-cache: false
       - name: Check outdated frontend dependencies
         run: npm --prefix frontend outdated || true
       - name: Check outdated backend dependencies
