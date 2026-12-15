@@ -15,7 +15,11 @@ const flick = [0, 6, -2, 0];
 const flickTimes = [0, 0.35, 0.7, 1];
 
 const fillMotion: Transition = { duration: 0.22, ease: easeOut };
-const popMotion: Transition = { duration: 0.32, ease: easeOut, times: [0, 0.4, 1] };
+const popMotion: Transition = {
+  duration: 0.32,
+  ease: easeOut,
+  times: [0, 0.4, 1],
+};
 const tickMotion: Transition = { duration: 0.24, ease: easeOut, delay: 0.04 };
 const strikeMotion: Transition = { duration: 0.36, ease: easeInOut };
 const nudgeMotion: Transition = {
@@ -23,7 +27,11 @@ const nudgeMotion: Transition = {
   ease: easeOut,
   times: flickTimes,
 };
-const reorderMotion: Transition = { type: "spring", stiffness: 340, damping: 28 };
+const reorderMotion: Transition = {
+  type: "spring",
+  stiffness: 340,
+  damping: 28,
+};
 const instant: Transition = { duration: 0 };
 
 const ringRadius = 10.5;
@@ -77,7 +85,13 @@ const stageMotion = {
 } as const;
 type Stage = (typeof stageMotion)[keyof typeof stageMotion];
 
-const filledMotion: Stage[] = ["tick", "strike", "nudge", "settled", "unstrike"];
+const filledMotion: Stage[] = [
+  "tick",
+  "strike",
+  "nudge",
+  "settled",
+  "unstrike",
+];
 const struckMotion: Stage[] = ["strike", "nudge", "settled"];
 
 const cardMotion =
@@ -104,7 +118,7 @@ function TaskParticles({
   const timing = useTiming();
 
   return (
-    <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
       {particleAngles.map((angle, i) => {
         const rad = (angle * Math.PI) / 180;
         const targetX = Math.cos(rad) * distance;
@@ -162,11 +176,11 @@ function TaskCheck({
   const dist = sizePresets[size].particleDist;
 
   return (
-    <div className="relative shrink-0 flex items-center justify-center">
+    <div className="relative flex shrink-0 items-center justify-center">
       <TaskParticles active={filled} distance={dist} accent={accent} />
 
       <motion.div
-        className="absolute inset-0 rounded-full blur-xs pointer-events-none"
+        className="pointer-events-none absolute inset-0 rounded-full blur-xs"
         style={{ backgroundColor: accent }}
         initial={false}
         animate={
@@ -174,16 +188,14 @@ function TaskCheck({
             ? { scale: [0.8, 1.5, 1.7], opacity: [0, 0.45, 0] }
             : { scale: 0.8, opacity: 0 }
         }
-        transition={
-          filled ? timing({ duration: 0.4, ease: easeOut }) : instant
-        }
+        transition={filled ? timing({ duration: 0.4, ease: easeOut }) : instant}
       />
 
       <motion.svg
         viewBox="0 0 24 24"
         aria-hidden
         className={cn(
-          "shrink-0 text-zinc-400 dark:text-zinc-500 transition-colors relative z-10",
+          "relative z-10 shrink-0 text-zinc-400 transition-colors dark:text-zinc-500",
           sizePresets[size].check,
         )}
         initial={false}
@@ -249,7 +261,7 @@ function TaskLabel({
       <motion.span
         style={strikeStyle}
         className={cn(
-          "font-medium tracking-[-0.01em] transition-all duration-300 block select-none",
+          "block font-medium tracking-[-0.01em] transition-[color,background-color,border-color,scale,opacity] duration-150 select-none motion-reduce:transition-none [[data-reduce-motion=true]_&]:transition-none",
           text,
           struck
             ? "text-zinc-400 opacity-60 dark:text-zinc-500"
@@ -307,7 +319,9 @@ export function TaskItem({
   const [own, setOwn] = useState(defaultChecked);
   const done = checked ?? own;
 
-  const [stage, setStage] = useState<Stage>(done ? stageMotion.settled : stageMotion.idle);
+  const [stage, setStage] = useState<Stage>(
+    done ? stageMotion.settled : stageMotion.idle,
+  );
   const [was, setWas] = useState(done);
 
   if (was !== done) {
@@ -335,7 +349,9 @@ export function TaskItem({
   };
 
   return (
-    <MotionCandyButton variant="ghost" size="unstyled"
+    <MotionCandyButton
+      variant="ghost"
+      size="unstyled"
       type="button"
       role="checkbox"
       aria-checked={done}
@@ -356,7 +372,7 @@ export function TaskItem({
         cardMotion,
         focusMotion,
         done &&
-          "bg-zinc-100/60 border-zinc-200/40 dark:bg-zinc-950/40 dark:border-white/4",
+          "border-zinc-200/40 bg-zinc-100/60 dark:border-white/4 dark:bg-zinc-950/40",
         className,
       )}
       {...props}
