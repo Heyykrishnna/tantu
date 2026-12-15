@@ -8,7 +8,7 @@ import {
   Button,
   Field,
   Notice,
-  pageTitleClass,
+  PageHeading,
   inputClass,
   mutedClass,
   panelClass,
@@ -419,18 +419,12 @@ export default function IntegrationsPanel({
   }
 
   return (
-    <div className={`${panelClass} space-y-6 p-5 sm:p-6`}>
-      <div className="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-4 md:flex-row md:items-center dark:border-zinc-800">
-        <div>
-          <h1 className={pageTitleClass}>
-            Integration Ecosystem & Developer APIs
-          </h1>
-          <p className={`${mutedClass} mt-1.5 text-sm leading-relaxed`}>
-            Manage scoped developer API credentials, signed webhooks, and
-            provider capabilities.
-          </p>
-        </div>
-        <div className="flex gap-2">
+    <div className="min-w-0 space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-4 dark:border-zinc-800">
+        <PageHeading title="Integrations & APIs">
+          Manage API keys, signed webhooks and connected services.
+        </PageHeading>
+        <div className="flex max-w-full flex-wrap gap-2">
           <CandyButton
             variant="ghost"
             size="unstyled"
@@ -471,7 +465,7 @@ export default function IntegrationsPanel({
             Providers Matrix
           </CandyButton>
         </div>
-      </div>
+      </header>
 
       {error && <Notice tone="error">{error}</Notice>}
       {notice && <Notice tone="success">{notice}</Notice>}
