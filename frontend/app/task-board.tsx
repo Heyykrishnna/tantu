@@ -60,7 +60,7 @@ export default function TaskBoard({
   selectedId,
 }: {
   entries: CanonicalRecord[];
-  onOpen: (id: string) => void;
+  onOpen: (id: string, keyboard: boolean) => void;
   selectedId?: string;
 }) {
   return (
@@ -89,8 +89,8 @@ export default function TaskBoard({
                       variant="ghost"
                       size="unstyled"
                       aria-pressed={selectedId === task.id}
-                      onClick={() => onOpen(task.id)}
-                      className="grid w-full min-w-0 gap-3 rounded-xl border border-zinc-200 bg-white p-4 text-left shadow-xs hover:border-zinc-300 hover:bg-white dark:border-white/8 dark:bg-[#1d1d20] dark:hover:border-white/20 dark:hover:bg-zinc-800"
+                      onClick={(event) => onOpen(task.id, event.detail === 0)}
+                      className="grid w-full min-w-0 gap-3 rounded-xl border border-zinc-200 bg-white p-4 text-left shadow-xs transition-[scale,background-color,border-color] duration-150 ease-out hover:border-zinc-300 hover:bg-white hover:shadow-sm active:scale-[0.985] aria-pressed:border-zinc-900/40 aria-pressed:ring-2 aria-pressed:ring-zinc-900/10 motion-reduce:transition-none motion-reduce:active:scale-100 dark:border-white/8 dark:bg-[#1d1d20] dark:hover:border-white/25 dark:hover:bg-[#232328] dark:aria-pressed:border-white/35 dark:aria-pressed:ring-white/15"
                     >
                       <span className="flex items-center justify-between gap-2">
                         <Priority value={task.priority} />
