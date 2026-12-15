@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canReadFixture, canSeeFixtureRelationship, nextFixtureSendState, validateFixtureExecution } from "../src/access-model.js";
+import { canReadFixture, canSeeRelation, nextFixtureSendState, checkExecution } from "../src/access-model.js";
 import type { Actor, RecordScope } from "../src/access-model.js";
 
 const owner: Actor = { id: "owner-a", tenant: "alpha", role: "owner", active: true };
@@ -11,7 +11,7 @@ test("administration and a source link do not confer private mailbox access", ()
   const admin: Actor = { ...owner, id: "admin-a", role: "admin" };
   assert.equal(canReadFixture(admin, sharedTask), true);
   assert.equal(canReadFixture(admin, privateMail), false);
-  assert.equal(canSeeFixtureRelationship(admin, sharedTask, privateMail), false);
+  assert.equal(canSeeRelation(admin, sharedTask, privateMail), false);
 });
 
 test("foreign tenants, revoked actors, and tombstones remain undiscoverable", () => {
@@ -35,10 +35,10 @@ test("shared snapshots use destination permissions independently of their privat
 });
 
 test("queued external work rechecks review, version, and current permissions", () => {
-  assert.doesNotThrow(() => validateFixtureExecution(owner, privateMail, 1, true));
-  assert.throws(() => validateFixtureExecution(owner, privateMail, 1, false), /Review required/);
-  assert.throws(() => validateFixtureExecution(owner, { ...privateMail, version: 2 }, 1, true), /stale/);
-  assert.throws(() => validateFixtureExecution({ ...owner, active: false }, privateMail, 1, true), /access denied/);
+  assert.doesNotThrow(() => checkExecution(owner, privateMail, 1, true));
+  assert.throws(() => checkExecution(owner, privateMail, 1, false), /Review required/);
+  assert.throws(() => checkExecution(owner, { ...privateMail, version: 2 }, 1, true), /stale/);
+  assert.throws(() => checkExecution({ ...owner, active: false }, privateMail, 1, true), /access denied/);
 });
 
 test("a timed-out send cannot be blindly submitted again", () => {

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { execFileSync } from "node:child_process";
 import * as Y from "yjs";
 import recurrence from "rrule";
-import { expandCivilRecurrence } from "../src/civil-recurrence.js";
+import { expandRecurrence } from "../src/civil-recurrence.js";
 
 test("concurrent page-body edits converge and replay is idempotent", () => {
   const first = new Y.Doc();
@@ -47,13 +47,13 @@ test("snapshot and state-vector reconnect preserve accepted document edits", () 
 
 test("daily recurrence preserves New York local intent across spring DST", () => {
   const rule = "DTSTART:20260307T090000Z\nRRULE:FREQ=DAILY;COUNT=3";
-  assert.deepEqual(expandCivilRecurrence(rule, "America/New_York"), [
+  assert.deepEqual(expandRecurrence(rule, "America/New_York"), [
     "2026-03-07T14:00:00.000Z", "2026-03-08T13:00:00.000Z", "2026-03-09T13:00:00.000Z",
   ]);
 });
 
 test("civil recurrence produces the same instants in different host timezones", () => {
-  const expression = 'import { expandCivilRecurrence } from "./src/civil-recurrence.ts"; process.stdout.write(JSON.stringify(expandCivilRecurrence("DTSTART:20260307T090000Z\\nRRULE:FREQ=DAILY;COUNT=3", "America/New_York")));';
+  const expression = 'import { expandRecurrence } from "./src/civil-recurrence.ts"; process.stdout.write(JSON.stringify(expandRecurrence("DTSTART:20260307T090000Z\\nRRULE:FREQ=DAILY;COUNT=3", "America/New_York")));';
   const outputs = ["UTC", "Asia/Kolkata", "America/Los_Angeles"].map((timezone) =>
     execFileSync(process.execPath, ["--import", "tsx", "--input-type=module", "-e", expression], {
       cwd: new URL("..", import.meta.url), env: { ...process.env, TZ: timezone }, encoding: "utf8",
@@ -63,10 +63,10 @@ test("civil recurrence produces the same instants in different host timezones", 
 });
 
 test("invalid, unbounded, nonexistent, and ambiguous civil schedules require a decision", () => {
-  assert.throws(() => expandCivilRecurrence("DTSTART:20260101T090000Z\nRRULE:FREQ=DAILY", "UTC"));
-  assert.throws(() => expandCivilRecurrence("DTSTART;TZID=UTC:20260101T090000\nRRULE:FREQ=DAILY;COUNT=1", "UTC"));
-  assert.throws(() => expandCivilRecurrence("DTSTART:20260308T023000Z\nRRULE:FREQ=DAILY;COUNT=1", "America/New_York"));
-  assert.throws(() => expandCivilRecurrence("DTSTART:20261101T013000Z\nRRULE:FREQ=DAILY;COUNT=1", "America/New_York"));
+  assert.throws(() => expandRecurrence("DTSTART:20260101T090000Z\nRRULE:FREQ=DAILY", "UTC"));
+  assert.throws(() => expandRecurrence("DTSTART;TZID=UTC:20260101T090000\nRRULE:FREQ=DAILY;COUNT=1", "UTC"));
+  assert.throws(() => expandRecurrence("DTSTART:20260308T023000Z\nRRULE:FREQ=DAILY;COUNT=1", "America/New_York"));
+  assert.throws(() => expandRecurrence("DTSTART:20261101T013000Z\nRRULE:FREQ=DAILY;COUNT=1", "America/New_York"));
 });
 
 test("monthly recurrence skips invalid month dates and honors explicit exceptions", () => {
