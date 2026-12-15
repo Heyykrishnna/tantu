@@ -480,7 +480,7 @@ export function ConfirmMorph({
               size="unstyled"
               type="button"
               className={cn(
-                "cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium shadow-xs transition-all outline-none active:scale-95",
+                "cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium shadow-xs transition-[color,background-color,border-color,scale,opacity] duration-150 outline-none active:scale-95 motion-reduce:transition-none [[data-reduce-motion=true]_&]:transition-none",
                 tone === "danger"
                   ? "bg-rose-600 text-white hover:bg-rose-500 focus-visible:ring-1 focus-visible:ring-rose-400"
                   : "bg-zinc-900 text-white hover:bg-zinc-800 focus-visible:ring-1 focus-visible:ring-zinc-400 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white",
