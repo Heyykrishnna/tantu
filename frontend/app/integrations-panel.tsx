@@ -58,7 +58,7 @@ export interface ProviderCapabilityItem {
   documentation: string;
 }
 
-const AVAILABLE_SCOPES = [
+const availableScopes = [
   "tasks:read",
   "tasks:write",
   "calendar:read",
@@ -68,7 +68,7 @@ const AVAILABLE_SCOPES = [
   "webhooks:manage",
 ];
 
-const AVAILABLE_EVENTS = [
+const availableEvents = [
   "task.created",
   "task.updated",
   "calendar.event_created",
@@ -100,6 +100,7 @@ export default function IntegrationsPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [pendingConfirmKey, setPendingConfirmKey] = useState<string | null>(null);
 
   const [newKeySecret, setNewKeySecret] = useState<string | null>(null);
   const [keyName, setKeyName] = useState("");
@@ -212,12 +213,7 @@ export default function IntegrationsPanel({
   }
 
   function handleRevokeApiKey(keyId: string) {
-    if (
-      !confirm(
-        "Are you sure you want to revoke this API key? This cannot be undone.",
-      )
-    )
-      return;
+    setPendingConfirmKey(null);
     setBusy(true);
     setError("");
     api(`/workspaces/${workspaceId}/api-keys/${keyId}`, (v) => v, {
@@ -318,7 +314,9 @@ export default function IntegrationsPanel({
     )
       .then((res) => {
         setNotice(
-          `Simulated test ping dispatched. Delivery logged with status ${res.delivery.responseStatus}.`,
+          res.delivery.responseStatus !== null
+            ? `Test ping dispatched. Delivery logged with HTTP status ${res.delivery.responseStatus}.`
+            : `Test ping logged failure: ${res.delivery.errorMessage ?? "Network unreachable"}.`,
         );
         if (selectedWebhookId === webhookId) {
           setDeliveries([res.delivery, ...deliveries]);
@@ -334,12 +332,7 @@ export default function IntegrationsPanel({
   }
 
   function handleRotateSecret(webhookId: string) {
-    if (
-      !confirm(
-        "Rotating the signing secret will invalidate previous signatures immediately.",
-      )
-    )
-      return;
+    setPendingConfirmKey(null);
     setBusy(true);
     setError("");
     api<{ secret: string }>(
@@ -364,7 +357,7 @@ export default function IntegrationsPanel({
   }
 
   function handleDeleteWebhook(webhookId: string) {
-    if (!confirm("Delete this webhook subscription?")) return;
+    setPendingConfirmKey(null);
     setBusy(true);
     setError("");
     api(`/workspaces/${workspaceId}/webhooks/${webhookId}`, (v) => v, {
@@ -529,7 +522,7 @@ export default function IntegrationsPanel({
                 Allowed Token Scopes
               </span>
               <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {AVAILABLE_SCOPES.map((scope) => (
+                {availableScopes.map((scope) => (
                   <label
                     key={scope}
                     className="flex items-center gap-2 text-sm text-stone-700 dark:text-stone-300"
@@ -600,16 +593,37 @@ export default function IntegrationsPanel({
                         ))}
                       </div>
                     </div>
-                    {key.status === "active" && (
-                      <Button
-                        variant="secondary"
-                        onClick={() => handleRevokeApiKey(key.id)}
-                        disabled={busy}
-                        className="text-red-600 dark:text-red-400 self-start sm:self-center"
-                      >
-                        Revoke
-                      </Button>
-                    )}
+                    {key.status === "active" &&
+                      (pendingConfirmKey === `revoke:${key.id}` ? (
+                        <div className="flex items-center gap-1.5 self-start sm:self-center">
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => handleRevokeApiKey(key.id)}
+                            disabled={busy}
+                            className="text-red-600 dark:text-red-400"
+                          >
+                            Confirm Revoke
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => setPendingConfirmKey(null)}
+                            disabled={busy}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      ) : (
+                        <Button
+                          variant="secondary"
+                          onClick={() => setPendingConfirmKey(`revoke:${key.id}`)}
+                          disabled={busy}
+                          className="text-red-600 dark:text-red-400 self-start sm:self-center"
+                        >
+                          Revoke
+                        </Button>
+                      ))}
                   </div>
                 ))}
               </div>
@@ -671,7 +685,7 @@ export default function IntegrationsPanel({
                 Subscribed Workspace Events
               </span>
               <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {AVAILABLE_EVENTS.map((evt) => (
+                {availableEvents.map((evt) => (
                   <label
                     key={evt}
                     className="flex items-center gap-2 text-sm text-stone-700 dark:text-stone-300"
@@ -736,22 +750,64 @@ export default function IntegrationsPanel({
                         >
                           Test Ping
                         </Button>
-                        <Button
-                          variant="secondary"
-                          onClick={() => handleRotateSecret(wh.id)}
-                          disabled={busy}
-                          className="text-xs"
-                        >
-                          Rotate Secret
-                        </Button>
-                        <Button
-                          variant="secondary"
-                          onClick={() => handleDeleteWebhook(wh.id)}
-                          disabled={busy}
-                          className="text-xs text-red-600 dark:text-red-400"
-                        >
-                          Delete
-                        </Button>
+                        {pendingConfirmKey === `rotate:${wh.id}` ? (
+                          <>
+                            <Button
+                              variant="secondary"
+                              onClick={() => handleRotateSecret(wh.id)}
+                              disabled={busy}
+                              className="text-xs text-amber-600 dark:text-amber-400"
+                            >
+                              Confirm Rotate
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              onClick={() => setPendingConfirmKey(null)}
+                              disabled={busy}
+                              className="text-xs"
+                            >
+                              Cancel
+                            </Button>
+                          </>
+                        ) : (
+                          <Button
+                            variant="secondary"
+                            onClick={() => setPendingConfirmKey(`rotate:${wh.id}`)}
+                            disabled={busy}
+                            className="text-xs"
+                          >
+                            Rotate Secret
+                          </Button>
+                        )}
+                        {pendingConfirmKey === `delete:${wh.id}` ? (
+                          <>
+                            <Button
+                              variant="secondary"
+                              onClick={() => handleDeleteWebhook(wh.id)}
+                              disabled={busy}
+                              className="text-xs text-red-600 dark:text-red-400"
+                            >
+                              Confirm Delete
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              onClick={() => setPendingConfirmKey(null)}
+                              disabled={busy}
+                              className="text-xs"
+                            >
+                              Cancel
+                            </Button>
+                          </>
+                        ) : (
+                          <Button
+                            variant="secondary"
+                            onClick={() => setPendingConfirmKey(`delete:${wh.id}`)}
+                            disabled={busy}
+                            className="text-xs text-red-600 dark:text-red-400"
+                          >
+                            Delete
+                          </Button>
+                        )}
                       </div>
                     </div>
 
