@@ -3,7 +3,7 @@ import { CandyButton } from "@/components/ui/candy-button";
 import ProviderHealth from "./provider-health";
 import MailboxActions from "./mailbox-actions";
 import MailWorkflows from "./mail-workflows";
-import ProviderCalendarActions from "./provider-calendar-actions";
+import CalendarActions from "./provider-calendar-actions";
 
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -370,7 +370,7 @@ export default function MailPanel({
                 </Button>
               )}
               {kind === "calendar" && (
-                <ProviderCalendarActions
+                <CalendarActions
                   workspaceId={workspaceId}
                   connectionId={account.id}
                   csrf={csrf}
