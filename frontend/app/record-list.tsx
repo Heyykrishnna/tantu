@@ -33,7 +33,7 @@ export default function RecordList({
   cursor: string | null;
   busy: boolean;
   guest: boolean;
-  onOpen: (id: string) => void;
+  onOpen: (id: string, keyboard: boolean) => void;
   onMore: () => void;
 }) {
   return (
@@ -99,7 +99,7 @@ export default function RecordList({
                     <CandyButton
                       variant="ghost"
                       size="unstyled"
-                      onClick={() => onOpen(entry.id)}
+                      onClick={(event) => onOpen(entry.id, event.detail === 0)}
                       aria-pressed={selectedId === entry.id}
                       className={`grid min-h-14 w-full grid-cols-[minmax(0,1fr)_90px] items-center gap-3 px-4 py-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 motion-reduce:transition-none lg:grid-cols-[minmax(0,1fr)_90px_100px_80px] [[data-density=compact]_&]:min-h-10 [[data-density=compact]_&]:py-1.5 ${selectedId === entry.id ? "border-l-2 border-l-zinc-900 bg-zinc-100 shadow-xs dark:border-l-zinc-100 dark:bg-zinc-800/85" : "hover:bg-zinc-50/80 dark:hover:bg-zinc-850/60"}`}
                     >
