@@ -21,6 +21,7 @@ export default function FilePanel({
 }) {
   const [files, setFiles] = useState<FileItem[]>([]);
   const [message, setMessage] = useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const operation = useRef<{ file: File; id: string } | null>(null);
   const path = `/workspaces/${workspaceId}/records/${recordId}/files`;
@@ -96,8 +97,7 @@ export default function FilePanel({
     item: FileItem,
     action: "download" | "delete" | "rescan",
   ) {
-    if (action === "delete" && !window.confirm(`Delete file “${item.name}”?`))
-      return;
+    setConfirmDeleteId(null);
     setBusy(true);
     setMessage("");
     try {
@@ -193,16 +193,36 @@ export default function FilePanel({
                     Retry scan
                   </Button>
                 )}
-                {canEdit && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={busy}
-                    onClick={() => void action(item, "delete")}
-                  >
-                    Remove
-                  </Button>
-                )}
+                {canEdit &&
+                  (confirmDeleteId === item.id ? (
+                    <div className="flex items-center gap-1">
+                      <Button
+                        size="sm"
+                        variant="danger"
+                        disabled={busy}
+                        onClick={() => void action(item, "delete")}
+                      >
+                        Confirm delete
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={busy}
+                        onClick={() => setConfirmDeleteId(null)}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={busy}
+                      onClick={() => setConfirmDeleteId(item.id)}
+                    >
+                      Remove
+                    </Button>
+                  ))}
               </div>
             </li>
           ))}
