@@ -10,9 +10,8 @@ import {
   Button,
   Field,
   Notice,
-  pageTitleClass,
+  PageHeading,
   inputClass,
-  mutedClass,
   panelClass,
 } from "../components/ui";
 import { Orb } from "@/components/ui/orb";
@@ -170,15 +169,11 @@ export default function ContextGraphPanel({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className={pageTitleClass}>Context Graph</h1>
-          <p className={`${mutedClass} mt-1.5 text-sm leading-relaxed`}>
-            Explicit multi-entity relationships across projects, tasks, pages,
-            decisions, and promises.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <PageHeading title="Context Graph">
+          Explore links between projects, tasks, pages, decisions and promises.
+        </PageHeading>
+        <div className="flex shrink-0 items-center gap-2">
           <Button
             type="button"
             variant="primary"
@@ -189,12 +184,12 @@ export default function ContextGraphPanel({
             <span>Link Entities</span>
           </Button>
         </div>
-      </div>
+      </header>
 
       {notice && <Notice tone="success">{notice}</Notice>}
       {error && <Notice tone="error">{error}</Notice>}
 
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+      <div className="flex flex-wrap items-center gap-2 text-xs">
         {["all", "project", "task", "page", "event", "promise", "decision"].map(
           (et) => (
             <CandyButton
@@ -203,7 +198,8 @@ export default function ContextGraphPanel({
               key={et}
               type="button"
               onClick={() => setTypeFilter(et)}
-              className={`rounded-full border px-3 py-1.5 transition-colors ${
+              aria-pressed={typeFilter === et}
+              className={`min-h-8 rounded-lg border px-3 py-1.5 transition-colors ${
                 typeFilter === et
                   ? "border-zinc-900 bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
                   : "border-zinc-200 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800"
