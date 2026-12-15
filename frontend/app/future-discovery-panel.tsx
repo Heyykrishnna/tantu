@@ -9,7 +9,7 @@ import {
   Button,
   Field,
   Notice,
-  pageTitleClass,
+  PageHeading,
   inputClass,
   mutedClass,
   panelClass,
@@ -502,18 +502,12 @@ export default function FutureDiscoveryPanel({
   }
 
   return (
-    <div className={`${panelClass} space-y-6 p-5 sm:p-6`}>
-      <div className="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-4 md:flex-row md:items-center dark:border-zinc-800">
-        <div>
-          <h1 className={pageTitleClass}>
-            Future Discovery & Advanced Capabilities
-          </h1>
-          <p className={`${mutedClass} mt-1.5 text-sm leading-relaxed`}>
-            Explore and evaluate exposure maps, handover packs, knowledge
-            freshness, and scenario planning.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
+    <div className="min-w-0 space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-4 dark:border-zinc-800">
+        <PageHeading title="Future Discovery">
+          Explore handovers, outdated knowledge and planning scenarios.
+        </PageHeading>
+        <div className="flex max-w-full flex-wrap gap-2">
           <CandyButton
             variant="ghost"
             size="unstyled"
@@ -580,7 +574,7 @@ export default function FutureDiscoveryPanel({
             Attention Budgets
           </CandyButton>
         </div>
-      </div>
+      </header>
 
       {error && <Notice tone="error">{error}</Notice>}
       {notice && <Notice tone="success">{notice}</Notice>}
