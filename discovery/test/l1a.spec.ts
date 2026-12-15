@@ -453,3 +453,30 @@ test("task board, sidebar rail and task drawer preserve the current workspace", 
   await drawer.getByRole("button", { name: "Close record details" }).click();
   await expect(drawer).toHaveCount(0);
 });
+
+test("workspace pages fit desktop and phone widths with aligned headings", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await login(page);
+  const navigation = page.getByRole("navigation", { name: "Workspace navigation" });
+  const links = await navigation.getByRole("link").allTextContents();
+  expect(links.length).toBeGreaterThanOrEqual(20);
+  for (const name of links) {
+    await navigation.getByRole("link", { name: name.trim(), exact: true }).click();
+    const heading = page.locator("main h1:visible");
+    await expect(heading, name).toHaveCount(1);
+    await page.evaluate(() => document.fonts.ready);
+    const route = new URL(page.url()).pathname.slice(1) || "tasks";
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 960 });
+      await expect(heading, name).toBeVisible();
+      const bounds = await heading.boundingBox();
+      const left = width === 390 ? 16 : 280;
+      if (route === "settings") expect.soft(bounds?.x, name).toBeGreaterThanOrEqual(left);
+      else expect.soft(bounds?.x, name).toBe(left);
+      expect.soft((bounds?.x ?? 0) + (bounds?.width ?? 0), name).toBeLessThanOrEqual(width - 16);
+      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth), name).toBeLessThanOrEqual(width);
+      await page.screenshot({ path: `.artifacts/l1a-browser/pages/${route}-${width}.png`, animations: "disabled" });
+    }
+    await page.setViewportSize({ width: 1440, height: 960 });
+  }
+});
