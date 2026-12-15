@@ -228,16 +228,20 @@ function navigationIcon(name: string): import("../components/icon").IconName {
 
 function managementNodes(manager: boolean): TreeNode[] {
   return [
-    {
-      id: "integrations",
-      label: "Integrations & APIs",
-      icon: <Icon name="external" />,
-    },
-    {
-      id: "enterprise",
-      label: "Enterprise & Governance",
-      icon: <Icon name="shield" />,
-    },
+    ...(manager
+      ? [
+          {
+            id: "integrations",
+            label: "Integrations & APIs",
+            icon: <Icon name="external" />,
+          },
+          {
+            id: "enterprise",
+            label: "Enterprise & Governance",
+            icon: <Icon name="shield" />,
+          },
+        ]
+      : []),
     {
       id: "discovery",
       label: "Future Discovery",
