@@ -17,6 +17,23 @@ export const headingClass =
 
 export const pageTitleClass = `${headingClass} text-2xl wrap-anywhere sm:text-[28px]`;
 
+export function PageHeading({
+  title,
+  children,
+}: {
+  title: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="min-w-0 flex-[1_1_18rem]">
+      <h1 className={pageTitleClass}>{title}</h1>
+      <p className="mt-1.5 max-w-2xl text-[13px] leading-5 text-zinc-600 dark:text-zinc-400">
+        {children}
+      </p>
+    </div>
+  );
+}
+
 const candyVariantMap: Record<string, CandyButtonVariant> = {
   primary: "obsidian",
   secondary: "pearl",
