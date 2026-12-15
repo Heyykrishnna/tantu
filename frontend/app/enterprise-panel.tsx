@@ -263,7 +263,32 @@ export default function EnterprisePanel({
       });
   }
 
-  function handleCreateAuditExport() {
+  function downloadAudit(exp: AuditExportItem) {
+    setBusy(true);
+    setError("");
+    api<{ payload: string; fileName: string; mediaType: string }>(
+      `/workspaces/${workspaceId}/audit-exports/${exp.id}/file`,
+      (v) => v as { payload: string; fileName: string; mediaType: string },
+    )
+      .then((res) => {
+        const blob = new Blob([res.payload], { type: res.mediaType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = res.fileName;
+        link.click();
+        URL.revokeObjectURL(url);
+        setNotice(`Downloaded ${res.fileName}.`);
+      })
+      .catch((err: unknown) => {
+        setError(
+          err instanceof Error ? err.message : "Failed to download audit export.",
+        );
+      })
+      .finally(() => setBusy(false));
+  }
+
+  function createAudit() {
     setBusy(true);
     setError("");
     api<{ export: AuditExportItem }>(
@@ -597,7 +622,7 @@ export default function EnterprisePanel({
                 <option value="ndjson">NDJSON Stream</option>
                 <option value="csv">CSV Flat File</option>
               </Select>
-              <Button onClick={handleCreateAuditExport} disabled={busy}>
+              <Button onClick={createAudit} disabled={busy}>
                 Generate Export
               </Button>
             </div>
@@ -632,11 +657,23 @@ export default function EnterprisePanel({
                         {new Date(exp.expiresAt).toLocaleDateString()}
                       </div>
                     </div>
-                    <div className="text-stone-600 dark:text-stone-400 text-[11px] self-start sm:self-center">
-                      Token:{" "}
-                      <span className="bg-stone-100 dark:bg-stone-800 px-2 py-1 rounded">
-                        {exp.downloadToken.slice(0, 14)}...
+                    <div className="flex flex-wrap items-center gap-2 text-stone-600 dark:text-stone-400 text-[11px] self-start sm:self-center">
+                      <span>
+                        Token:{" "}
+                        <span className="bg-stone-100 dark:bg-stone-800 px-2 py-1 rounded">
+                          {exp.downloadToken.slice(0, 14)}...
+                        </span>
                       </span>
+                      {exp.status === "completed" && (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => downloadAudit(exp)}
+                          disabled={busy}
+                        >
+                          Download {exp.exportFormat.toUpperCase()}
+                        </Button>
+                      )}
                     </div>
                   </div>
                 ))}
