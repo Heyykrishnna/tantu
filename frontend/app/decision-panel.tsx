@@ -10,9 +10,8 @@ import {
   Button,
   Field,
   Notice,
-  pageTitleClass,
+  PageHeading,
   inputClass,
-  mutedClass,
   panelClass,
 } from "../components/ui";
 import { Orb } from "@/components/ui/orb";
@@ -213,15 +212,11 @@ export default function DecisionPanel({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className={pageTitleClass}>Decision Memory</h1>
-          <p className={`${mutedClass} mt-1.5 text-sm leading-relaxed`}>
-            Explicit rationale, context linkage, and auditable supersession
-            history.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <PageHeading title="Decision Memory">
+          See why a decision was made, what it affects and what changed.
+        </PageHeading>
+        <div className="flex shrink-0 items-center gap-2">
           <Button
             type="button"
             variant="primary"
@@ -232,12 +227,12 @@ export default function DecisionPanel({
             <span>Record Decision</span>
           </Button>
         </div>
-      </div>
+      </header>
 
       {notice && <Notice tone="success">{notice}</Notice>}
       {error && <Notice tone="error">{error}</Notice>}
 
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+      <div className="flex flex-wrap items-center gap-2 text-xs">
         {["all", "confirmed", "draft", "superseded", "revoked"].map((st) => (
           <CandyButton
             variant="ghost"
@@ -245,7 +240,8 @@ export default function DecisionPanel({
             key={st}
             type="button"
             onClick={() => setStatusFilter(st)}
-            className={`rounded-full border px-3 py-1.5 transition-colors ${
+            aria-pressed={statusFilter === st}
+            className={`min-h-8 rounded-lg border px-3 py-1.5 transition-colors ${
               statusFilter === st
                 ? "border-zinc-900 bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
                 : "border-zinc-200 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800"
