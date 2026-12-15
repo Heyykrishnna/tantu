@@ -32,7 +32,7 @@ function effect(value: unknown) {
   const row = record(value);
   return { id: string(row.id), state: string(row.state) };
 }
-export default function ProviderCalendarActions({
+export default function CalendarActions({
   workspaceId,
   connectionId,
   csrf,
