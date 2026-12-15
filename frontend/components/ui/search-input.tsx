@@ -1,7 +1,13 @@
 "use client";
 
 import { CandyButton } from "@/components/ui/candy-button";
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { VoiceBeam } from "voice-glow";
 import { Orb } from "./fx/Orb";
 
@@ -89,7 +95,7 @@ export function SearchComposer({
         e.preventDefault();
         submit();
       }}
-      className="flex w-full items-center gap-3 rounded-[5px] border border-line bg-panel/95 py-3 pl-6 pr-3 backdrop-blur-2xl transition-colors duration-300 focus-within:border-line-strong has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-inset has-[input:focus-visible]:ring-zinc-500 dark:has-[input:focus-visible]:ring-white/50"
+      className="flex w-full items-center gap-3 rounded-[5px] border border-line bg-panel/95 py-3 pr-3 pl-6 backdrop-blur-2xl transition-colors duration-300 focus-within:border-line-strong has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-zinc-500 has-[input:focus-visible]:ring-inset dark:has-[input:focus-visible]:ring-white/50"
     >
       <label htmlFor={inputId} className="sr-only">
         {placeholder}
@@ -125,11 +131,13 @@ export function SearchComposer({
         placeholder={placeholder}
         className="min-w-0 flex-1 bg-transparent py-2 text-[18px] leading-8 tracking-[-0.01em] text-text outline-none placeholder:text-faint"
       />
-      <CandyButton variant="ghost" size="unstyled"
+      <CandyButton
+        variant="ghost"
+        size="unstyled"
         type="submit"
         disabled={busy || currentValue.trim().length < 2}
         aria-label={busy ? "Searching" : "Search"}
-        className="grid size-12 shrink-0 place-items-center rounded-[5px] border border-line transition-all duration-300 ease-out enabled:hover:border-line-strong enabled:hover:bg-white/6 enabled:active:scale-95 disabled:opacity-45 outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 dark:focus-visible:ring-white/60"
+        className="grid size-12 shrink-0 place-items-center rounded-[5px] border border-line transition-[color,background-color,border-color,scale,opacity] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 enabled:hover:border-line-strong enabled:hover:bg-white/6 enabled:active:scale-95 disabled:opacity-45 motion-reduce:transition-none dark:focus-visible:ring-white/60 [[data-reduce-motion=true]_&]:transition-none"
       >
         <Orb
           state={busy ? "searching" : "breathing"}
