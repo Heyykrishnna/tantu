@@ -29,7 +29,7 @@ import {
   Button,
   Field,
   Notice,
-  pageTitleClass,
+  PageHeading,
   headingClass,
   inputClass,
   mutedClass,
@@ -340,20 +340,15 @@ export default function CollectionPanel({
       />
     );
   return (
-    <section className="grid gap-5">
-      <header>
-        <h1 className={pageTitleClass}>Collections</h1>
-        <p className={`mt-2 text-[12px] ${mutedClass}`}>
-          Give existing tasks and pages a shared structure. Their original
-          permissions still apply.
-        </p>
-      </header>
-      <Notice role="alert" tone="error">
-        {message}
-      </Notice>
-      <div className="flex justify-start">
+    <section className="grid min-w-0 gap-6">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <PageHeading title="Collections">
+          Organize tasks and pages together while keeping their original
+          permissions.
+        </PageHeading>
         <Button
           variant="primary"
+          className="shrink-0"
           onClick={() => {
             setMessage("");
             setCreateOpen(true);
@@ -361,7 +356,10 @@ export default function CollectionPanel({
         >
           Create a collection on a page
         </Button>
-      </div>
+      </header>
+      <Notice role="alert" tone="error">
+        {message}
+      </Notice>
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
@@ -820,41 +818,47 @@ export default function CollectionPanel({
                     aria-label="Schema change review"
                     className={`${panelClass} grid gap-3 p-5`}
                   >
-                    <h2 className={`${headingClass} text-lg`}>
-                      Review schema changes
-                    </h2>
-                    <p className="text-[12px]">
-                      {review.removed.length} removed properties ·{" "}
-                      {review.affected} visible rows need repair. Affected saved
-                      views:{" "}
-                      {review.affectedViews.join(", ") || "None visible to you"}
-                    </p>
-                    <p className={`text-[11px] ${mutedClass}`}>
-                      {review.repair}
-                    </p>
-                    <Button
-                      variant="primary"
-                      disabled={busy}
-                      onClick={() =>
-                        void run(async () => {
-                          await api(
-                            base + `/${detail.id}/schema/apply`,
-                            acknowledgment,
-                            {
-                              method: "POST",
-                              csrf,
-                              body: {
-                                reviewId: review.id,
-                                operationId: reviewOperation,
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div className="min-w-0 flex-1">
+                        <h2 className={`${headingClass} text-lg`}>
+                          Review schema changes
+                        </h2>
+                        <p className="mt-1 text-[12px]">
+                          {review.removed.length} removed properties ·{" "}
+                          {review.affected} visible rows need repair. Affected
+                          saved views:{" "}
+                          {review.affectedViews.join(", ") ||
+                            "None visible to you"}
+                        </p>
+                        <p className={`mt-1 text-[11px] ${mutedClass}`}>
+                          {review.repair}
+                        </p>
+                      </div>
+                      <Button
+                        variant="primary"
+                        className="shrink-0"
+                        disabled={busy}
+                        onClick={() =>
+                          void run(async () => {
+                            await api(
+                              base + `/${detail.id}/schema/apply`,
+                              acknowledgment,
+                              {
+                                method: "POST",
+                                csrf,
+                                body: {
+                                  reviewId: review.id,
+                                  operationId: reviewOperation,
+                                },
                               },
-                            },
-                          );
-                          await select(detail.id);
-                        })
-                      }
-                    >
-                      Confirm schema changes
-                    </Button>
+                            );
+                            await select(detail.id);
+                          })
+                        }
+                      >
+                        Confirm schema changes
+                      </Button>
+                    </div>
                   </section>
                 )}
               </>
