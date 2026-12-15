@@ -8,7 +8,7 @@
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/Heyykrishnna/tantu.git",
-      "revision": "6444a5b5dd66af5c7b2fcd27c00b926e51fa18a9",
+      "revision": "8c45045ba2da56e824e692973649f8230d6a965d",
       "provider": "github",
       "link_mode": "web"
     }
@@ -58,7 +58,7 @@
         {
           "path": "frontend/package.json",
           "line": 1,
-          "end_line": 49
+          "end_line": 51
         }
       ],
       "tag": "HTTP :3000"
