@@ -33,7 +33,7 @@
   --muted: #a1a1aa;
   --line: rgb(255 255 255 / 0.08);
   --line-strong: rgb(255 255 255 / 0.16);
-  --panel: #151517;
+  --panel: #141416;
   --text: #f2f2f3;
   --faint: #56565c;
 }
@@ -70,4 +70,28 @@
 :where(button, a, summary, input, select, textarea) {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+html[data-magicui-theme-vt="active"]::view-transition-new(root) {
+  clip-path: var(--magicui-theme-vt-clip-from);
+}
+
+html[data-magicui-theme-vt="active"] *,
+html[data-magicui-theme-vt="active"] *::before,
+html[data-magicui-theme-vt="active"] *::after {
+  transition-property: none !important;
 }
