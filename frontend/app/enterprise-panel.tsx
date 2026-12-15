@@ -11,7 +11,7 @@ import {
   Button,
   Field,
   Notice,
-  pageTitleClass,
+  PageHeading,
   inputClass,
   mutedClass,
   panelClass,
@@ -337,18 +337,12 @@ export default function EnterprisePanel({
   }
 
   return (
-    <div className={`${panelClass} space-y-6 p-5 sm:p-6`}>
-      <div className="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-4 md:flex-row md:items-center dark:border-zinc-800">
-        <div>
-          <h1 className={pageTitleClass}>
-            Enterprise Governance & Policy Controls
-          </h1>
-          <p className={`${mutedClass} mt-1.5 text-sm leading-relaxed`}>
-            Review identity integration prerequisites, DLP redaction rules,
-            audit exports, and operating model compliance.
-          </p>
-        </div>
-        <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-zinc-200/80 bg-zinc-100/90 p-1 dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="min-w-0 space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-4 dark:border-zinc-800">
+        <PageHeading title="Enterprise & Governance">
+          Review identity settings, data protection rules and audit exports.
+        </PageHeading>
+        <div className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-zinc-200/80 bg-zinc-100/90 p-1 dark:border-zinc-800 dark:bg-zinc-900">
           {(
             [
               ["policy", "Policy & SSO"],
@@ -385,7 +379,7 @@ export default function EnterprisePanel({
             </CandyButton>
           ))}
         </div>
-      </div>
+      </header>
 
       {error && <Notice tone="error">{error}</Notice>}
       {notice && <Notice tone="success">{notice}</Notice>}
@@ -491,8 +485,8 @@ export default function EnterprisePanel({
 
       {activeTab === "dlp" && (
         <div className="space-y-6 pt-4">
-          <div className="flex items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
+            <div className="min-w-0 flex-1">
               <h3 className="text-base font-semibold">
                 Data Loss Prevention (DLP) Engine
               </h3>
@@ -503,6 +497,7 @@ export default function EnterprisePanel({
             </div>
             <Button
               variant="secondary"
+              className="shrink-0"
               onClick={() => handleToggleDlp(!policy?.dlpEnabled)}
               disabled={busy}
             >
@@ -618,8 +613,8 @@ export default function EnterprisePanel({
 
       {activeTab === "audit" && (
         <div className="space-y-6 pt-4">
-          <div className="flex flex-col justify-between gap-4 rounded-lg border border-zinc-200 bg-zinc-50 p-4 sm:flex-row sm:items-center dark:border-zinc-800 dark:bg-zinc-900/40">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
+            <div className="min-w-0 flex-1">
               <h3 className="text-base font-semibold">
                 Cryptographically Signed Audit Export
               </h3>
@@ -628,7 +623,7 @@ export default function EnterprisePanel({
                 verification hashes for compliance verification.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               <Select
                 value={exportFormat}
                 onChange={(e) =>
