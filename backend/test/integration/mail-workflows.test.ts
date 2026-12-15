@@ -5,7 +5,7 @@ import { fixture } from "./support.js";
 import { Providers } from "../../src/modules/providers/service.js";
 import { ProviderHttp } from "../../src/modules/providers/http.js";
 import { seal } from "../../src/modules/providers/vault.js";
-import { executeProviderEffect } from "../../src/modules/providers/mail-actions.js";
+import { runProviderEffect } from "../../src/modules/providers/mail-actions.js";
 const json = (value: unknown) => new Response(JSON.stringify(value), { headers: { "content-type": "application/json" } });
 test("derived drafts, stale reviews, snoozing and mailbox mutations remain private and recoverable", { timeout: 60000 }, async () => {
   const key = randomBytes(32); let service: Providers | undefined; let writes = 0; let read = false;
@@ -30,14 +30,14 @@ test("derived drafts, stale reviews, snoozing and mailbox mutations remain priva
     assert.equal((await f.app.inject({ url: base + "/items?kind=mail&includeSnoozed=true", headers: user.headers })).json<{ items: unknown[] }>().items.length, 1);
     const actionReview = await post(base + "/mail-actions/review", { messageId: "message", action: "read", targetId: null }); assert.equal(actionReview.statusCode, 200, actionReview.body);
     const applied = await post(base + "/mail-actions/apply", { reviewId: actionReview.json<{ id: string }>().id, operationId: randomUUID() }); assert.equal(applied.statusCode, 200, applied.body); const effectId = applied.json<{ id: string }>().id;
-    assert.equal((await executeProviderEffect(service, scope, effectId)).state, "unknown"); assert.equal((await executeProviderEffect(service, scope, effectId)).state, "unknown"); assert.equal(writes, 1);
+    assert.equal((await runProviderEffect(service, scope, effectId)).state, "unknown"); assert.equal((await runProviderEffect(service, scope, effectId)).state, "unknown"); assert.equal(writes, 1);
     const reconcile = await post(base + `/mail-actions/${effectId}/reconcile`, {}); assert.equal(reconcile.json<{ state: string }>().state, "confirmed", reconcile.body); assert.equal(writes, 1);
     assert.equal((await f.app.inject({ url: base + "/calendar/operations", headers: user.headers })).json<{ items: unknown[] }>().items.length, 0);
     const pendingReview=await post(base+"/mail-actions/review",{messageId:"message",action:"unread",targetId:null});
     const pending=await post(base+"/mail-actions/apply",{reviewId:pendingReview.json<{id:string}>().id,operationId:randomUUID()});assert.equal(pending.statusCode,200,pending.body);
     await f.owner.query("INSERT INTO tantu.provider_folders(workspace_id,connection_id,external_id,name,seen_generation) VALUES($1,$2,'folder','Private folder',$3)",[user.workspaceId,connection,randomUUID()]);
     const disconnected=await post(base+"/disconnect",{expectedVersion:1,operationId:randomUUID()});assert.equal(disconnected.statusCode,200,disconnected.body);
-    assert.equal((await executeProviderEffect(service,scope,pending.json<{id:string}>().id)).state,"cancelled");assert.equal((await f.owner.query("SELECT count(*) FROM tantu.provider_folders WHERE connection_id=$1",[connection])).rows[0]?.count,"0");assert.equal(writes,1);
+    assert.equal((await runProviderEffect(service,scope,pending.json<{id:string}>().id)).state,"cancelled");assert.equal((await f.owner.query("SELECT count(*) FROM tantu.provider_folders WHERE connection_id=$1",[connection])).rows[0]?.count,"0");assert.equal(writes,1);
 
   } finally { await f.close(); }
 });
