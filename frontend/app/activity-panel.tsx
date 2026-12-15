@@ -7,7 +7,7 @@ import { Icon } from "../components/icon";
 import {
   Badge,
   Button,
-  pageTitleClass,
+  PageHeading,
   headingClass,
   mutedClass,
   Notice,
@@ -132,17 +132,15 @@ export default function ActivityPanel({
   return (
     <section className="grid gap-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className={pageTitleClass}>
-            {operations ? "Operations" : "Workspace activity"}
-          </h1>
-          <p className={`max-w-xl text-[12px] ${mutedClass}`}>
-            {operations
-              ? "Keep an eye on processing. Review failures and recover safely."
-              : "A timeline of the changes you can access. Just the details that matter."}
-          </p>
-        </div>
-        <Button onClick={() => setVersion((value) => value + 1)}>
+        <PageHeading title={operations ? "Operations" : "Workspace activity"}>
+          {operations
+            ? "Keep an eye on processing. Review failures and recover safely."
+            : "A timeline of the changes you can access. Just the details that matter."}
+        </PageHeading>
+        <Button
+          className="shrink-0"
+          onClick={() => setVersion((value) => value + 1)}
+        >
           <Icon name="refresh" className="size-3.5" />
           Refresh
         </Button>
