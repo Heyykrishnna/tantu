@@ -15,8 +15,7 @@ export type CandyButtonVariant =
 
 export type CandyButtonSize = "sm" | "default" | "lg" | "icon" | "unstyled";
 
-export interface CandyButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface CandyButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   as?: React.ElementType;
   href?: string;
   target?: string;
@@ -87,8 +86,9 @@ export const CandyButton = React.forwardRef<HTMLElement, CandyButtonProps>(
       : (style ?? {});
 
     const commonClass = cn(
-      "relative font-medium leading-none tracking-[0.01em] select-none cursor-pointer transition-[color,background-color,border-color,box-shadow,transform,filter] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none motion-reduce:active:scale-100 [[data-reduce-motion=true]_&]:transition-none [[data-reduce-motion=true]_&]:active:scale-100 active:scale-[0.98] active:brightness-95 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed",
-      size !== "unstyled" && "inline-flex items-center justify-center overflow-hidden",
+      "relative font-medium leading-none tracking-[0.01em] select-none cursor-pointer transition-[background-color,border-color,color,scale] duration-150 ease-out focus-visible:transition-none focus-visible:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100 [[data-reduce-motion=true]_&]:transition-none [[data-reduce-motion=true]_&]:active:scale-100 active:scale-[0.98] active:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-panel disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed",
+      size !== "unstyled" &&
+        "inline-flex items-center justify-center overflow-hidden",
       !isCustom && variantStyles[variant],
       sizeStyles[size],
       className,
