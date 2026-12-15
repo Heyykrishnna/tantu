@@ -12,9 +12,8 @@ import {
   Button,
   Field,
   Notice,
-  pageTitleClass,
+  PageHeading,
   inputClass,
-  mutedClass,
   panelClass,
 } from "../components/ui";
 
@@ -173,15 +172,11 @@ export default function PlanningPanel({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className={pageTitleClass}>Plan My Day & Workload Weather</h1>
-          <p className={`${mutedClass} mt-1.5 text-sm leading-relaxed`}>
-            Explainable deterministic scheduling, capacity calibration, and
-            workload forecasting.
-          </p>
-        </div>
-      </div>
+      <header className="flex flex-wrap items-center gap-4">
+        <PageHeading title="Plan My Day">
+          Compare estimated work with available hours and plan your day.
+        </PageHeading>
+      </header>
 
       {notice && <Notice tone="success">{notice}</Notice>}
       {error && <Notice tone="error">{error}</Notice>}
@@ -262,14 +257,16 @@ export default function PlanningPanel({
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
               <div
-                className={`h-full rounded-full transition-all duration-300 ${
+                className={`h-full origin-left rounded-full motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out [[data-reduce-motion=true]_&]:transition-none ${
                   weather.weather === "clear"
                     ? "bg-emerald-500"
                     : weather.weather === "tight"
                       ? "bg-amber-500"
                       : "bg-rose-500"
                 }`}
-                style={{ width: `${Math.min(weather.ratio * 100, 100)}%` }}
+                style={{
+                  transform: `scaleX(${Math.max(0, Math.min(weather.ratio, 1))})`,
+                }}
               />
             </div>
           </div>
