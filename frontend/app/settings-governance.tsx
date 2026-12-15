@@ -171,17 +171,18 @@ export default function SettingsGovernance({
         )}
       </section>
       <section className={`${panelClass} p-6`}>
-        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-          <div>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 flex-1">
             <h2 className={`${headingClass} text-lg`}>
               Workspace audit exports
             </h2>
-            <p className={`mt-2 text-sm ${mutedClass}`}>
+            <p className={`mt-1.5 text-sm ${mutedClass}`}>
               A snapshot of the latest 500 workspace audit events. Downloads
               require current administrator access and expire after seven days.
             </p>
           </div>
           <Button
+            className="shrink-0"
             disabled={busy}
             onClick={() =>
               void run(async () => {
