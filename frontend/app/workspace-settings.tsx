@@ -6,8 +6,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import dynamic from "next/dynamic";
 import {
-  applyWorkspacePreferences,
-  parseWorkspacePreferences,
+  applyPreferences,
+  parsePreferences,
 } from "../lib/appearance";
 import type { WorkspacePreferences } from "../lib/appearance";
 import { RetainedPanel } from "../components/ui/retained-panel";
@@ -130,7 +130,6 @@ function parseQuota(value: unknown): Quota {
   };
 }
 
-const parsePreferences = parseWorkspacePreferences;
 
 function parsePolicy(value: unknown): EnterprisePolicy {
   const root = record(value);
@@ -511,7 +510,7 @@ export default function WorkspaceSettings({
         },
       });
       onPreferencesChange(updated);
-      applyWorkspacePreferences(updated);
+      applyPreferences(updated);
       try {
         localStorage.setItem("tantu-theme", themeVal);
       } catch {
