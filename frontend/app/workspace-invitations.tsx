@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { api, acknowledgment, choice, items } from "../lib/api";
 import type { User, Workspace } from "../lib/api";
-import { invitationAccepted, invitationCreated, invitationDestination, invitationPreview, invitationToken, locationInvitation, pendingInvitation } from "../lib/invitations";
+import { invitationAccepted, invitationCreated, invitationPath, invitationPreview, invitationToken, locationInvitation, pendingInvitation } from "../lib/invitations";
 import type { InvitationRole, PendingInvitation } from "../lib/invitations";
 import { pollWhileVisible } from "../lib/visible-polling";
 import { Badge, Button, Field, headingClass, inputClass, mutedClass, Notice, panelClass } from "../components/ui";
@@ -90,7 +90,7 @@ export default function WorkspaceInvitations({ workspace, csrf, currentUser, rec
     setBusy(true); setMessage(""); setNotice("");
     try {
       const result = await api("/invitations/accept", invitationAccepted, { method: "POST", csrf, body: { token } });
-      window.history.replaceState(null, "", invitationDestination(result.workspaceId));
+      window.history.replaceState(null, "", invitationPath(result.workspaceId));
       setAcceptInput("");
       onJoined();
     } catch (error) { setMessage(error instanceof Error ? error.message : "Invitation could not be accepted."); }
