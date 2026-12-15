@@ -32,6 +32,7 @@ test("snapshot tracks source additions, edits and deletion without reading ignor
     execFileSync("git", ["add", "backend/src/app.ts"], { cwd: directory });
     const before = snapshot(root);
     assert.deepEqual(Object.keys(before), ["backend/src/app.ts"]);
+    assert.equal(before["backend/src/app.ts"], `sha256:${digest("original")}`);
     writeFileSync(path, "edited");
     writeFileSync(join(directory, "backend/src/new.ts"), "added");
     assert.deepEqual(differences(before, snapshot(root)), ["Changed: backend/src/app.ts", "Added: backend/src/new.ts"]);
