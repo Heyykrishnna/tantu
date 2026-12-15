@@ -1,14 +1,12 @@
+import { SignalHigh, SignalLow, SignalMedium } from "lucide-react";
 import {
   CalendarDays,
   CircleCheck,
-  Clock3,
-  LockKeyhole,
+  Clock as Clock3,
+  Lock as LockKeyhole,
   Users,
-  SignalHigh,
-  SignalLow,
-  SignalMedium,
   Flame,
-} from "lucide-react";
+} from "@/components/snap-icons";
 import type { CanonicalRecord } from "../lib/contracts";
 import { CandyButton } from "../components/ui";
 

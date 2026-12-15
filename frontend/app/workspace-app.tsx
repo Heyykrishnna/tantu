@@ -28,7 +28,8 @@ import WorkspaceNavigation from "./workspace-navigation";
 import { resolveView } from "../lib/navigation";
 import type { WorkspaceView } from "../lib/navigation";
 import WorkActions from "./work-actions";
-import { Columns3, List } from "lucide-react";
+import { Columns3 } from "lucide-react";
+import { BulletList as List } from "@/components/snap-icons";
 import RecordList from "./record-list";
 import { Icon } from "../components/icon";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -41,6 +42,7 @@ import {
   Button,
   Field,
   Notice,
+  pageTitleClass,
   headingClass,
   inputClass,
   mutedClass,
@@ -691,9 +693,7 @@ export default function WorkspaceApp({
         <div className="flex items-center gap-2.5">
           <Brand />
         </div>
-        <h1 className={`${headingClass} text-2xl`}>
-          Your workspace is taking a moment.
-        </h1>
+        <h1 className={pageTitleClass}>Your workspace is taking a moment.</h1>
         <Notice tone="error" role="alert">
           {message}
         </Notice>
@@ -1116,7 +1116,7 @@ export default function WorkspaceApp({
                 <>
                   <header className="flex flex-wrap items-center justify-between gap-3 pt-2">
                     <div className="flex items-center gap-3">
-                      <h1 className={`${headingClass} text-2xl sm:text-[28px]`}>
+                      <h1 className={pageTitleClass}>
                         {view === "tasks" ? "My tasks" : "Your pages"}
                       </h1>
                       <span

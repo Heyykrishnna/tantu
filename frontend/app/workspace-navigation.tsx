@@ -1,36 +1,38 @@
 "use client";
 
 import {
-  Activity,
-  AudioLines,
   BookOpen,
   Boxes,
+  Handshake,
+  Network,
+  PanelLeftClose,
+  PanelLeftOpen,
+  type LucideIcon,
+} from "lucide-react";
+import {
+  Activity,
+  AudioWaveform as AudioLines,
   CalendarDays,
-  CalendarRange,
+  Calendar as CalendarRange,
   ChevronDown,
   ChevronsUpDown,
   Compass,
   FileText,
-  FolderClosed,
-  Handshake,
+  Folder as FolderClosed,
   Inbox,
-  Layers3,
+  Layers as Layers3,
   ListChecks,
   LogOut,
   Mail,
-  Network,
-  PanelLeftClose,
-  PanelLeftOpen,
   Plus,
   Search,
-  Settings2,
+  SlidersHorizontal as Settings2,
   ShieldCheck,
-  SquareTerminal,
-  Waypoints,
-  X,
+  Terminal as SquareTerminal,
+  RouteWaypoints as Waypoints,
+  Close as X,
   Zap,
-  type LucideIcon,
-} from "lucide-react";
+} from "@/components/snap-icons";
 import Link from "next/link";
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import {
@@ -348,10 +350,19 @@ export default function WorkspaceNavigation({
                   ?.setAttribute("open", "");
               }
             }}
-            className={cn(row, "list-none")}
+            className={cn(
+              row,
+              "list-none [&::-webkit-details-marker]:hidden [details[open]>&]:bg-black/5 dark:[details[open]>&]:bg-white/5",
+            )}
           >
             <Plus size={17} />
             <span className={collapsed ? "sr-only" : ""}>New workspace</span>
+            {!collapsed && (
+              <ChevronDown
+                size={16}
+                className="ms-auto [details[open]_&]:rotate-180"
+              />
+            )}
           </summary>
           <form
             onSubmit={onCreateWorkspace}

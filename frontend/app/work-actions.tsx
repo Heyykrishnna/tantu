@@ -1,4 +1,6 @@
 "use client";
+import { Disclosure } from "@/components/ui/disclosure";
+import { History } from "@/components/snap-icons";
 import { Select } from "@/components/ui/select";
 import { useState } from "react";
 import {
@@ -83,10 +85,7 @@ export default function WorkActions({
     }
   }
   return (
-    <details className="min-w-0 border-t border-line pt-4 text-zinc-600 dark:text-zinc-400">
-      <summary className="cursor-pointer text-[12px] font-medium">
-        Reviewed work actions and recovery
-      </summary>
+    <Disclosure icon={History} label="Reviewed work actions and recovery">
       <div className="mt-4 grid gap-3">
         <Notice
           role={message === "Reviewed work action saved." ? "status" : "alert"}
@@ -262,6 +261,6 @@ export default function WorkActions({
           </section>
         )}
       </div>
-    </details>
+    </Disclosure>
   );
 }
