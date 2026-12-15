@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { assertDelivery, differences, digest, snapshot } from "./snapshot.mjs";
+import { assertDelivery, differences, digest, fingerprint, snapshot } from "./snapshot.mjs";
 
 const root = new URL("../../", import.meta.url);
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, root), "utf8"));
@@ -35,7 +35,7 @@ function verifyArtifacts() {
 function artifactDigests() {
   return Object.fromEntries(artifacts.flatMap(({ candidate }) => {
     const spec = readJson(candidate);
-    return [candidate, spec.meta.output].map((path) => [path, digest(readFileSync(new URL(path, root)))]);
+    return [candidate, spec.meta.output].map((path) => [path, fingerprint(readFileSync(new URL(path, root)))]);
   }));
 }
 
@@ -49,7 +49,7 @@ try {
   } else if (mode === "record-reviewed") {
     verifyArtifacts();
     const record = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       evidenceRevision: readJson(artifacts[0].candidate).meta.repository.revision,
       files: snapshot(root),
       artifacts: artifactDigests(),
@@ -59,6 +59,7 @@ try {
     process.stdout.write("Recorded reviewed sources and delivered artifact hashes. Run architecture:check next.\n");
   } else if (mode === "check") {
     const baseline = readJson(baselinePath);
+    if (baseline.schemaVersion !== 2) throw new Error("Regenerate the architecture snapshot with npm run architecture:record-reviewed after review.");
     const changes = [...differences(baseline.files, snapshot(root)), ...differences(baseline.artifacts, artifactDigests())];
     if (changes.length) throw new Error(`Architecture review required:\n${changes.join("\n")}\nReview the affected sources and diagrams, rebuild, then run architecture:record-reviewed.`);
     for (const { candidate } of artifacts) {
