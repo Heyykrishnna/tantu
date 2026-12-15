@@ -5,10 +5,7 @@ import { CandyButton } from "@/components/ui/candy-button";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import dynamic from "next/dynamic";
-import {
-  applyPreferences,
-  parsePreferences,
-} from "../lib/appearance";
+import { applyPreferences, parsePreferences } from "../lib/appearance";
 import type { WorkspacePreferences } from "../lib/appearance";
 import { RetainedPanel } from "../components/ui/retained-panel";
 import { LoadingState } from "../components/ui/loading-state";
@@ -17,7 +14,15 @@ import SettingsOverview, { PermissionsSummary } from "./settings-overview";
 import SettingsAppearance from "./settings-appearance";
 import SettingsSpaces from "./settings-spaces";
 
-import { acknowledgment, api, choice, items, page, record, string } from "../lib/api";
+import {
+  acknowledgment,
+  api,
+  choice,
+  items,
+  page,
+  record,
+  string,
+} from "../lib/api";
 import type { User, Workspace } from "../lib/api";
 import { Icon } from "../components/icon";
 
@@ -29,6 +34,7 @@ import {
   Badge,
   Button,
   Field,
+  pageTitleClass,
   headingClass,
   inputClass,
   mutedClass,
@@ -129,7 +135,6 @@ function parseQuota(value: unknown): Quota {
     quotaResetAt: string(data.quotaResetAt ?? new Date().toISOString()),
   };
 }
-
 
 function parsePolicy(value: unknown): EnterprisePolicy {
   const root = record(value);
@@ -284,20 +289,16 @@ export default function WorkspaceSettings({
       if (activeTab === "members") {
         load("record-options", () =>
           Promise.all([
-            api(
-              path + "/tasks?limit=25",
-              page,
-              options,
-            ),
-            api(
-              path + "/pages?limit=25",
-              page,
-              options,
-            ),
+            api(path + "/tasks?limit=25", page, options),
+            api(path + "/pages?limit=25", page, options),
           ]).then(([tasks, pages]) =>
             setRecordOptions([
-              ...tasks.items.filter((item) => item.canEdit).map((item) => ({ ...item, kind: "task" as const })),
-              ...pages.items.filter((item) => item.canEdit).map((item) => ({ ...item, kind: "page" as const })),
+              ...tasks.items
+                .filter((item) => item.canEdit)
+                .map((item) => ({ ...item, kind: "task" as const })),
+              ...pages.items
+                .filter((item) => item.canEdit)
+                .map((item) => ({ ...item, kind: "page" as const })),
             ]),
           ),
         );
@@ -428,9 +429,15 @@ export default function WorkspaceSettings({
     }
   }
 
-  async function updateMemberRole(memberId: string, newRole: string, confirmed = false) {
+  async function updateMemberRole(
+    memberId: string,
+    newRole: string,
+    confirmed = false,
+  ) {
     if (newRole === "owner" && !confirmed) {
-      setTransferTarget(members.find(member => member.id === memberId) ?? null);
+      setTransferTarget(
+        members.find((member) => member.id === memberId) ?? null,
+      );
       return;
     }
     setBusy(true);
@@ -662,7 +669,7 @@ export default function WorkspaceSettings({
       {toast && (
         <div
           role="status"
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-xl border border-zinc-700 bg-zinc-900/95 px-4 py-3 text-[12px] font-medium text-white shadow-2xl backdrop-blur-md dark:border-zinc-700 dark:bg-zinc-900/95"
+          className="fixed right-6 bottom-6 z-50 flex items-center gap-2.5 rounded-xl border border-zinc-700 bg-zinc-900/95 px-4 py-3 text-[12px] font-medium text-white shadow-2xl backdrop-blur-md dark:border-zinc-700 dark:bg-zinc-900/95"
         >
           <Icon
             name={toast.tone === "error" ? "close" : "check"}
@@ -680,9 +687,7 @@ export default function WorkspaceSettings({
             </span>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className={`${headingClass} text-[22px]`}>
-                  {workspace.name}
-                </h1>
+                <h1 className={pageTitleClass}>{workspace.name}</h1>
                 <Badge tone="neutral">{workspace.role}</Badge>
               </div>
               <p className={`text-[11px] ${mutedClass}`}>
@@ -779,10 +784,10 @@ export default function WorkspaceSettings({
                 </header>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="rounded-xl border border-[#e4e6ef] p-4 dark:border-[#303034]">
-                    <div className="mb-1 text-[11px] font-medium text-slate-700 dark:text-zinc-300">
+                    <div className="mb-1 text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
                       Workspace ID
                     </div>
-                    <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-slate-500 dark:text-zinc-400">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
                       <span className="truncate">{workspace.id}</span>
                       <Button
                         size="sm"
@@ -796,7 +801,7 @@ export default function WorkspaceSettings({
                     </div>
                   </div>
                   <div className="rounded-xl border border-[#e4e6ef] p-4 dark:border-[#303034]">
-                    <div className="mb-1 text-[11px] font-medium text-slate-700 dark:text-zinc-300">
+                    <div className="mb-1 text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
                       Management Status
                     </div>
                     <p className={`text-[11px] ${mutedClass}`}>
@@ -890,9 +895,14 @@ export default function WorkspaceSettings({
                 </div>
               </section>
 
-              <WorkspaceInvitations workspace={workspace} csrf={csrf} currentUser={currentUser} records={recordOptions} onJoined={onJoined} onMembersChanged={refreshMembers} />
-
-              
+              <WorkspaceInvitations
+                workspace={workspace}
+                csrf={csrf}
+                currentUser={currentUser}
+                records={recordOptions}
+                onJoined={onJoined}
+                onMembersChanged={refreshMembers}
+              />
 
               {isManager && (
                 <section className={`${panelClass} overflow-hidden`}>
@@ -905,7 +915,7 @@ export default function WorkspaceSettings({
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
                       <div className="flex items-center gap-1 rounded-lg border border-[#e4e6ef] px-2.5 py-1 text-[11px] dark:border-[#303034]">
-                        <Icon name="search" className="size-3 text-slate-400" />
+                        <Icon name="search" className="size-3 text-zinc-400" />
                         <input
                           type="search"
                           placeholder="Search member..."
@@ -957,7 +967,9 @@ export default function WorkspaceSettings({
                           </div>
 
                           <div className="flex items-center gap-3">
-                            {isManager && (isOwner || item.role !== "admin") && item.role !== "owner" ? (
+                            {isManager &&
+                            (isOwner || item.role !== "admin") &&
+                            item.role !== "owner" ? (
                               <Select
                                 value={item.role}
                                 onChange={(e) =>
@@ -967,24 +979,32 @@ export default function WorkspaceSettings({
                                 aria-label={`Role for ${item.name}`}
                                 className="rounded-md border border-[#e4e6ef] bg-transparent px-2 py-1 text-[11px] outline-none dark:border-[#303034]"
                               >
-                                {isOwner && <option value="admin">Administrator</option>}
+                                {isOwner && (
+                                  <option value="admin">Administrator</option>
+                                )}
                                 <option value="member">Member</option>
                                 <option value="guest">Guest</option>
-                                {isOwner && item.role !== "guest" && <option value="owner">Transfer Ownership</option>}
+                                {isOwner && item.role !== "guest" && (
+                                  <option value="owner">
+                                    Transfer Ownership
+                                  </option>
+                                )}
                               </Select>
                             ) : (
                               <Badge tone="neutral">{item.role}</Badge>
                             )}
 
-                            {item.active && item.role !== "owner" && (isOwner || item.role !== "admin") && (
-                              <ConfirmMorph
-                                label="Remove"
-                                prompt={`Remove ${item.name}?`}
-                                onConfirm={() => removeMember(item, true)}
-                                tone="danger"
-                                disabled={busy}
-                              />
-                            )}
+                            {item.active &&
+                              item.role !== "owner" &&
+                              (isOwner || item.role !== "admin") && (
+                                <ConfirmMorph
+                                  label="Remove"
+                                  prompt={`Remove ${item.name}?`}
+                                  onConfirm={() => removeMember(item, true)}
+                                  tone="danger"
+                                  disabled={busy}
+                                />
+                              )}
                           </div>
                         </li>
                       );
@@ -1027,11 +1047,11 @@ export default function WorkspaceSettings({
                     >
                       Storage Used
                     </span>
-                    <span className="text-sm font-semibold text-slate-800 dark:text-zinc-100">
+                    <span className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">
                       {formatBytes(quota?.storageBytesUsed ?? 0)} /{" "}
                       {formatBytes(quota?.storageBytesLimit ?? 104857600)}
                     </span>
-                    <div className="mt-2.5 h-1.5 w-full rounded-full bg-slate-100 dark:bg-zinc-800">
+                    <div className="mt-2.5 h-1.5 w-full rounded-full bg-zinc-100 dark:bg-zinc-800">
                       <div
                         className="h-full rounded-full bg-zinc-900 dark:bg-zinc-100"
                         style={{
@@ -1054,11 +1074,11 @@ export default function WorkspaceSettings({
                     >
                       Record Limit
                     </span>
-                    <span className="text-sm font-semibold text-slate-800 dark:text-zinc-100">
+                    <span className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">
                       {quota?.recordCount ?? 0} / {quota?.recordLimit ?? 5000}{" "}
                       items
                     </span>
-                    <div className="mt-2.5 h-1.5 w-full rounded-full bg-slate-100 dark:bg-zinc-800">
+                    <div className="mt-2.5 h-1.5 w-full rounded-full bg-zinc-100 dark:bg-zinc-800">
                       <div
                         className="h-full rounded-full bg-emerald-500"
                         style={{
@@ -1081,11 +1101,11 @@ export default function WorkspaceSettings({
                     >
                       Automations Today
                     </span>
-                    <span className="text-sm font-semibold text-slate-800 dark:text-zinc-100">
+                    <span className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">
                       {quota?.automationRunsToday ?? 0} /{" "}
                       {quota?.automationLimitDaily ?? 500} runs
                     </span>
-                    <div className="mt-2.5 h-1.5 w-full rounded-full bg-slate-100 dark:bg-zinc-800">
+                    <div className="mt-2.5 h-1.5 w-full rounded-full bg-zinc-100 dark:bg-zinc-800">
                       <div
                         className="h-full rounded-full bg-sky-500"
                         style={{
@@ -1203,12 +1223,12 @@ export default function WorkspaceSettings({
                         className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e4e6ef] p-3.5 dark:border-[#303034]"
                       >
                         <div className="flex items-center gap-3">
-                          <div className="grid size-8 place-items-center rounded-lg bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                          <div className="grid size-8 place-items-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                             <Icon name="panel" className="size-4" />
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="font-mono text-[12px] font-semibold text-slate-800 dark:text-zinc-200">
+                              <span className="font-mono text-[12px] font-semibold text-zinc-800 dark:text-zinc-200">
                                 {s.id}…
                               </span>
                               {s.current ? (
@@ -1357,7 +1377,7 @@ export default function WorkspaceSettings({
                   </div>
 
                   <div className="rounded-xl border border-[#e4e6ef] p-4 dark:border-[#303034]">
-                    <h3 className="mb-2 text-[12px] font-semibold text-slate-700 dark:text-zinc-300">
+                    <h3 className="mb-2 text-[12px] font-semibold text-zinc-700 dark:text-zinc-300">
                       Security Architecture
                     </h3>
                     <ul className={`grid gap-1.5 text-[11px] ${mutedClass}`}>
@@ -1456,6 +1476,35 @@ export default function WorkspaceSettings({
             )}
         </div>
       </div>
-    <Modal open={Boolean(transferTarget)} onClose={() => setTransferTarget(null)} title="Transfer workspace ownership" description="You will become an administrator. The new owner will control workspace access." busy={busy}><Notice tone="error" role="alert">{message}</Notice><p className="mb-5 text-sm">Transfer ownership to {transferTarget?.name}?</p><div className="flex justify-end gap-2"><Button disabled={busy} onClick={() => setTransferTarget(null)}>Cancel</Button><Button variant="primary" disabled={busy} onClick={() => transferTarget && void updateMemberRole(transferTarget.id, "owner", true)}>Confirm transfer</Button></div></Modal></section>
+      <Modal
+        open={Boolean(transferTarget)}
+        onClose={() => setTransferTarget(null)}
+        title="Transfer workspace ownership"
+        description="You will become an administrator. The new owner will control workspace access."
+        busy={busy}
+      >
+        <Notice tone="error" role="alert">
+          {message}
+        </Notice>
+        <p className="mb-5 text-sm">
+          Transfer ownership to {transferTarget?.name}?
+        </p>
+        <div className="flex justify-end gap-2">
+          <Button disabled={busy} onClick={() => setTransferTarget(null)}>
+            Cancel
+          </Button>
+          <Button
+            variant="primary"
+            disabled={busy}
+            onClick={() =>
+              transferTarget &&
+              void updateMemberRole(transferTarget.id, "owner", true)
+            }
+          >
+            Confirm transfer
+          </Button>
+        </div>
+      </Modal>
+    </section>
   );
 }

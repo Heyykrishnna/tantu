@@ -11,7 +11,7 @@ import {
   Button,
   Field,
   Notice,
-  headingClass,
+  pageTitleClass,
   inputClass,
   mutedClass,
   panelClass,
@@ -282,7 +282,9 @@ export default function EnterprisePanel({
       })
       .catch((err: unknown) => {
         setError(
-          err instanceof Error ? err.message : "Failed to download audit export.",
+          err instanceof Error
+            ? err.message
+            : "Failed to download audit export.",
         );
       })
       .finally(() => setBusy(false));
@@ -317,8 +319,16 @@ export default function EnterprisePanel({
 
   if (loading) {
     return (
-      <div className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}>
-        <Orb state="solving" interactive={false} theme="auto" size={64} display={48} />
+      <div
+        className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}
+      >
+        <Orb
+          state="solving"
+          interactive={false}
+          theme="auto"
+          size={64}
+          display={48}
+        />
         <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
           Loading enterprise governance controls...
         </p>
@@ -328,14 +338,14 @@ export default function EnterprisePanel({
 
   return (
     <div className={`${panelClass} space-y-6 p-5 sm:p-6`}>
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
+      <div className="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-4 md:flex-row md:items-center dark:border-zinc-800">
         <div>
-          <h2 className={headingClass}>
+          <h1 className={pageTitleClass}>
             Enterprise Governance & Policy Controls
-          </h2>
-          <p className={mutedClass}>
-            Review identity integration prerequisites, DLP redaction rules, audit exports, and
-            operating model compliance.
+          </h1>
+          <p className={`${mutedClass} mt-1.5 text-sm leading-relaxed`}>
+            Review identity integration prerequisites, DLP redaction rules,
+            audit exports, and operating model compliance.
           </p>
         </div>
         <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-zinc-200/80 bg-zinc-100/90 p-1 dark:border-zinc-800 dark:bg-zinc-900">
@@ -348,11 +358,13 @@ export default function EnterprisePanel({
               ["requests", "Access Requests"],
             ] as const
           ).map(([tabKey, tabLabel]) => (
-            <CandyButton variant="ghost" size="unstyled"
+            <CandyButton
+              variant="ghost"
+              size="unstyled"
               key={tabKey}
               type="button"
               onClick={() => setActiveTab(tabKey)}
-              className="relative rounded-lg px-3 py-1.5 text-xs font-medium outline-none transition-colors"
+              className="relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors outline-none"
             >
               {activeTab === tabKey && (
                 <motion.div
@@ -380,25 +392,30 @@ export default function EnterprisePanel({
 
       {activeTab === "policy" && (
         <form onSubmit={handleSavePolicy} className="space-y-6 pt-4">
-          <div className="p-4 bg-stone-50 dark:bg-stone-900/40 rounded-lg border border-stone-200 dark:border-stone-800 space-y-4">
+          <div className="space-y-4 rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
             <h3 className="text-base font-semibold">
               Single Sign-On (SSO) & Identity Federation
             </h3>
-            <Notice>SSO/SCIM requires a configured and verified identity provider. Per-workspace session limits and network restrictions are not enforced in this foundation release. Existing sign-in and server session controls remain active.</Notice>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <label className="flex items-center gap-3 p-3 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-lg cursor-pointer">
+            <Notice>
+              SSO/SCIM requires a configured and verified identity provider.
+              Per-workspace session limits and network restrictions are not
+              enforced in this foundation release. Existing sign-in and server
+              session controls remain active.
+            </Notice>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
                 <input
                   type="checkbox"
                   disabled
                   checked={ssoEnforced}
                   onChange={(e) => setSsoEnforced(e.target.checked)}
-                  className="rounded text-stone-900 focus:ring-stone-500"
+                  className="rounded text-zinc-900 focus:ring-zinc-500"
                 />
                 <div>
-                  <div className="text-sm font-medium text-stone-900 dark:text-stone-100">
+                  <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                     Enforce SSO For All Members
                   </div>
-                  <div className="text-xs text-stone-500">
+                  <div className="text-xs text-zinc-500">
                     Require IdP authentication before granting workspace session
                     tokens.
                   </div>
@@ -422,11 +439,11 @@ export default function EnterprisePanel({
             </div>
           </div>
 
-          <div className="p-4 bg-stone-50 dark:bg-stone-900/40 rounded-lg border border-stone-200 dark:border-stone-800 space-y-4">
+          <div className="space-y-4 rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
             <h3 className="text-base font-semibold">
               Session Governance & Network Boundaries
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <Field label="Max Active Session Duration (minutes)">
                 <input
                   type="number"
@@ -474,12 +491,12 @@ export default function EnterprisePanel({
 
       {activeTab === "dlp" && (
         <div className="space-y-6 pt-4">
-          <div className="p-4 bg-stone-50 dark:bg-stone-900/40 rounded-lg border border-stone-200 dark:border-stone-800 flex items-center justify-between">
+          <div className="flex items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
             <div>
               <h3 className="text-base font-semibold">
                 Data Loss Prevention (DLP) Engine
               </h3>
-              <p className="text-xs text-stone-500 mt-1">
+              <p className="mt-1 text-xs text-zinc-500">
                 Scans input text, comments, and task bodies to automatically
                 mask sensitive PII, credit cards, and API secrets.
               </p>
@@ -494,27 +511,27 @@ export default function EnterprisePanel({
           </div>
 
           <div className="space-y-3">
-            <h4 className="text-sm font-semibold uppercase text-stone-500">
+            <h4 className="text-sm font-semibold text-zinc-500 uppercase">
               Active Pattern Detection Rules
             </h4>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               {(policy?.dlpRules ?? []).map((rule) => (
                 <div
                   key={rule.id}
-                  className="p-3 border border-stone-200 dark:border-stone-800 rounded-lg bg-white dark:bg-stone-900"
+                  className="rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-xs text-stone-900 dark:text-stone-100">
+                    <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
                       {rule.name}
                     </span>
-                    <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400">
+                    <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 uppercase dark:bg-zinc-800 dark:text-zinc-400">
                       {rule.category}
                     </span>
                   </div>
-                  <div className="font-mono text-[11px] text-stone-400 mt-2 truncate">
+                  <div className="mt-2 truncate font-mono text-[11px] text-zinc-400">
                     Pattern: {rule.pattern}
                   </div>
-                  <div className="text-xs text-emerald-600 dark:text-emerald-400 font-mono mt-1">
+                  <div className="mt-1 font-mono text-xs text-emerald-600 dark:text-emerald-400">
                     Mask: {rule.replacement}
                   </div>
                 </div>
@@ -522,7 +539,7 @@ export default function EnterprisePanel({
             </div>
           </div>
 
-          <div className="p-4 border border-stone-200 dark:border-stone-800 rounded-lg bg-white dark:bg-stone-900 space-y-4">
+          <div className="space-y-4 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
             <h4 className="text-base font-semibold">
               Live Redaction Tester Console
             </h4>
@@ -543,14 +560,14 @@ export default function EnterprisePanel({
             </Button>
 
             {scanResult && (
-              <div className="mt-4 p-3 bg-stone-50 dark:bg-stone-950/40 border border-stone-200 dark:border-stone-800 rounded-lg space-y-2">
+              <div className="mt-4 space-y-2 rounded-lg border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-950/40">
                 <div className="flex items-center justify-between text-xs font-semibold">
                   <span>Sanitized Output</span>
                   <span
                     className={
                       scanResult.matched
-                        ? "text-amber-600 font-mono"
-                        : "text-emerald-600 font-mono"
+                        ? "font-mono text-amber-600"
+                        : "font-mono text-emerald-600"
                     }
                   >
                     {scanResult.matched
@@ -558,7 +575,7 @@ export default function EnterprisePanel({
                       : "Clean (No matches)"}
                   </span>
                 </div>
-                <div className="font-mono text-xs bg-white dark:bg-stone-900 p-2.5 rounded border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-200">
+                <div className="rounded border border-zinc-200 bg-white p-2.5 font-mono text-xs text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">
                   {scanResult.cleanText}
                 </div>
               </div>
@@ -574,21 +591,21 @@ export default function EnterprisePanel({
                 No redactions logged in this workspace.
               </p>
             ) : (
-              <div className="divide-y divide-stone-200 dark:divide-stone-800 border border-stone-200 dark:border-stone-800 rounded-lg overflow-hidden text-xs font-mono">
+              <div className="divide-y divide-zinc-200 overflow-hidden rounded-lg border border-zinc-200 font-mono text-xs dark:divide-zinc-800 dark:border-zinc-800">
                 {dlpLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="p-3 flex items-center justify-between"
+                    className="flex items-center justify-between p-3"
                   >
                     <div>
-                      <span className="font-semibold text-stone-800 dark:text-stone-200">
+                      <span className="font-semibold text-zinc-800 dark:text-zinc-200">
                         {log.ruleName}
                       </span>
-                      <span className="text-stone-400 ml-2">
+                      <span className="ml-2 text-zinc-400">
                         Matched: {log.redactedSnippet}
                       </span>
                     </div>
-                    <div className="text-stone-400">
+                    <div className="text-zinc-400">
                       {new Date(log.createdAt).toLocaleDateString()}
                     </div>
                   </div>
@@ -601,12 +618,12 @@ export default function EnterprisePanel({
 
       {activeTab === "audit" && (
         <div className="space-y-6 pt-4">
-          <div className="p-4 bg-stone-50 dark:bg-stone-900/40 rounded-lg border border-stone-200 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-col justify-between gap-4 rounded-lg border border-zinc-200 bg-zinc-50 p-4 sm:flex-row sm:items-center dark:border-zinc-800 dark:bg-zinc-900/40">
             <div>
               <h3 className="text-base font-semibold">
                 Cryptographically Signed Audit Export
               </h3>
-              <p className="text-xs text-stone-500 mt-1">
+              <p className="mt-1 text-xs text-zinc-500">
                 Stream workspace access and record history with SHA-256
                 verification hashes for compliance verification.
               </p>
@@ -633,34 +650,34 @@ export default function EnterprisePanel({
             {auditExports.length === 0 ? (
               <p className={mutedClass}>No audit exports generated yet.</p>
             ) : (
-              <div className="divide-y divide-stone-200 dark:divide-stone-800 border border-stone-200 dark:border-stone-800 rounded-lg overflow-hidden font-mono text-xs">
+              <div className="divide-y divide-zinc-200 overflow-hidden rounded-lg border border-zinc-200 font-mono text-xs dark:divide-zinc-800 dark:border-zinc-800">
                 {auditExports.map((exp) => (
                   <div
                     key={exp.id}
-                    className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-stone-900"
+                    className="flex flex-col justify-between gap-3 bg-white p-4 sm:flex-row sm:items-center dark:bg-zinc-900"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-stone-900 dark:text-stone-100 uppercase">
+                        <span className="font-semibold text-zinc-900 uppercase dark:text-zinc-100">
                           {exp.exportFormat} Audit Ledger
                         </span>
-                        <span className="text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded text-[10px]">
+                        <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
                           {exp.recordCount} events
                         </span>
                       </div>
-                      <div className="text-stone-400 text-[11px] mt-1 break-all">
+                      <div className="mt-1 text-[11px] break-all text-zinc-400">
                         SHA-256: {exp.checksumSha256}
                       </div>
-                      <div className="text-stone-500 text-[11px] mt-1">
+                      <div className="mt-1 text-[11px] text-zinc-500">
                         Created: {new Date(exp.createdAt).toLocaleDateString()}{" "}
                         • Expires:{" "}
                         {new Date(exp.expiresAt).toLocaleDateString()}
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 text-stone-600 dark:text-stone-400 text-[11px] self-start sm:self-center">
+                    <div className="flex flex-wrap items-center gap-2 self-start text-[11px] text-zinc-600 sm:self-center dark:text-zinc-400">
                       <span>
                         Token:{" "}
-                        <span className="bg-stone-100 dark:bg-stone-800 px-2 py-1 rounded">
+                        <span className="rounded bg-zinc-100 px-2 py-1 dark:bg-zinc-800">
                           {exp.downloadToken.slice(0, 14)}...
                         </span>
                       </span>
@@ -685,54 +702,54 @@ export default function EnterprisePanel({
 
       {activeTab === "evaluation" && (
         <div className="space-y-6 pt-4">
-          <div className="p-4 bg-stone-50 dark:bg-stone-900/40 rounded-lg border border-stone-200 dark:border-stone-800">
+          <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
             <h3 className="text-base font-semibold">
               Operating Models & Architecture Qualifications
             </h3>
-            <p className="text-xs text-stone-500 mt-1">
+            <p className="mt-1 text-xs text-zinc-500">
               Qualified enterprise architecture evaluations against real
               operational responsibilities (L3.2).
             </p>
           </div>
 
           {evaluation && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-4 border border-stone-200 dark:border-stone-800 rounded-lg bg-white dark:bg-stone-900 space-y-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div className="space-y-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-sm">Identity & SCIM</h4>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">
+                  <h4 className="text-sm font-semibold">Identity & SCIM</h4>
+                  <span className="rounded bg-blue-100 px-2 py-0.5 font-mono text-[10px] text-blue-800 dark:bg-blue-950 dark:text-blue-300">
                     {evaluation.ssoScimLifecycle.status}
                   </span>
                 </div>
-                <div className="text-xs text-stone-600 dark:text-stone-400">
+                <div className="text-xs text-zinc-600 dark:text-zinc-400">
                   <strong>Standard:</strong>{" "}
                   {evaluation.ssoScimLifecycle.standard}
                 </div>
-                <p className="text-xs text-stone-500 leading-relaxed">
+                <p className="text-xs leading-relaxed text-zinc-500">
                   {evaluation.ssoScimLifecycle.findings}
                 </p>
               </div>
 
-              <div className="p-4 border border-stone-200 dark:border-stone-800 rounded-lg bg-white dark:bg-stone-900 space-y-3">
+              <div className="space-y-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-sm">Self-Hosting Model</h4>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                  <h4 className="text-sm font-semibold">Self-Hosting Model</h4>
+                  <span className="rounded bg-amber-100 px-2 py-0.5 font-mono text-[10px] text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                     {evaluation.selfHostingEvaluation.status}
                   </span>
                 </div>
-                <div className="text-xs text-stone-600 dark:text-stone-400">
+                <div className="text-xs text-zinc-600 dark:text-zinc-400">
                   <strong>Cost Ratio:</strong>{" "}
                   {evaluation.selfHostingEvaluation.operationalCostRatio}
                 </div>
-                <p className="text-xs text-stone-500 leading-relaxed">
+                <p className="text-xs leading-relaxed text-zinc-500">
                   {evaluation.selfHostingEvaluation.recommendation}
                 </p>
               </div>
 
-              <div className="p-4 border border-zinc-200 dark:border-zinc-800 rounded-lg bg-white dark:bg-[#141416] space-y-3">
+              <div className="space-y-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#141416]">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-sm">Data Retention</h4>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                  <h4 className="text-sm font-semibold">Data Retention</h4>
+                  <span className="rounded bg-emerald-100 px-2 py-0.5 font-mono text-[10px] text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                     {evaluation.dataRetentionAndDlp.status}
                   </span>
                 </div>
@@ -741,7 +758,7 @@ export default function EnterprisePanel({
                     (c) => (
                       <span
                         key={c}
-                        className="text-[10px] bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 px-1.5 py-0.5 rounded"
+                        className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
                       >
                         {c}
                       </span>
@@ -756,16 +773,21 @@ export default function EnterprisePanel({
 
       {activeTab === "requests" && (
         <div className="space-y-6 pt-4">
-          <div className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#141416] space-y-4">
+          <div className="space-y-4 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#141416]">
             <div>
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 Pending Access Reviews & Elevation Requests
               </h3>
               <p className={`text-xs ${mutedClass} mt-1`}>
-                Review elevated role requests, DLP policy exemptions, and audit log access from workspace members.
+                Review elevated role requests, DLP policy exemptions, and audit
+                log access from workspace members.
               </p>
             </div>
-            <Notice>Access request reviews are not available yet. Manage current members and invitations in Workspace settings. No role changes can be made from this panel.</Notice>
+            <Notice>
+              Access request reviews are not available yet. Manage current
+              members and invitations in Workspace settings. No role changes can
+              be made from this panel.
+            </Notice>
           </div>
         </div>
       )}

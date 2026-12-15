@@ -9,7 +9,7 @@ import {
   Button,
   Field,
   Notice,
-  headingClass,
+  pageTitleClass,
   inputClass,
   mutedClass,
   panelClass,
@@ -191,7 +191,8 @@ export default function FutureDiscoveryPanel({
       ).catch(() => ({ items: [] })),
       api<{ items: Array<{ id: string; title?: string; name?: string }> }>(
         `/workspaces/${workspaceId}/projects?limit=25`,
-        (v) => v as { items: Array<{ id: string; title?: string; name?: string }> },
+        (v) =>
+          v as { items: Array<{ id: string; title?: string; name?: string }> },
         { signal: controller.signal },
       ).catch(() => ({ items: [] })),
       api<{ items: Array<{ id: string; title: string }> }>(
@@ -200,32 +201,49 @@ export default function FutureDiscoveryPanel({
         { signal: controller.signal },
       ).catch(() => ({ items: [] })),
     ])
-      .then(([prevRes, handRes, freshRes, scenRes, attRes, pagesRes, tasksRes, projectsRes, collectionsRes]) => {
-        setPreviews(prevRes.previews ?? []);
-        setHandovers(handRes.packs ?? []);
-        setFreshnessList(freshRes.reviews ?? []);
-        setScenarios(scenRes.scenarios ?? []);
-        const pages = pagesRes.items ?? [];
-        const tasks = tasksRes.items ?? [];
-        const projects = (projectsRes.items ?? []).map((p) => ({
-          id: p.id,
-          title: p.title ?? p.name ?? p.id,
-        }));
-        const collections = collectionsRes.items ?? [];
-        setWorkspaceRecords({ page: pages, task: tasks, project: projects, collection: collections });
-        setTargetId(pages[0]?.id ?? tasks[0]?.id ?? "");
-        setVerifyPageId(pages[0]?.id ?? "");
-        setSelectedHandoverIds(
-          [...tasks.slice(0, 1), ...pages.slice(0, 1)].map((item) => item.id),
-        );
-        const b = attRes.budget;
-        setAttention(b);
-        setFocusStart(b.focusWindowStart);
-        setFocusEnd(b.focusWindowEnd);
-        setBatchingInterval(b.batchingIntervalMinutes);
-        setUrgentBypass(b.urgentBypassEnabled);
-        setLoading(false);
-      })
+      .then(
+        ([
+          prevRes,
+          handRes,
+          freshRes,
+          scenRes,
+          attRes,
+          pagesRes,
+          tasksRes,
+          projectsRes,
+          collectionsRes,
+        ]) => {
+          setPreviews(prevRes.previews ?? []);
+          setHandovers(handRes.packs ?? []);
+          setFreshnessList(freshRes.reviews ?? []);
+          setScenarios(scenRes.scenarios ?? []);
+          const pages = pagesRes.items ?? [];
+          const tasks = tasksRes.items ?? [];
+          const projects = (projectsRes.items ?? []).map((p) => ({
+            id: p.id,
+            title: p.title ?? p.name ?? p.id,
+          }));
+          const collections = collectionsRes.items ?? [];
+          setWorkspaceRecords({
+            page: pages,
+            task: tasks,
+            project: projects,
+            collection: collections,
+          });
+          setTargetId(pages[0]?.id ?? tasks[0]?.id ?? "");
+          setVerifyPageId(pages[0]?.id ?? "");
+          setSelectedHandoverIds(
+            [...tasks.slice(0, 1), ...pages.slice(0, 1)].map((item) => item.id),
+          );
+          const b = attRes.budget;
+          setAttention(b);
+          setFocusStart(b.focusWindowStart);
+          setFocusEnd(b.focusWindowEnd);
+          setBatchingInterval(b.batchingIntervalMinutes);
+          setUrgentBypass(b.urgentBypassEnabled);
+          setLoading(false);
+        },
+      )
       .catch((err: unknown) => {
         if (!controller.signal.aborted) {
           setError(
@@ -278,7 +296,12 @@ export default function FutureDiscoveryPanel({
 
   function handleCreateHandover(e: FormEvent) {
     e.preventDefault();
-    if (!handoverTitle.trim() || !handoverEmail.trim() || selectedHandoverIds.length === 0) return;
+    if (
+      !handoverTitle.trim() ||
+      !handoverEmail.trim() ||
+      selectedHandoverIds.length === 0
+    )
+      return;
     setBusy(true);
     setError("");
     setNotice("");
@@ -384,7 +407,10 @@ export default function FutureDiscoveryPanel({
           .slice(0, 10),
       },
       {
-        entityId: workspaceRecords.task[1]?.id ?? workspaceRecords.task[0]?.id ?? "baseline-effort",
+        entityId:
+          workspaceRecords.task[1]?.id ??
+          workspaceRecords.task[0]?.id ??
+          "baseline-effort",
         field: "estimateMinutes",
         baselineValue: 120,
         simulatedValue: 120 + workloadDeltaInput * 60,
@@ -458,77 +484,97 @@ export default function FutureDiscoveryPanel({
 
   if (loading) {
     return (
-      <div className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}>
-        <Orb state="solving" interactive={false} theme="auto" size={64} display={44} />
-        <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Loading future discovery capabilities...</p>
+      <div
+        className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}
+      >
+        <Orb
+          state="solving"
+          interactive={false}
+          theme="auto"
+          size={64}
+          display={44}
+        />
+        <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          Loading future discovery capabilities...
+        </p>
       </div>
     );
   }
 
   return (
-    <div className={`${panelClass} p-5 sm:p-6 space-y-6`}>
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-stone-200 dark:border-stone-800">
+    <div className={`${panelClass} space-y-6 p-5 sm:p-6`}>
+      <div className="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-4 md:flex-row md:items-center dark:border-zinc-800">
         <div>
-          <h2 className={headingClass}>
+          <h1 className={pageTitleClass}>
             Future Discovery & Advanced Capabilities
-          </h2>
-          <p className={mutedClass}>
+          </h1>
+          <p className={`${mutedClass} mt-1.5 text-sm leading-relaxed`}>
             Explore and evaluate exposure maps, handover packs, knowledge
             freshness, and scenario planning.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <CandyButton variant="ghost" size="unstyled"
+          <CandyButton
+            variant="ghost"
+            size="unstyled"
             type="button"
             onClick={() => setActiveTab("exposure")}
-            className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
               activeTab === "exposure"
-                ? "bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900"
-                : "text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800"
+                ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
             }`}
           >
             Exposure Map
           </CandyButton>
-          <CandyButton variant="ghost" size="unstyled"
+          <CandyButton
+            variant="ghost"
+            size="unstyled"
             type="button"
             onClick={() => setActiveTab("handover")}
-            className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
               activeTab === "handover"
-                ? "bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900"
-                : "text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800"
+                ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
             }`}
           >
             Handover Packs
           </CandyButton>
-          <CandyButton variant="ghost" size="unstyled"
+          <CandyButton
+            variant="ghost"
+            size="unstyled"
             type="button"
             onClick={() => setActiveTab("freshness")}
-            className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
               activeTab === "freshness"
-                ? "bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900"
-                : "text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800"
+                ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
             }`}
           >
             Knowledge Freshness
           </CandyButton>
-          <CandyButton variant="ghost" size="unstyled"
+          <CandyButton
+            variant="ghost"
+            size="unstyled"
             type="button"
             onClick={() => setActiveTab("scenarios")}
-            className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
               activeTab === "scenarios"
-                ? "bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900"
-                : "text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800"
+                ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
             }`}
           >
             Scenario Planning
           </CandyButton>
-          <CandyButton variant="ghost" size="unstyled"
+          <CandyButton
+            variant="ghost"
+            size="unstyled"
             type="button"
             onClick={() => setActiveTab("attention")}
-            className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
               activeTab === "attention"
-                ? "bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900"
-                : "text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800"
+                ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
             }`}
           >
             Attention Budgets
@@ -543,12 +589,12 @@ export default function FutureDiscoveryPanel({
         <div className="space-y-6 pt-4">
           <form
             onSubmit={previewExposure}
-            className="p-4 bg-stone-50 dark:bg-stone-900/40 rounded-lg border border-stone-200 dark:border-stone-800 space-y-4"
+            className="space-y-4 rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40"
           >
             <h3 className="text-base font-semibold">
               Evaluate Sharing Preview & Exposure Map (F-05)
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
               <Field label="Target Record">
                 {workspaceRecords[targetType].length > 0 ? (
                   <Select
@@ -578,10 +624,7 @@ export default function FutureDiscoveryPanel({
                   value={targetType}
                   onChange={(e) => {
                     const nextType = e.target.value as
-                      | "page"
-                      | "task"
-                      | "project"
-                      | "collection";
+                      "page" | "task" | "project" | "collection";
                     setTargetType(nextType);
                     setTargetId(workspaceRecords[nextType][0]?.id ?? "");
                   }}
@@ -625,19 +668,19 @@ export default function FutureDiscoveryPanel({
           </form>
 
           {latestPreview && (
-            <div className="p-4 border border-blue-200 dark:border-blue-900 bg-blue-50/50 dark:bg-blue-950/20 rounded-lg space-y-3">
+            <div className="space-y-3 rounded-lg border border-blue-200 bg-blue-50/50 p-4 dark:border-blue-900 dark:bg-blue-950/20">
               <div className="flex items-center justify-between">
-                <h4 className="font-semibold text-blue-900 dark:text-blue-300 text-sm">
+                <h4 className="text-sm font-semibold text-blue-900 dark:text-blue-300">
                   Simulated Recipient Exposure Result
                 </h4>
-                <span className="text-xs font-mono uppercase bg-blue-200 dark:bg-blue-900 px-2 py-0.5 rounded text-blue-800 dark:text-blue-200">
+                <span className="rounded bg-blue-200 px-2 py-0.5 font-mono text-xs text-blue-800 uppercase dark:bg-blue-900 dark:text-blue-200">
                   {latestPreview.accessLevel}
                 </span>
               </div>
-              <p className="text-xs text-stone-700 dark:text-stone-300">
+              <p className="text-xs text-zinc-700 dark:text-zinc-300">
                 {latestPreview.exposureSummary}
               </p>
-              <div className="text-xs text-stone-500 font-mono">
+              <div className="font-mono text-xs text-zinc-500">
                 Inherited context: {latestPreview.inheritedAccess.length} parent
                 permissions validated.
               </div>
@@ -653,25 +696,25 @@ export default function FutureDiscoveryPanel({
                 No exposure map evaluations conducted yet.
               </p>
             ) : (
-              <div className="divide-y divide-stone-200 dark:divide-stone-800 border border-stone-200 dark:border-stone-800 rounded-lg overflow-hidden text-xs">
+              <div className="divide-y divide-zinc-200 overflow-hidden rounded-lg border border-zinc-200 text-xs dark:divide-zinc-800 dark:border-zinc-800">
                 {previews.map((prev) => (
                   <div
                     key={prev.id}
-                    className="p-3 flex items-center justify-between"
+                    className="flex items-center justify-between p-3"
                   >
                     <div>
-                      <span className="font-semibold text-stone-900 dark:text-stone-100">
+                      <span className="font-semibold text-zinc-900 dark:text-zinc-100">
                         {prev.recipientEmail}
                       </span>
-                      <span className="text-stone-500 ml-2">
+                      <span className="ml-2 text-zinc-500">
                         ({prev.targetRecordType}: {prev.targetRecordId})
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono bg-stone-100 dark:bg-stone-800 px-2 py-0.5 rounded text-[11px]">
+                      <span className="rounded bg-zinc-100 px-2 py-0.5 font-mono text-[11px] dark:bg-zinc-800">
                         {prev.accessLevel}
                       </span>
-                      <span className="text-stone-400">
+                      <span className="text-zinc-400">
                         {new Date(prev.createdAt).toLocaleDateString()}
                       </span>
                     </div>
@@ -687,12 +730,12 @@ export default function FutureDiscoveryPanel({
         <div className="space-y-6 pt-4">
           <form
             onSubmit={handleCreateHandover}
-            className="p-4 bg-stone-50 dark:bg-stone-900/40 rounded-lg border border-stone-200 dark:border-stone-800 space-y-4"
+            className="space-y-4 rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40"
           >
             <h3 className="text-base font-semibold">
               Initiate Secure Handover Pack (F-03)
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <Field label="Handover Title">
                 <input
                   type="text"
@@ -724,36 +767,39 @@ export default function FutureDiscoveryPanel({
               />
             </Field>
             <Field label="Records to Include">
-              {workspaceRecords.task.length + workspaceRecords.page.length === 0 ? (
+              {workspaceRecords.task.length + workspaceRecords.page.length ===
+              0 ? (
                 <p className={`text-xs ${mutedClass}`}>
-                  Create at least one task or page to bundle into a handover pack.
+                  Create at least one task or page to bundle into a handover
+                  pack.
                 </p>
               ) : (
                 <div className="flex flex-wrap gap-2">
-                  {[...workspaceRecords.task.slice(0, 6), ...workspaceRecords.page.slice(0, 6)].map(
-                    (rec) => {
-                      const checked = selectedHandoverIds.includes(rec.id);
-                      return (
-                        <label
-                          key={rec.id}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-stone-200 bg-white px-2.5 py-1 text-xs dark:border-stone-700 dark:bg-stone-900"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() =>
-                              setSelectedHandoverIds((curr) =>
-                                checked
-                                  ? curr.filter((id) => id !== rec.id)
-                                  : [...curr, rec.id],
-                              )
-                            }
-                          />
-                          <span className="max-w-44 truncate">{rec.title}</span>
-                        </label>
-                      );
-                    },
-                  )}
+                  {[
+                    ...workspaceRecords.task.slice(0, 6),
+                    ...workspaceRecords.page.slice(0, 6),
+                  ].map((rec) => {
+                    const checked = selectedHandoverIds.includes(rec.id);
+                    return (
+                      <label
+                        key={rec.id}
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-zinc-200 bg-white px-2.5 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-900"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            setSelectedHandoverIds((curr) =>
+                              checked
+                                ? curr.filter((id) => id !== rec.id)
+                                : [...curr, rec.id],
+                            )
+                          }
+                        />
+                        <span className="max-w-44 truncate">{rec.title}</span>
+                      </label>
+                    );
+                  })}
                 </div>
               )}
             </Field>
@@ -779,19 +825,19 @@ export default function FutureDiscoveryPanel({
                 No handover packs active in this workspace.
               </p>
             ) : (
-              <div className="divide-y divide-stone-200 dark:divide-stone-800 border border-stone-200 dark:border-stone-800 rounded-lg overflow-hidden">
+              <div className="divide-y divide-zinc-200 overflow-hidden rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
                 {handovers.map((h) => (
                   <div
                     key={h.id}
-                    className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-stone-900 dark:text-stone-100">
+                        <span className="font-semibold text-zinc-900 dark:text-zinc-100">
                           {h.title}
                         </span>
                         <span
-                          className={`text-xs px-2 py-0.5 rounded font-mono ${
+                          className={`rounded px-2 py-0.5 font-mono text-xs ${
                             h.status === "accepted"
                               ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                               : h.status === "pending"
@@ -802,14 +848,14 @@ export default function FutureDiscoveryPanel({
                           {h.status}
                         </span>
                       </div>
-                      <div className="text-xs text-stone-500 mt-1">
+                      <div className="mt-1 text-xs text-zinc-500">
                         To: {h.toUserEmail} • Token:{" "}
                         <span className="font-mono">
                           {h.handoverToken.slice(0, 12)}...
                         </span>
                       </div>
                       {h.checklist && h.checklist.length > 0 && (
-                        <div className="mt-2 text-xs text-stone-600 dark:text-stone-400">
+                        <div className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
                           {h.checklist.length} handover responsibilities linked.
                         </div>
                       )}
@@ -819,7 +865,7 @@ export default function FutureDiscoveryPanel({
                         variant="secondary"
                         onClick={() => handleRevokeHandover(h.id)}
                         disabled={busy}
-                        className="text-xs text-red-600 dark:text-red-400 self-start sm:self-center"
+                        className="self-start text-xs text-red-600 sm:self-center dark:text-red-400"
                       >
                         Revoke
                       </Button>
@@ -834,11 +880,11 @@ export default function FutureDiscoveryPanel({
 
       {activeTab === "freshness" && (
         <div className="space-y-6 pt-4">
-          <div className="p-4 bg-stone-50 dark:bg-stone-900/40 rounded-lg border border-stone-200 dark:border-stone-800">
+          <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
             <h3 className="text-base font-semibold">
               Knowledge Freshness & Review Cycles (F-04)
             </h3>
-            <p className="text-xs text-stone-500 mt-1">
+            <p className="mt-1 text-xs text-zinc-500">
               Automated review schedules ensure documentation remains accurate
               and flags changes to linked source entities.
             </p>
@@ -847,7 +893,7 @@ export default function FutureDiscoveryPanel({
           <div className="space-y-3">
             <h4 className="text-base font-semibold">Audited Workspace Pages</h4>
             {freshnessList.length === 0 ? (
-              <div className="p-4 border border-stone-200 dark:border-stone-800 rounded-lg text-center space-y-3">
+              <div className="space-y-3 rounded-lg border border-zinc-200 p-4 text-center dark:border-zinc-800">
                 <p className={mutedClass}>
                   {workspaceRecords.page.length > 0
                     ? "Select a page below to register a 90-day freshness verification schedule."
@@ -879,19 +925,19 @@ export default function FutureDiscoveryPanel({
                 )}
               </div>
             ) : (
-              <div className="divide-y divide-stone-200 dark:divide-stone-800 border border-stone-200 dark:border-stone-800 rounded-lg overflow-hidden">
+              <div className="divide-y divide-zinc-200 overflow-hidden rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
                 {freshnessList.map((item) => (
                   <div
                     key={item.id}
-                    className="p-4 flex items-center justify-between"
+                    className="flex items-center justify-between p-4"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-stone-900 dark:text-stone-100">
+                        <span className="font-semibold text-zinc-900 dark:text-zinc-100">
                           {item.pageId}
                         </span>
                         <span
-                          className={`text-xs px-2 py-0.5 rounded font-mono ${
+                          className={`rounded px-2 py-0.5 font-mono text-xs ${
                             item.freshnessStatus === "fresh"
                               ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                               : item.freshnessStatus === "due_for_review"
@@ -902,7 +948,7 @@ export default function FutureDiscoveryPanel({
                           {item.freshnessStatus}
                         </span>
                       </div>
-                      <div className="text-xs text-stone-500 mt-1">
+                      <div className="mt-1 text-xs text-zinc-500">
                         Cadence: {item.reviewCadenceDays} days • Last Reviewed:{" "}
                         {new Date(item.lastReviewedAt).toLocaleDateString()}
                       </div>
@@ -927,7 +973,7 @@ export default function FutureDiscoveryPanel({
         <div className="space-y-6 pt-4">
           <form
             onSubmit={handleCreateScenario}
-            className="p-4 bg-stone-50 dark:bg-stone-900/40 rounded-lg border border-stone-200 dark:border-stone-800 space-y-4"
+            className="space-y-4 rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40"
           >
             <h3 className="text-base font-semibold">
               Workspace Scenario Planning & Impact Simulation (F-01)
@@ -942,7 +988,7 @@ export default function FutureDiscoveryPanel({
                 required
               />
             </Field>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <Field label="Simulated Deadline Shift (days)">
                 <input
                   type="number"
@@ -980,14 +1026,14 @@ export default function FutureDiscoveryPanel({
                 {scenarios.map((scen) => (
                   <div
                     key={scen.id}
-                    className="p-4 border border-stone-200 dark:border-stone-800 rounded-lg bg-white dark:bg-stone-900 space-y-2"
+                    className="space-y-2 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-stone-900 dark:text-stone-100">
+                      <span className="font-semibold text-zinc-900 dark:text-zinc-100">
                         {scen.name}
                       </span>
                       <span
-                        className={`text-xs px-2 py-0.5 rounded font-mono ${
+                        className={`rounded px-2 py-0.5 font-mono text-xs ${
                           scen.impactSummary.feasibility === "feasible"
                             ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                             : scen.impactSummary.feasibility === "tight"
@@ -998,7 +1044,7 @@ export default function FutureDiscoveryPanel({
                         {scen.impactSummary.feasibility}
                       </span>
                     </div>
-                    <div className="grid grid-cols-3 gap-2 pt-2 text-xs font-mono text-stone-600 dark:text-stone-400">
+                    <div className="grid grid-cols-3 gap-2 pt-2 font-mono text-xs text-zinc-600 dark:text-zinc-400">
                       <div>Shift: {scen.impactSummary.deadlineShiftDays}d</div>
                       <div>
                         Workload: {scen.impactSummary.workloadDeltaHours}h
@@ -1018,11 +1064,11 @@ export default function FutureDiscoveryPanel({
 
       {activeTab === "attention" && (
         <form onSubmit={handleSaveAttention} className="space-y-6 pt-4">
-          <div className="p-4 bg-stone-50 dark:bg-stone-900/40 rounded-lg border border-stone-200 dark:border-stone-800 space-y-4">
+          <div className="space-y-4 rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
             <h3 className="text-base font-semibold">
               Attention Budgets & Interruption Controls (F-06)
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <Field label="Daily Focus Window Start">
                 <input
                   type="text"
@@ -1040,7 +1086,7 @@ export default function FutureDiscoveryPanel({
                 />
               </Field>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <Field label="Batching Interval (minutes)">
                 <input
                   type="number"
@@ -1053,14 +1099,14 @@ export default function FutureDiscoveryPanel({
                   className={inputClass}
                 />
               </Field>
-              <label className="flex items-center gap-3 p-3 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-lg cursor-pointer self-end">
+              <label className="flex cursor-pointer items-center gap-3 self-end rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
                 <input
                   type="checkbox"
                   checked={urgentBypass}
                   onChange={(e) => setUrgentBypass(e.target.checked)}
-                  className="rounded text-stone-900 focus:ring-stone-500"
+                  className="rounded text-zinc-900 focus:ring-zinc-500"
                 />
-                <span className="text-sm text-stone-700 dark:text-stone-300">
+                <span className="text-sm text-zinc-700 dark:text-zinc-300">
                   Allow Urgent Priority Bypasses
                 </span>
               </label>

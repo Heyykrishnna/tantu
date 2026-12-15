@@ -8,7 +8,7 @@ import {
   Button,
   Field,
   Notice,
-  headingClass,
+  pageTitleClass,
   inputClass,
   mutedClass,
   panelClass,
@@ -100,7 +100,9 @@ export default function IntegrationsPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [pendingConfirmKey, setPendingConfirmKey] = useState<string | null>(null);
+  const [pendingConfirmKey, setPendingConfirmKey] = useState<string | null>(
+    null,
+  );
 
   const [newKeySecret, setNewKeySecret] = useState<string | null>(null);
   const [keyName, setKeyName] = useState("");
@@ -399,55 +401,71 @@ export default function IntegrationsPanel({
 
   if (loading) {
     return (
-      <div className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}>
-        <Orb state="solving" interactive={false} theme="auto" size={64} display={44} />
-        <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Loading integration settings...</p>
+      <div
+        className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}
+      >
+        <Orb
+          state="solving"
+          interactive={false}
+          theme="auto"
+          size={64}
+          display={44}
+        />
+        <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          Loading integration settings...
+        </p>
       </div>
     );
   }
 
   return (
-    <div className={`${panelClass} p-5 sm:p-6 space-y-6`}>
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-stone-200 dark:border-stone-800">
+    <div className={`${panelClass} space-y-6 p-5 sm:p-6`}>
+      <div className="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-4 md:flex-row md:items-center dark:border-zinc-800">
         <div>
-          <h2 className={headingClass}>
+          <h1 className={pageTitleClass}>
             Integration Ecosystem & Developer APIs
-          </h2>
-          <p className={mutedClass}>
+          </h1>
+          <p className={`${mutedClass} mt-1.5 text-sm leading-relaxed`}>
             Manage scoped developer API credentials, signed webhooks, and
             provider capabilities.
           </p>
         </div>
         <div className="flex gap-2">
-          <CandyButton variant="ghost" size="unstyled"
+          <CandyButton
+            variant="ghost"
+            size="unstyled"
             type="button"
             onClick={() => setActiveTab("keys")}
-            className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
               activeTab === "keys"
-                ? "bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900"
-                : "text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800"
+                ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
             }`}
           >
             API Keys
           </CandyButton>
-          <CandyButton variant="ghost" size="unstyled"
+          <CandyButton
+            variant="ghost"
+            size="unstyled"
             type="button"
             onClick={() => setActiveTab("webhooks")}
-            className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
               activeTab === "webhooks"
-                ? "bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900"
-                : "text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800"
+                ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
             }`}
           >
             Webhooks
           </CandyButton>
-          <CandyButton variant="ghost" size="unstyled"
+          <CandyButton
+            variant="ghost"
+            size="unstyled"
             type="button"
             onClick={() => setActiveTab("providers")}
-            className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
               activeTab === "providers"
-                ? "bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900"
-                : "text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800"
+                ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
             }`}
           >
             Providers Matrix
@@ -461,11 +479,11 @@ export default function IntegrationsPanel({
       {activeTab === "keys" && (
         <div className="space-y-6 pt-4">
           {newKeySecret && (
-            <div className="p-4 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 rounded-lg">
+            <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-950/30">
               <div className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
                 New Developer API Secret Key
               </div>
-              <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-1">
+              <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-400">
                 Save this key securely. You will not be able to view it again.
               </p>
               <div className="mt-2 flex items-center gap-2">
@@ -473,7 +491,7 @@ export default function IntegrationsPanel({
                   type="text"
                   readOnly
                   value={newKeySecret}
-                  className="w-full bg-white dark:bg-stone-900 font-mono text-sm px-3 py-1.5 rounded border border-emerald-300 dark:border-emerald-700"
+                  className="w-full rounded border border-emerald-300 bg-white px-3 py-1.5 font-mono text-sm dark:border-emerald-700 dark:bg-zinc-900"
                 />
                 <Button
                   variant="secondary"
@@ -487,12 +505,12 @@ export default function IntegrationsPanel({
 
           <form
             onSubmit={handleCreateApiKey}
-            className="p-4 bg-stone-50 dark:bg-stone-900/40 rounded-lg border border-stone-200 dark:border-stone-800 space-y-4"
+            className="space-y-4 rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40"
           >
             <h3 className="text-base font-semibold">
               Generate Developer Access Token
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <Field label="Key Name">
                 <input
                   type="text"
@@ -518,20 +536,20 @@ export default function IntegrationsPanel({
             </div>
 
             <div>
-              <span className="text-xs font-semibold uppercase text-stone-500">
+              <span className="text-xs font-semibold text-zinc-500 uppercase">
                 Allowed Token Scopes
               </span>
-              <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {availableScopes.map((scope) => (
                   <label
                     key={scope}
-                    className="flex items-center gap-2 text-sm text-stone-700 dark:text-stone-300"
+                    className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300"
                   >
                     <input
                       type="checkbox"
                       checked={selectedScopes.includes(scope)}
                       onChange={() => toggleScope(scope)}
-                      className="rounded border-stone-300 text-stone-900 focus:ring-stone-500"
+                      className="rounded border-zinc-300 text-zinc-900 focus:ring-zinc-500"
                     />
                     <span className="font-mono text-xs">{scope}</span>
                   </label>
@@ -553,19 +571,19 @@ export default function IntegrationsPanel({
                 No API keys issued for this workspace yet.
               </p>
             ) : (
-              <div className="divide-y divide-stone-200 dark:divide-stone-800 border border-stone-200 dark:border-stone-800 rounded-lg overflow-hidden">
+              <div className="divide-y divide-zinc-200 overflow-hidden rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
                 {apiKeys.map((key) => (
                   <div
                     key={key.id}
-                    className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-stone-900 dark:text-stone-100">
+                        <span className="font-medium text-zinc-900 dark:text-zinc-100">
                           {key.name}
                         </span>
                         <span
-                          className={`text-xs px-2 py-0.5 rounded font-mono ${
+                          className={`rounded px-2 py-0.5 font-mono text-xs ${
                             key.status === "active"
                               ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                               : key.status === "expired"
@@ -576,17 +594,17 @@ export default function IntegrationsPanel({
                           {key.status}
                         </span>
                       </div>
-                      <div className="font-mono text-xs text-stone-500 mt-1">
+                      <div className="mt-1 font-mono text-xs text-zinc-500">
                         Prefix: {key.keyPrefix} • Created:{" "}
                         {new Date(key.createdAt).toLocaleDateString()}
                         {key.expiresAt &&
                           ` • Expires: ${new Date(key.expiresAt).toLocaleDateString()}`}
                       </div>
-                      <div className="flex flex-wrap gap-1 mt-2">
+                      <div className="mt-2 flex flex-wrap gap-1">
                         {key.scopes.map((s) => (
                           <span
                             key={s}
-                            className="text-xs bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 px-2 py-0.5 rounded font-mono"
+                            className="rounded bg-zinc-100 px-2 py-0.5 font-mono text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
                           >
                             {s}
                           </span>
@@ -617,9 +635,11 @@ export default function IntegrationsPanel({
                       ) : (
                         <Button
                           variant="secondary"
-                          onClick={() => setPendingConfirmKey(`revoke:${key.id}`)}
+                          onClick={() =>
+                            setPendingConfirmKey(`revoke:${key.id}`)
+                          }
                           disabled={busy}
-                          className="text-red-600 dark:text-red-400 self-start sm:self-center"
+                          className="self-start text-red-600 sm:self-center dark:text-red-400"
                         >
                           Revoke
                         </Button>
@@ -635,11 +655,11 @@ export default function IntegrationsPanel({
       {activeTab === "webhooks" && (
         <div className="space-y-6 pt-4">
           {newWebhookSecret && (
-            <div className="p-4 bg-zinc-100 dark:bg-zinc-850 border border-zinc-200 dark:border-zinc-800 rounded-lg">
+            <div className="rounded-lg border border-zinc-200 bg-zinc-100 p-4 dark:border-zinc-800 dark:bg-zinc-850">
               <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 Webhook HMAC-SHA256 Signing Secret
               </div>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
+              <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
                 Use this secret to verify X-Tantu-Signature headers on incoming
                 dispatches.
               </p>
@@ -648,7 +668,7 @@ export default function IntegrationsPanel({
                   type="text"
                   readOnly
                   value={newWebhookSecret}
-                  className="w-full bg-white dark:bg-[#141416] font-mono text-sm px-3 py-1.5 rounded border border-zinc-300 dark:border-zinc-700"
+                  className="w-full rounded border border-zinc-300 bg-white px-3 py-1.5 font-mono text-sm dark:border-zinc-700 dark:bg-[#141416]"
                 />
                 <Button
                   variant="secondary"
@@ -664,7 +684,7 @@ export default function IntegrationsPanel({
 
           <form
             onSubmit={handleCreateWebhook}
-            className="p-4 bg-stone-50 dark:bg-stone-900/40 rounded-lg border border-stone-200 dark:border-stone-800 space-y-4"
+            className="space-y-4 rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40"
           >
             <h3 className="text-base font-semibold">
               Register New Webhook Endpoint
@@ -681,20 +701,20 @@ export default function IntegrationsPanel({
             </Field>
 
             <div>
-              <span className="text-xs font-semibold uppercase text-stone-500">
+              <span className="text-xs font-semibold text-zinc-500 uppercase">
                 Subscribed Workspace Events
               </span>
-              <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {availableEvents.map((evt) => (
                   <label
                     key={evt}
-                    className="flex items-center gap-2 text-sm text-stone-700 dark:text-stone-300"
+                    className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300"
                   >
                     <input
                       type="checkbox"
                       checked={selectedEvents.includes(evt)}
                       onChange={() => toggleEvent(evt)}
-                      className="rounded border-stone-300 text-stone-900 focus:ring-stone-500"
+                      className="rounded border-zinc-300 text-zinc-900 focus:ring-zinc-500"
                     />
                     <span className="font-mono text-xs">{evt}</span>
                   </label>
@@ -718,18 +738,18 @@ export default function IntegrationsPanel({
                 {webhooks.map((wh) => (
                   <div
                     key={wh.id}
-                    className="p-4 border border-stone-200 dark:border-stone-800 rounded-lg bg-white dark:bg-stone-900 space-y-3"
+                    className="space-y-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div className="font-mono text-sm break-all font-medium text-stone-900 dark:text-stone-100">
+                    <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                      <div className="font-mono text-sm font-medium break-all text-zinc-900 dark:text-zinc-100">
                         {wh.targetUrl}
                       </div>
                       <div className="flex items-center gap-2">
                         <span
-                          className={`text-xs px-2 py-0.5 rounded font-mono ${
+                          className={`rounded px-2 py-0.5 font-mono text-xs ${
                             wh.isActive
                               ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                              : "bg-stone-200 text-stone-700 dark:bg-stone-800 dark:text-stone-400"
+                              : "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-400"
                           }`}
                         >
                           {wh.isActive ? "active" : "paused"}
@@ -772,7 +792,9 @@ export default function IntegrationsPanel({
                         ) : (
                           <Button
                             variant="secondary"
-                            onClick={() => setPendingConfirmKey(`rotate:${wh.id}`)}
+                            onClick={() =>
+                              setPendingConfirmKey(`rotate:${wh.id}`)
+                            }
                             disabled={busy}
                             className="text-xs"
                           >
@@ -801,7 +823,9 @@ export default function IntegrationsPanel({
                         ) : (
                           <Button
                             variant="secondary"
-                            onClick={() => setPendingConfirmKey(`delete:${wh.id}`)}
+                            onClick={() =>
+                              setPendingConfirmKey(`delete:${wh.id}`)
+                            }
                             disabled={busy}
                             className="text-xs text-red-600 dark:text-red-400"
                           >
@@ -812,25 +836,27 @@ export default function IntegrationsPanel({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="text-stone-500">Events:</span>
+                      <span className="text-zinc-500">Events:</span>
                       {wh.subscribedEvents.map((evt) => (
                         <span
                           key={evt}
-                          className="bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 px-2 py-0.5 rounded font-mono"
+                          className="rounded bg-zinc-100 px-2 py-0.5 font-mono text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
                         >
                           {evt}
                         </span>
                       ))}
                     </div>
 
-                    <div className="pt-2 border-t border-stone-100 dark:border-stone-800 flex justify-between items-center text-xs">
-                      <span className="text-stone-400">
+                    <div className="flex items-center justify-between border-t border-zinc-100 pt-2 text-xs dark:border-zinc-800">
+                      <span className="text-zinc-400">
                         Created: {new Date(wh.createdAt).toLocaleDateString()}
                       </span>
-                      <CandyButton variant="ghost" size="unstyled"
+                      <CandyButton
+                        variant="ghost"
+                        size="unstyled"
                         type="button"
                         onClick={() => loadDeliveries(wh.id)}
-                        className="text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-200 underline font-medium"
+                        className="font-medium text-zinc-600 underline hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
                       >
                         {selectedWebhookId === wh.id
                           ? "Refresh Delivery Ledger"
@@ -839,24 +865,24 @@ export default function IntegrationsPanel({
                     </div>
 
                     {selectedWebhookId === wh.id && (
-                      <div className="mt-3 pt-3 border-t border-stone-200 dark:border-stone-800 space-y-2">
-                        <div className="text-xs font-semibold text-stone-700 dark:text-stone-300">
+                      <div className="mt-3 space-y-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
+                        <div className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                           Recent Delivery Ledger ({deliveries.length} entries)
                         </div>
                         {deliveries.length === 0 ? (
-                          <p className="text-xs text-stone-400">
+                          <p className="text-xs text-zinc-400">
                             No deliveries recorded yet. Try sending a test ping.
                           </p>
                         ) : (
-                          <div className="divide-y divide-stone-100 dark:divide-stone-800 border border-stone-100 dark:border-stone-800 rounded font-mono text-xs max-h-48 overflow-y-auto">
+                          <div className="max-h-48 divide-y divide-zinc-100 overflow-y-auto rounded border border-zinc-100 font-mono text-xs dark:divide-zinc-800 dark:border-zinc-800">
                             {deliveries.map((del) => (
                               <div
                                 key={del.id}
-                                className="p-2 flex items-center justify-between"
+                                className="flex items-center justify-between p-2"
                               >
                                 <div className="flex items-center gap-2">
                                   <span
-                                    className={`px-1.5 py-0.5 rounded ${
+                                    className={`rounded px-1.5 py-0.5 ${
                                       del.responseStatus &&
                                       del.responseStatus < 300
                                         ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
@@ -869,7 +895,7 @@ export default function IntegrationsPanel({
                                     {del.eventType}
                                   </span>
                                 </div>
-                                <div className="text-stone-400">
+                                <div className="text-zinc-400">
                                   {new Date(
                                     del.deliveredAt,
                                   ).toLocaleTimeString()}{" "}
@@ -891,28 +917,28 @@ export default function IntegrationsPanel({
 
       {activeTab === "providers" && (
         <div className="space-y-4 pt-4">
-          <div className="p-4 bg-stone-50 dark:bg-stone-900/40 rounded-lg border border-stone-200 dark:border-stone-800">
+          <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
             <h3 className="text-base font-semibold">
               Evaluated Additional Providers Matrix
             </h3>
-            <p className="text-xs text-stone-500 mt-1">
+            <p className="mt-1 text-xs text-zinc-500">
               Truthful provider support contract status. Evaluated providers do
               not claim unverified production parity.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {providers.map((p) => (
               <div
                 key={p.id}
-                className="p-4 border border-stone-200 dark:border-stone-800 rounded-lg space-y-3"
+                className="space-y-3 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800"
               >
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-stone-900 dark:text-stone-100">
+                  <h4 className="font-semibold text-zinc-900 dark:text-zinc-100">
                     {p.name}
                   </h4>
                   <span
-                    className={`text-xs px-2 py-0.5 rounded font-mono ${
+                    className={`rounded px-2 py-0.5 font-mono text-xs ${
                       p.status === "supported"
                         ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                         : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
@@ -921,14 +947,14 @@ export default function IntegrationsPanel({
                     {p.status}
                   </span>
                 </div>
-                <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
+                <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
                   {p.documentation}
                 </p>
                 <div className="flex flex-wrap gap-1 pt-1">
                   {p.capabilities.map((cap) => (
                     <span
                       key={cap}
-                      className="text-xs bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400 px-2 py-0.5 rounded font-mono"
+                      className="rounded bg-zinc-100 px-2 py-0.5 font-mono text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
                     >
                       {cap}
                     </span>

@@ -11,7 +11,7 @@ import {
   Button,
   Field,
   Notice,
-  headingClass,
+  pageTitleClass,
   inputClass,
   mutedClass,
   panelClass,
@@ -34,7 +34,8 @@ export interface AutomationRule {
   workspaceId: string;
   ownerId: string;
   name: string;
-  triggerType: "task.created" | "task.completed" | "capture.created" | "promise.confirmed";
+  triggerType:
+    "task.created" | "task.completed" | "capture.created" | "promise.confirmed";
   conditions: RuleCondition[];
   actions: RuleAction[];
   isEnabled: boolean;
@@ -71,14 +72,20 @@ export default function RulesPanel({
 
   const [modalOpen, setModalOpen] = useState(false);
   const [ruleName, setRuleName] = useState("");
-  const [triggerType, setTriggerType] = useState<AutomationRule["triggerType"]>("task.created");
+  const [triggerType, setTriggerType] =
+    useState<AutomationRule["triggerType"]>("task.created");
   const [conditionField, setConditionField] = useState("priority");
-  const [conditionOp, setConditionOp] = useState<RuleCondition["operator"]>("equals");
+  const [conditionOp, setConditionOp] =
+    useState<RuleCondition["operator"]>("equals");
   const [conditionVal, setConditionVal] = useState("urgent");
-  const [actionType, setActionType] = useState<RuleAction["type"]>("set_priority");
+  const [actionType, setActionType] =
+    useState<RuleAction["type"]>("set_priority");
   const [actionValue, setActionValue] = useState("urgent");
 
-  const [selectedRuleRuns, setSelectedRuleRuns] = useState<{ rule: AutomationRule; runs: AutomationRun[] } | null>(null);
+  const [selectedRuleRuns, setSelectedRuleRuns] = useState<{
+    rule: AutomationRule;
+    runs: AutomationRun[];
+  } | null>(null);
   const [sampleTaskId, setSampleTaskId] = useState<string | null>(null);
 
   const [rulesVersion, setRulesVersion] = useState(0);
@@ -89,12 +96,12 @@ export default function RulesPanel({
       api<{ rules: AutomationRule[] }>(
         `/workspaces/${workspaceId}/rules`,
         (v) => v as { rules: AutomationRule[] },
-        { signal: controller.signal }
+        { signal: controller.signal },
       ),
       api<{ items: Array<{ id: string }> }>(
         `/workspaces/${workspaceId}/tasks?limit=1`,
         (v) => v as { items: Array<{ id: string }> },
-        { signal: controller.signal }
+        { signal: controller.signal },
       ).catch(() => ({ items: [] })),
     ])
       .then(([res, tasksRes]) => {
@@ -104,7 +111,11 @@ export default function RulesPanel({
       })
       .catch((err) => {
         if (err instanceof Error && err.name === "AbortError") return;
-        setError(err instanceof Error ? err.message : "Failed to load automation rules.");
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Failed to load automation rules.",
+        );
         setLoading(false);
       });
     return () => controller.abort();
@@ -116,7 +127,15 @@ export default function RulesPanel({
     try {
       setBusy(true);
       setError("");
-      const conditions: RuleCondition[] = conditionVal ? [{ field: conditionField, operator: conditionOp, value: conditionVal }] : [];
+      const conditions: RuleCondition[] = conditionVal
+        ? [
+            {
+              field: conditionField,
+              operator: conditionOp,
+              value: conditionVal,
+            },
+          ]
+        : [];
       const actions: RuleAction[] = [{ type: actionType, value: actionValue }];
       const res = await api<{ rule: AutomationRule }>(
         `/workspaces/${workspaceId}/rules`,
@@ -130,7 +149,7 @@ export default function RulesPanel({
             conditions,
             actions,
           },
-        }
+        },
       );
       setRules((prev) => [res.rule, ...prev]);
       setModalOpen(false);
@@ -157,7 +176,7 @@ export default function RulesPanel({
             isEnabled: !rule.isEnabled,
             expectedVersion: rule.version,
           },
-        }
+        },
       );
       setRules((prev) => prev.map((r) => (r.id === rule.id ? res.rule : r)));
       setRulesVersion((v) => v + 1);
@@ -171,14 +190,10 @@ export default function RulesPanel({
   const handleDeleteRule = async (ruleId: string) => {
     try {
       setBusy(true);
-      await api(
-        `/workspaces/${workspaceId}/rules/${ruleId}`,
-        (v) => v,
-        {
-          method: "DELETE",
-          csrf,
-        }
-      );
+      await api(`/workspaces/${workspaceId}/rules/${ruleId}`, (v) => v, {
+        method: "DELETE",
+        csrf,
+      });
       setRules((prev) => prev.filter((r) => r.id !== ruleId));
       if (selectedRuleRuns?.rule.id === ruleId) setSelectedRuleRuns(null);
       setNotice("Rule removed.");
@@ -195,11 +210,13 @@ export default function RulesPanel({
       setBusy(true);
       const res = await api<{ runs: AutomationRun[] }>(
         `/workspaces/${workspaceId}/rules/${rule.id}/runs`,
-        (v) => v as { runs: AutomationRun[] }
+        (v) => v as { runs: AutomationRun[] },
       );
       setSelectedRuleRuns({ rule, runs: res.runs });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load run history.");
+      setError(
+        err instanceof Error ? err.message : "Failed to load run history.",
+      );
     } finally {
       setBusy(false);
     }
@@ -207,7 +224,9 @@ export default function RulesPanel({
 
   const handleTestRule = async (rule: AutomationRule) => {
     if (!sampleTaskId) {
-      setError("Create at least one task in this workspace to dry-run an automation rule.");
+      setError(
+        "Create at least one task in this workspace to dry-run an automation rule.",
+      );
       return;
     }
     try {
@@ -220,12 +239,12 @@ export default function RulesPanel({
           method: "POST",
           csrf,
           body: { targetType: "task", targetId: sampleTaskId },
-        }
+        },
       );
       setNotice(
         res.matched
           ? `Dry run matched rule "${rule.name}" against latest task.`
-          : `Dry run did not match rule "${rule.name}"${res.reason ? `: ${res.reason}` : "."}`
+          : `Dry run did not match rule "${rule.name}"${res.reason ? `: ${res.reason}` : "."}`,
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Rule dry run failed.");
@@ -238,9 +257,11 @@ export default function RulesPanel({
     <div className="space-y-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className={headingClass}>Automation & Rules</h2>
+          <h1 className={pageTitleClass}>Automation & Rules</h1>
           <p className={`text-xs ${mutedClass}`}>
-            Configure scoped event triggers, conditions, and actions. External actions remain review-protected and cannot bypass explicit user approval.
+            Configure scoped event triggers, conditions, and actions. External
+            actions remain review-protected and cannot bypass explicit user
+            approval.
           </p>
         </div>
         <Button variant="primary" onClick={() => setModalOpen(true)}>
@@ -256,8 +277,11 @@ export default function RulesPanel({
         {loading ? (
           <LoadingState label="Loading automation rules…" />
         ) : rules.length === 0 ? (
-          <div className={`${panelClass} p-8 text-center text-sm ${mutedClass}`}>
-            No rules configured yet. Create a rule to automatically triage tasks or route commitments.
+          <div
+            className={`${panelClass} p-8 text-center text-sm ${mutedClass}`}
+          >
+            No rules configured yet. Create a rule to automatically triage tasks
+            or route commitments.
           </div>
         ) : (
           <div className="divide-y divide-[#e3e6ef] rounded-lg border border-[#e3e6ef] bg-white dark:divide-[#2d2d31] dark:border-[#2d2d31] dark:bg-[#1a1a1c]">
@@ -280,15 +304,21 @@ export default function RulesPanel({
                       When: {rule.triggerType}
                     </span>
                   </div>
-                  <div className={`flex flex-wrap items-center gap-3 text-[11px] ${mutedClass}`}>
+                  <div
+                    className={`flex flex-wrap items-center gap-3 text-[11px] ${mutedClass}`}
+                  >
                     <span>
                       Conditions:{" "}
                       {rule.conditions.length === 0
                         ? "Always"
-                        : rule.conditions.map((c) => `${c.field} ${c.operator} "${c.value}"`).join(", ")}
+                        : rule.conditions
+                            .map((c) => `${c.field} ${c.operator} "${c.value}"`)
+                            .join(", ")}
                     </span>
                     <span>·</span>
-                    <span>Actions: {rule.actions.map((a) => a.type).join(", ")}</span>
+                    <span>
+                      Actions: {rule.actions.map((a) => a.type).join(", ")}
+                    </span>
                     <span>·</span>
                     <span>Usage: {rule.quotaUsed}/500</span>
                   </div>
@@ -339,15 +369,17 @@ export default function RulesPanel({
       </section>
 
       {modalOpen && (
-        <Modal open onClose={() => setModalOpen(false)} title="Create Automation Rule" busy={busy}>
-          <form
-            onSubmit={handleCreateRule}
-            className="space-y-4"
-          >
-            
-
+        <Modal
+          open
+          onClose={() => setModalOpen(false)}
+          title="Create Automation Rule"
+          busy={busy}
+        >
+          <form onSubmit={handleCreateRule} className="space-y-4">
             <Notice tone="neutral">
-              Rules execute automatically for app-owned changes. Actions with external side effects require manual review and cannot be executed automatically.
+              Rules execute automatically for app-owned changes. Actions with
+              external side effects require manual review and cannot be executed
+              automatically.
             </Notice>
 
             <Field label="Rule Name">
@@ -366,7 +398,11 @@ export default function RulesPanel({
               <Select
                 className={inputClass}
                 value={triggerType}
-                onChange={(e) => setTriggerType(e.target.value as AutomationRule["triggerType"])}
+                onChange={(e) =>
+                  setTriggerType(
+                    e.target.value as AutomationRule["triggerType"],
+                  )
+                }
               >
                 <option value="task.created">Task Created</option>
                 <option value="task.completed">Task Completed</option>
@@ -376,7 +412,9 @@ export default function RulesPanel({
             </Field>
 
             <div className="space-y-2 rounded-lg border border-[#e3e6ef] p-3 dark:border-[#2d2d31]">
-              <h4 className="text-xs font-semibold text-[#1e2025] dark:text-[#e4e4e7]">Condition</h4>
+              <h4 className="text-xs font-semibold text-[#1e2025] dark:text-[#e4e4e7]">
+                Condition
+              </h4>
               <div className="grid grid-cols-3 gap-2">
                 <Field label="Field">
                   <Select
@@ -394,7 +432,11 @@ export default function RulesPanel({
                   <Select
                     className={inputClass}
                     value={conditionOp}
-                    onChange={(e) => setConditionOp(e.target.value as RuleCondition["operator"])}
+                    onChange={(e) =>
+                      setConditionOp(
+                        e.target.value as RuleCondition["operator"],
+                      )
+                    }
                   >
                     <option value="equals">Equals</option>
                     <option value="not_equals">Does Not Equal</option>
@@ -414,18 +456,26 @@ export default function RulesPanel({
             </div>
 
             <div className="space-y-2 rounded-lg border border-[#e3e6ef] p-3 dark:border-[#2d2d31]">
-              <h4 className="text-xs font-semibold text-[#1e2025] dark:text-[#e4e4e7]">Action</h4>
+              <h4 className="text-xs font-semibold text-[#1e2025] dark:text-[#e4e4e7]">
+                Action
+              </h4>
               <div className="grid grid-cols-2 gap-2">
                 <Field label="Action Type">
                   <Select
                     className={inputClass}
                     value={actionType}
-                    onChange={(e) => setActionType(e.target.value as RuleAction["type"])}
+                    onChange={(e) =>
+                      setActionType(e.target.value as RuleAction["type"])
+                    }
                   >
                     <option value="set_priority">Set Priority</option>
                     <option value="assign_user">Assign Owner / Member</option>
-                    <option value="create_capture">Create Triage Capture</option>
-                    <option value="request_review">Request Manual Review</option>
+                    <option value="create_capture">
+                      Create Triage Capture
+                    </option>
+                    <option value="request_review">
+                      Request Manual Review
+                    </option>
                   </Select>
                 </Field>
                 <Field label="Action Value">
@@ -440,11 +490,19 @@ export default function RulesPanel({
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-[#e3e6ef] dark:border-[#2d2d31]">
-              <Button type="button" variant="ghost" onClick={() => setModalOpen(false)}>
+            <div className="flex justify-end gap-2 border-t border-[#e3e6ef] pt-3 dark:border-[#2d2d31]">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setModalOpen(false)}
+              >
                 Cancel
               </Button>
-              <Button type="submit" variant="primary" disabled={busy || !ruleName.trim()}>
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={busy || !ruleName.trim()}
+              >
                 Save Rule
               </Button>
             </div>
@@ -453,10 +511,14 @@ export default function RulesPanel({
       )}
 
       {selectedRuleRuns && (
-        <Modal open onClose={() => setSelectedRuleRuns(null)} title={`Run History: ${selectedRuleRuns.rule.name}`} description={`Quota: ${selectedRuleRuns.rule.quotaUsed}/500 executed`} busy={busy}>
+        <Modal
+          open
+          onClose={() => setSelectedRuleRuns(null)}
+          title={`Run History: ${selectedRuleRuns.rule.name}`}
+          description={`Quota: ${selectedRuleRuns.rule.quotaUsed}/500 executed`}
+          busy={busy}
+        >
           <div className="space-y-4">
-            
-
             {selectedRuleRuns.runs.length === 0 ? (
               <p className={`p-4 text-center text-xs ${mutedClass}`}>
                 No runs recorded for this rule yet.
@@ -494,8 +556,12 @@ export default function RulesPanel({
               </div>
             )}
 
-            <div className="flex justify-end pt-3 border-t border-[#e3e6ef] dark:border-[#2d2d31]">
-              <Button type="button" variant="secondary" onClick={() => setSelectedRuleRuns(null)}>
+            <div className="flex justify-end border-t border-[#e3e6ef] pt-3 dark:border-[#2d2d31]">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setSelectedRuleRuns(null)}
+              >
                 Close
               </Button>
             </div>
