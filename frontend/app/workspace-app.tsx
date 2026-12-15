@@ -7,8 +7,8 @@ import { locationInvitation } from "../lib/invitations";
 import { applyTheme } from "../lib/theme";
 import type { WorkspacePreferences } from "../lib/appearance";
 import {
-  applyWorkspacePreferences,
-  parseWorkspacePreferences,
+  applyPreferences,
+  parsePreferences,
 } from "../lib/appearance";
 import { pollWhileVisible } from "../lib/visible-polling";
 import type { FormEvent } from "react";
@@ -156,7 +156,7 @@ export default function WorkspaceApp({
     ...(message
       ? [
           {
-            id: "msg",
+            id: `msg:${message}`,
             title: message,
             tone: "danger" as const,
           },
@@ -165,7 +165,7 @@ export default function WorkspaceApp({
     ...(notice
       ? [
           {
-            id: "notice",
+            id: `notice:${notice}`,
             title: notice,
             tone: "success" as const,
           },
@@ -291,12 +291,12 @@ export default function WorkspaceApp({
     if (!workspaceId || !user?.id) return;
     const controller = new AbortController();
     appearanceController.current = controller;
-    api(`/workspaces/${workspaceId}/preferences`, parseWorkspacePreferences, {
+    api(`/workspaces/${workspaceId}/preferences`, parsePreferences, {
       signal: controller.signal,
     })
       .then((preferences) => {
         setAppearance({ workspaceId, preferences });
-        applyWorkspacePreferences(preferences);
+        applyPreferences(preferences);
       })
       .catch(handleError);
     return () => controller.abort();
@@ -401,6 +401,8 @@ export default function WorkspaceApp({
       if (cached) {
         setEntries(cached.items);
         setCursor(cached.nextCursor);
+        if (new URLSearchParams(window.location.search).get("new") === "1")
+          setEditorOpen(true);
         setLoadingRecords(false);
         return;
       }
@@ -714,7 +716,7 @@ export default function WorkspaceApp({
           onCreateWorkspace={newWorkspace}
           onSearch={() => {
             drawer.current?.close();
-            dialog.current?.showModal();
+            setSearchModalOpen(true);
           }}
           onLogout={() => void logout()}
           onClose={() => drawer.current?.close()}
@@ -770,9 +772,10 @@ export default function WorkspaceApp({
               aria-label="Refresh workspace view"
               title="Reload this view and discard its unsaved form changes"
               onClick={() => {
-                if (view === "tasks" || view === "pages")
+                if (view === "tasks" || view === "pages") {
                   setListVersion((value) => value + 1);
-                else {
+                  setEditorVersion((value) => value + 1);
+                } else {
                   if (view === "settings")
                     setAppearanceVersion((value) => value + 1);
                   setPanelVersions((value) => ({
@@ -791,7 +794,7 @@ export default function WorkspaceApp({
                 try {
                   const preferences = await api(
                     `/workspaces/${workspaceId}/preferences`,
-                    parseWorkspacePreferences,
+                    parsePreferences,
                     {
                       method: "PATCH",
                       csrf,
@@ -801,7 +804,7 @@ export default function WorkspaceApp({
                   );
                   if (latestScope.current.workspaceId !== workspaceId) return;
                   setAppearance({ workspaceId, preferences });
-                  applyWorkspacePreferences(preferences);
+                  applyPreferences(preferences);
                 } catch (error) {
                   handleError(error);
                   throw error;
@@ -875,7 +878,7 @@ export default function WorkspaceApp({
                   onPreferencesChange={(preferences) => {
                     if (latestScope.current.workspaceId !== workspaceId) return;
                     setAppearance({ workspaceId, preferences });
-                    applyWorkspacePreferences(preferences);
+                    applyPreferences(preferences);
                   }}
                   csrf={csrf}
                   currentUser={user}
@@ -1250,7 +1253,7 @@ export default function WorkspaceApp({
                             window.history.replaceState(
                               null,
                               "",
-                              `/?w=${workspaceId}&view=pages&new=1&parent=${parentId ?? ""}`,
+                              `/pages?w=${workspaceId}&new=1&parent=${parentId ?? ""}`,
                             );
                             setSelected(null);
                             setEditorOpen(true);
@@ -1263,7 +1266,7 @@ export default function WorkspaceApp({
                           window.history.replaceState(
                             null,
                             "",
-                            `/?w=${workspaceId}&view=${view}`,
+                            `/${view}?w=${workspaceId}`,
                           );
                         }}
                       />
@@ -1371,6 +1374,8 @@ export default function WorkspaceApp({
               void open(recordId, "pages");
             } else if (targetType === "project") {
               navigate("projects");
+            } else if (targetType === "mail") {
+              navigate("mail");
             } else if (targetType === "promise") {
               navigate("promises");
             }
@@ -1380,8 +1385,8 @@ export default function WorkspaceApp({
       <Toaster
         items={toasts}
         onDismiss={(id) => {
-          if (id === "msg") setMessage("");
-          if (id === "notice") setNotice("");
+          if (id.startsWith("msg:")) setMessage("");
+          if (id.startsWith("notice:")) setNotice("");
         }}
       />
     </div>
