@@ -17,7 +17,7 @@ import {
   Button,
   Field,
   Notice,
-  pageTitleClass,
+  PageHeading,
   inputClass,
   mutedClass,
   panelClass,
@@ -213,17 +213,14 @@ export default function PromisePanel({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className={pageTitleClass}>Promise Tracker</h1>
-          <p className={`text-xs ${mutedClass}`}>
-            Explicit commitments with agreed dates, responsible people, and
-            reviewed outcomes. Inferred requests remain tentative until
-            confirmed.
-          </p>
-        </div>
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <PageHeading title="Promise Tracker">
+          Track commitments, owners and due dates. Suggested requests stay
+          tentative until confirmed.
+        </PageHeading>
         <Button
           variant="primary"
+          className="shrink-0"
           onClick={() => {
             setError("");
             setModalOpen(true);
