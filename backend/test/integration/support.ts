@@ -29,6 +29,7 @@ export const settings = {
   },
 };
 export const testPassword = "synthetic test password only";
+process.env.NODE_ENV ??= "test";
 
 export async function fixture(overrides: Partial<RuntimeSettings> = {}, providerFactory?: (database: Database, settings: RuntimeSettings) => Providers) {
   const cluster = await startPostgresFixture();
