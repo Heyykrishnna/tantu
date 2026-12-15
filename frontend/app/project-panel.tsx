@@ -346,6 +346,7 @@ export default function ProjectPanel({
               </label>
             </div>
             <SavedViews
+              key={detail.project.id}
               workspaceId={workspaceId}
               kind="project"
               resourceId={detail.project.id}
