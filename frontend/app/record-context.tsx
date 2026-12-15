@@ -1,4 +1,6 @@
 "use client";
+import { Disclosure } from "@/components/ui/disclosure";
+import { Link } from "@/components/snap-icons";
 import { Select } from "@/components/ui/select";
 import SourcePreviews from "./source-previews";
 
@@ -178,29 +180,27 @@ export default function RecordContext({
           </Button>
         </form>
       )}
-      <details className="border-t border-[#e6e8ef] pt-4 dark:border-[#303034]">
-        <summary
-          className="cursor-pointer text-[12px] font-medium"
-          onClick={() => {
-            if (!sources.length)
-              Promise.all([
-                api(`/workspaces/${workspaceId}/tasks?limit=50`, page),
-                api(`/workspaces/${workspaceId}/pages?limit=50`, page),
-              ])
-                .then(([tasks, pages]) =>
-                  setSources([...tasks.items, ...pages.items]),
-                )
-                .catch((error: unknown) =>
-                  setMessage(
-                    error instanceof Error
-                      ? error.message
-                      : "Sources could not load.",
-                  ),
-                );
-          }}
-        >
-          Connections and references
-        </summary>
+      <Disclosure
+        icon={Link}
+        label="Connections and references"
+        onExpand={() => {
+          if (!sources.length)
+            Promise.all([
+              api(`/workspaces/${workspaceId}/tasks?limit=50`, page),
+              api(`/workspaces/${workspaceId}/pages?limit=50`, page),
+            ])
+              .then(([tasks, pages]) =>
+                setSources([...tasks.items, ...pages.items]),
+              )
+              .catch((error: unknown) =>
+                setMessage(
+                  error instanceof Error
+                    ? error.message
+                    : "Sources could not load.",
+                ),
+              );
+        }}
+      >
         <div className="mt-4 grid gap-4">
           <SourcePreviews
             base={base}
@@ -297,7 +297,7 @@ export default function RecordContext({
             </>
           )}
         </div>
-      </details>
+      </Disclosure>
     </div>
   );
 }

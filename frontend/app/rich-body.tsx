@@ -1,4 +1,6 @@
 "use client";
+import { Disclosure } from "@/components/ui/disclosure";
+import { Edit } from "@/components/snap-icons";
 import { useEffect, useMemo, useState } from "react";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -113,10 +115,7 @@ export default function RichBody({
   }, [document, editor]);
   useEffect(() => () => undo.destroy(), [undo]);
   return (
-    <details className="rounded-lg border border-[#dedfeb] p-3 dark:border-[#303032]">
-      <summary className="cursor-pointer text-xs font-medium">
-        Rich text formatting
-      </summary>
+    <Disclosure icon={Edit} label="Rich text formatting">
       <div className="mt-3 grid gap-3">
         <div
           role="toolbar"
@@ -162,6 +161,6 @@ export default function RichBody({
           executable embeds are excluded.
         </p>
       </div>
-    </details>
+    </Disclosure>
   );
 }

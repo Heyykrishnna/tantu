@@ -1,14 +1,12 @@
 "use client";
 
+import { CalendarPlus, CircleDashed, type LucideIcon } from "lucide-react";
 import {
   CalendarDays,
-  CalendarPlus,
-  CircleDashed,
-  Clock3,
+  Clock as Clock3,
   Flag,
-  LockKeyhole,
-  type LucideIcon,
-} from "lucide-react";
+  Lock as LockKeyhole,
+} from "@/components/snap-icons";
 import { cn } from "../lib/utils";
 import TaskDrawer from "./task-drawer";
 import { Select } from "@/components/ui/select";

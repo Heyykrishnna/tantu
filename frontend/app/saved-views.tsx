@@ -1,4 +1,6 @@
 "use client";
+import { Disclosure } from "@/components/ui/disclosure";
+import { Eye } from "@/components/snap-icons";
 import { Select } from "@/components/ui/select";
 import { useEffect, useState } from "react";
 import {
@@ -79,10 +81,7 @@ export default function SavedViews({
     return () => controller.abort();
   }, [path]);
   return (
-    <details className="rounded-lg border border-[#dedfeb] p-3 dark:border-[#303032]">
-      <summary className="cursor-pointer text-[11px] font-medium">
-        Personal and shared views
-      </summary>
+    <Disclosure icon={Eye} label="Personal and shared views">
       <div className="mt-3 grid gap-3">
         <Notice>{message}</Notice>
         <div className="flex flex-wrap gap-2">
@@ -215,6 +214,6 @@ export default function SavedViews({
           the source.
         </p>
       </div>
-    </details>
+    </Disclosure>
   );
 }

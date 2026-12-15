@@ -14,7 +14,7 @@ import {
   Button,
   Field,
   Notice,
-  headingClass,
+  pageTitleClass,
   inputClass,
   mutedClass,
   panelClass,
@@ -217,7 +217,7 @@ export default function CapturePanel({
     <div className="space-y-6">
       <header className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className={headingClass}>Quick Capture & Triage</h2>
+          <h1 className={pageTitleClass}>Quick Capture & Triage</h1>
           <p className={`text-xs ${mutedClass}`}>
             Capture incoming thoughts, links, and requests into a private triage
             queue before converting to work.
@@ -234,11 +234,13 @@ export default function CapturePanel({
       >
         <div className="inline-flex items-center gap-1 rounded-xl border border-zinc-200/80 bg-zinc-100/90 p-1 dark:border-zinc-800 dark:bg-zinc-900">
           {(["note", "link", "mail", "request"] as const).map((k) => (
-            <CandyButton variant="ghost" size="unstyled"
+            <CandyButton
+              variant="ghost"
+              size="unstyled"
               key={k}
               type="button"
               onClick={() => setKind(k)}
-              className="relative rounded-lg px-3.5 py-1.5 text-xs font-medium capitalize outline-none transition-colors"
+              className="relative rounded-lg px-3.5 py-1.5 text-xs font-medium capitalize transition-colors outline-none"
             >
               {kind === k && (
                 <motion.div
@@ -293,14 +295,20 @@ export default function CapturePanel({
       </form>
 
       <section className="space-y-3">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        <h3 className="text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
           Triage Queue ({items.length})
         </h3>
         {loading ? (
           <div
             className={`${panelClass} flex flex-col items-center justify-center gap-3 p-12 text-center`}
           >
-            <Orb state="solving" interactive={false} theme="auto" size={64} display={44} />
+            <Orb
+              state="solving"
+              interactive={false}
+              theme="auto"
+              size={64}
+              display={44}
+            />
             <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
               Loading triage queue...
             </p>
@@ -321,7 +329,7 @@ export default function CapturePanel({
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-zinc-700 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-300">
+                    <span className="rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-700 uppercase dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-300">
                       {item.kind}
                     </span>
                     <span className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
@@ -363,13 +371,13 @@ export default function CapturePanel({
       </section>
 
       {reviewing && (
-        <Modal open onClose={() => setReviewing(null)} title="Review Task Conversion" busy={busy}>
-          <form
-            onSubmit={handleConvert}
-            className="space-y-4"
-          >
-            
-
+        <Modal
+          open
+          onClose={() => setReviewing(null)}
+          title="Review Task Conversion"
+          busy={busy}
+        >
+          <form onSubmit={handleConvert} className="space-y-4">
             <Notice tone="neutral">{reviewing.audienceNotice}</Notice>
 
             <Field label="Task Title">
@@ -449,7 +457,7 @@ export default function CapturePanel({
               />
             </Field>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-[#e3e6ef] dark:border-[#2d2d31]">
+            <div className="flex justify-end gap-2 border-t border-[#e3e6ef] pt-3 dark:border-[#2d2d31]">
               <Button
                 type="button"
                 variant="ghost"
