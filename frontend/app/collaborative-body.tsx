@@ -70,6 +70,7 @@ export default function CollaborativeBody({
     let busy = false;
     let stopped = false;
     let lastPresence = 0;
+    let currentEditable = canEdit;
     let interval: ReturnType<typeof setInterval> | undefined;
     function store() {
       try {
@@ -115,16 +116,19 @@ export default function CollaborativeBody({
         );
       }
     }
-    async function synchronize() {
+    async function synchronize(skipInitialGet = false) {
       if (busy || stopped || controller.signal.aborted) return;
       busy = true;
       try {
-        const server = await api(path, snapshot, { signal: controller.signal });
-        if (controller.signal.aborted) return;
-        Y.applyUpdate(doc, decode(server.state), "remote");
-        setEditable(server.canEdit);
-        setPresence(server.presence);
-        if (pending && server.canEdit) {
+        if (!skipInitialGet) {
+          const server = await api(path, snapshot, { signal: controller.signal });
+          if (controller.signal.aborted) return;
+          Y.applyUpdate(doc, decode(server.state), "remote");
+          currentEditable = server.canEdit;
+          setEditable(server.canEdit);
+          setPresence(server.presence);
+        }
+        if (pending && currentEditable) {
           const sending = pending;
           await api(path, acknowledgment, {
             method: "POST",
@@ -158,6 +162,7 @@ export default function CollaborativeBody({
       .then(async (server) => {
         if (controller.signal.aborted) return;
         Y.applyUpdate(doc, decode(server.state), "remote");
+        currentEditable = server.canEdit;
         setEditable(server.canEdit);
         setPresence(server.presence);
         try {
@@ -182,7 +187,7 @@ export default function CollaborativeBody({
         setStatus(
           pending ? "Recovered unsaved body changes" : "All body changes saved",
         );
-        await synchronize();
+        await synchronize(true);
         if (!controller.signal.aborted)
           interval = setInterval(() => {
             if (globalThis.document.visibilityState === "visible")
@@ -197,7 +202,7 @@ export default function CollaborativeBody({
       document.current = null;
       doc.destroy();
     };
-  }, [path, key, csrf]);
+  }, [path, key, csrf, canEdit]);
   function change(value: string) {
     const doc = document.current;
     if (!doc || !ready || !editable) return;
