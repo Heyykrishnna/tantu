@@ -20,7 +20,7 @@ import {
   Button,
   Field,
   Notice,
-  pageTitleClass,
+  PageHeading,
   headingClass,
   inputClass,
   mutedClass,
@@ -278,15 +278,11 @@ export default function CalendarPanel({
     dayOffset(from, index),
   );
   return (
-    <section className="grid gap-5">
+    <section className="grid min-w-0 gap-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className={pageTitleClass}>Calendar</h1>
-          <p className={`mt-2 text-[12px] ${mutedClass}`}>
-            Plan focused work without moving task deadlines.
-          </p>
-        </div>
-        <Badge>Personal work blocks</Badge>
+        <PageHeading title="Calendar">
+          Plan focused work without moving task deadlines.
+        </PageHeading>
       </header>
       <CalendarPreferences
         workspaceId={workspaceId}
