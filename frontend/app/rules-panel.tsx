@@ -11,7 +11,7 @@ import {
   Button,
   Field,
   Notice,
-  pageTitleClass,
+  PageHeading,
   inputClass,
   mutedClass,
   panelClass,
@@ -255,16 +255,16 @@ export default function RulesPanel({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className={pageTitleClass}>Automation & Rules</h1>
-          <p className={`text-xs ${mutedClass}`}>
-            Configure scoped event triggers, conditions, and actions. External
-            actions remain review-protected and cannot bypass explicit user
-            approval.
-          </p>
-        </div>
-        <Button variant="primary" onClick={() => setModalOpen(true)}>
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <PageHeading title="Automation Rules">
+          Choose when rules run and what they do. External actions still need
+          your approval.
+        </PageHeading>
+        <Button
+          variant="primary"
+          className="shrink-0"
+          onClick={() => setModalOpen(true)}
+        >
           <Icon name="plus" className="size-4" />
           Create Rule
         </Button>
