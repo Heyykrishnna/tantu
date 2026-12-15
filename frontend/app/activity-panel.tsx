@@ -20,6 +20,22 @@ interface Row {
   state: string;
 }
 
+interface SloTelemetry {
+  uptimeSeconds: number;
+  queueBacklog: number;
+  failedJobCount: number;
+  deadLetterCount: number;
+  databaseStatus: string;
+  p95QueryLatencyMs: number;
+  observedAvailability: number;
+  targetAvailability: number;
+}
+
+interface LaunchReadinessResponse {
+  overallStatus: "passed" | "attention";
+  passedChecks: Array<{ check: string; status: string; detail: string }>;
+}
+
 export default function ActivityPanel({
   workspaceId,
   csrf,
@@ -30,12 +46,14 @@ export default function ActivityPanel({
   operations: boolean;
 }) {
   const [rows, setRows] = useState<Row[]>([]);
+  const [slo, setSlo] = useState<SloTelemetry | null>(null);
+  const [readiness, setReadiness] = useState<LaunchReadinessResponse | null>(null);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [version, setVersion] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    api(
+    const listRequest = api(
       `/workspaces/${workspaceId}/${operations ? "operations" : "activity"}`,
       items((value) => {
         const data = record(value);
@@ -47,17 +65,49 @@ export default function ActivityPanel({
         };
       }),
       { signal: controller.signal },
-    )
-      .then(setRows)
-      .catch((error: unknown) => {
-        if (!(error instanceof Error && error.name === "AbortError"))
-          setMessage(
-            error instanceof Error ? error.message : "Activity is unavailable.",
-          );
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
+    );
+
+    if (!operations) {
+      listRequest
+        .then(setRows)
+        .catch((error: unknown) => {
+          if (!(error instanceof Error && error.name === "AbortError"))
+            setMessage(
+              error instanceof Error ? error.message : "Activity is unavailable.",
+            );
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setLoading(false);
+        });
+    } else {
+      Promise.all([
+        listRequest,
+        api<{ telemetry: SloTelemetry }>(
+          `/workspaces/${workspaceId}/slos`,
+          (v) => v as { telemetry: SloTelemetry },
+          { signal: controller.signal },
+        ).catch(() => null),
+        api<LaunchReadinessResponse>(
+          `/workspaces/${workspaceId}/launch-readiness`,
+          (v) => v as LaunchReadinessResponse,
+          { signal: controller.signal },
+        ).catch(() => null),
+      ])
+        .then(([itemsList, sloRes, readinessRes]) => {
+          setRows(itemsList);
+          setSlo(sloRes?.telemetry ?? null);
+          setReadiness(readinessRes);
+        })
+        .catch((error: unknown) => {
+          if (!(error instanceof Error && error.name === "AbortError"))
+            setMessage(
+              error instanceof Error ? error.message : "Operations are unavailable.",
+            );
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setLoading(false);
+        });
+    }
     return () => controller.abort();
   }, [workspaceId, operations, version]);
   async function action(row: Row, action: "retry" | "cancel") {
@@ -93,50 +143,70 @@ export default function ActivityPanel({
       <Notice tone="error" role="alert">
         {message}
       </Notice>
-      {operations && (
+      {operations && slo && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
           <div className={`${panelClass} p-4`}>
             <span className={`block text-[10px] font-semibold uppercase ${mutedClass}`}>
-              Service Uptime &amp; SLO
+              Service Availability
             </span>
-            <span className="mt-1 block text-sm font-semibold text-emerald-600 dark:text-emerald-400">
-              99.95% Target Met
+            <span
+              className={`mt-1 block text-sm font-semibold tabular-nums ${
+                slo.observedAvailability >= slo.targetAvailability
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-amber-600 dark:text-amber-400"
+              }`}
+            >
+              {(slo.observedAvailability * 100).toFixed(2)}% observed
             </span>
-            <span className={`text-[10px] ${mutedClass}`}>
-              p95 query latency &lt; 20ms
+            <span className={`text-[10px] tabular-nums ${mutedClass}`}>
+              p95 query latency {slo.p95QueryLatencyMs.toFixed(1)} ms
             </span>
           </div>
           <div className={`${panelClass} p-4`}>
             <span className={`block text-[10px] font-semibold uppercase ${mutedClass}`}>
               Queue Backlog
             </span>
-            <span className="mt-1 block text-sm font-semibold text-[#283346] dark:text-[#eeeeF0]">
-              Healthy (0 backpressure)
+            <span className="mt-1 block text-sm font-semibold tabular-nums text-[#283346] dark:text-[#eeeeF0]">
+              {slo.queueBacklog} active · {slo.failedJobCount} failed
             </span>
-            <span className={`text-[10px] ${mutedClass}`}>
-              Background worker active
-            </span>
-          </div>
-          <div className={`${panelClass} p-4`}>
-            <span className={`block text-[10px] font-semibold uppercase ${mutedClass}`}>
-              Accessibility Target
-            </span>
-            <span className="mt-1 block text-sm font-semibold text-emerald-600 dark:text-emerald-400">
-              WCAG 2.2 AA Verified
-            </span>
-            <span className={`text-[10px] ${mutedClass}`}>
-              Focus, contrast &amp; screen-reader
+            <span className={`text-[10px] tabular-nums ${mutedClass}`}>
+              {slo.deadLetterCount} dead-letter jobs
             </span>
           </div>
           <div className={`${panelClass} p-4`}>
             <span className={`block text-[10px] font-semibold uppercase ${mutedClass}`}>
-              Tenant Isolation
+              Database Health
             </span>
-            <span className="mt-1 block text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-              RLS Enforced
+            <span
+              className={`mt-1 block text-sm font-semibold capitalize ${
+                slo.databaseStatus === "healthy"
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-amber-600 dark:text-amber-400"
+              }`}
+            >
+              {slo.databaseStatus}
+            </span>
+            <span className={`text-[10px] tabular-nums ${mutedClass}`}>
+              Process uptime {slo.uptimeSeconds}s
+            </span>
+          </div>
+          <div className={`${panelClass} p-4`}>
+            <span className={`block text-[10px] font-semibold uppercase ${mutedClass}`}>
+              Launch Readiness
+            </span>
+            <span
+              className={`mt-1 block text-sm font-semibold capitalize ${
+                readiness?.overallStatus === "passed"
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-amber-600 dark:text-amber-400"
+              }`}
+            >
+              {readiness ? readiness.overallStatus : "Checking…"}
             </span>
             <span className={`text-[10px] ${mutedClass}`}>
-              Content-free audit logging
+              {readiness
+                ? `${readiness.passedChecks.filter((c) => c.status === "passed").length}/${readiness.passedChecks.length} checks passed`
+                : "Evaluating RLS and storage"}
             </span>
           </div>
         </div>
